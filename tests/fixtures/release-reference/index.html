@@ -1789,7 +1789,16 @@ function coachTodayReply(){
   const d=data&&data.day?data.day:'', v=vol(data||{sets:{}});
   const p=coachPlan()[d]||{ex:[]};
   const attese=(p.ex||[]).reduce(function(a,e){return a+(+e[2]||0);},0);
-  if(!v.s)return {text:tr('Oggi non hai ancora segnato nessuna serie'+(d?' su '+coachDayLabel(d):'')+'. Appena ne registri una ti dico come sta andando rispetto all\u2019ultima volta.',
+  const camminata=walkOf(key.replace('fede:',''));
+  const camm=walkHasData(camminata)
+    ? [camminata.distance?camminata.distance+' km':'',camminata.minutes?camminata.minutes+' min':'',
+       camminata.steps?camminata.steps+tr(' passi',' steps'):'',camminata.calories?camminata.calories+' kcal':'']
+        .filter(Boolean).join(' \u00b7 ')
+    : '';
+  if(!v.s)return {text:camm
+    ? tr('Oggi la palestra non l\u2019hai fatta, ma hai camminato: ','No gym today, but you walked: ')+camm+'. '
+      +tr('Non \u00e8 una seduta e non entra nei carichi, ma non \u00e8 nemmeno un giorno fermo.','It isn\u2019t a session and doesn\u2019t count towards loads, but it isn\u2019t a still day either.')
+    : tr('Oggi non hai ancora segnato nessuna serie'+(d?' su '+coachDayLabel(d):'')+'. Appena ne registri una ti dico come sta andando rispetto all\u2019ultima volta.',
     'You haven\u2019t logged a single set today'+(d?' on '+coachDayLabel(d):'')+'. As soon as you log one I\u2019ll tell you how it compares with last time.')};
   const prec=sessionSummaries(recentRecords(120)).filter(function(x){return x.day===d&&x.key!==key;});
   const ultima=prec.length?prec[prec.length-1]:null;
@@ -1805,6 +1814,7 @@ function coachTodayReply(){
   }else{
     txt+='<br><br>'+tr('Non ho una seduta precedente di questa giornata con cui confrontarla.','I have no earlier session of this day to compare it with.');
   }
+  if(camm)txt+='<br><br>'+tr('Pi\u00f9 la camminata: ','Plus the walk: ')+camm+'.';
   txt+='<br><br>'+tr('Il volume \u00e8 la somma di kg \u00d7 ripetizioni: serve a vedere il verso, non a dare un voto.',
     'Volume is the sum of kg \u00d7 reps: it shows the direction of travel, not a score.');
   return {text:txt};
@@ -2237,6 +2247,10 @@ function coachNotices(){
   // Le giornate che ha segnato lei come saltate non sono dimenticanze: lo dico.
   const segnate=recentRecords(30).filter(function(r){
     return daySkipped(r)&&dateFromKey(r._date)>=due;}).length;
+  // Camminate nelle ultime due settimane: non sono sedute, ma non sono fermo.
+  let camminate=0;
+  try{for(let i=0;i<14;i++){const dd=new Date(cur); dd.setDate(dd.getDate()-i);
+    if(walkHasData(walkOf(isoKey(dd))))camminate++;}}catch(e){}
   const fatti={}; sess.filter(function(s){return s.date>=due;}).forEach(function(s){fatti[s.day]=(fatti[s.day]||0)+1;});
   Object.keys(prev).forEach(function(g){
     const attesi=prev[g]*2, veri=fatti[g]||0;
@@ -2247,7 +2261,8 @@ function coachNotices(){
     items.push({id:'saltato:molti',kind:'saltato',
       text:saltati.map(function(x){return x.g;}).join(', ')+tr(': nessuna o quasi nelle ultime due settimane.',': none or almost none in the last two weeks.'),
       why:tr('Sono ','That is ')+saltati.length+tr(' giornate su ',' days out of ')+Object.keys(prev).length+tr(' previste dal calendario.',' the calendar plans.')
-        +(segnate?tr(' Ne hai segnate ',' You marked ')+segnate+tr(' come saltate: lo so, non e\u2019 una dimenticanza.',' as skipped yourself, so I know it wasn\u2019t forgetfulness.'):''),urgenza:1});
+        +(segnate?tr(' Ne hai segnate ',' You marked ')+segnate+tr(' come saltate: lo so, non \u00e8 una dimenticanza.',' as skipped yourself, so I know it wasn\u2019t forgetfulness.'):'')
+        +(camminate?tr(' In compenso hai camminato in ',' You did walk on ')+camminate+tr(' giornate.',' of those days.'):''),urgenza:1});
   }else saltati.forEach(function(x){
     items.push({id:'saltato:'+x.g,kind:'saltato',
       text:x.g+': '+x.veri+tr(' sedute su ',' sessions out of ')+x.attesi+tr(' nelle ultime due settimane.',' in the last two weeks.'),
@@ -2971,6 +2986,7 @@ function workoutHTML(){
   h+='<button class="see-one" data-seeone="1">▶ Uno alla volta</button>';
   h+=addPanelHTML(data.day);
   h+='<div class="sect">Note della sessione</div><div class="card" style="padding:14px"><textarea id="note" style="min-height:70px" placeholder="Sensazioni, PR, energia...">'+esc(data.note)+'</textarea></div>';
+  h+=walkCardHTML();
   // Segnare la giornata come saltata: possibile finche' non hai registrato niente.
   if(dayHasWork(data)){
     h+='<div class="card skip-card"><div class="note">'+tr('Hai gi\u00e0 registrato delle serie in questa giornata, quindi non pu\u00f2 essere saltata.','You have already logged sets on this day, so it can\u2019t be marked as skipped.')+'</div></div>';
@@ -2987,6 +3003,32 @@ function workoutHTML(){
 /* Una giornata saltata e' un'informazione, non un vuoto: "non l'ho fatta" e
    "non l'ho ancora fatta" sono due cose diverse, e solo la prima la decidi tu.
    Vive nel record del giorno, come le serie e le note. */
+function walkOf(dateKey){
+  try{const l=JSON.parse(localStorage.getItem('fede:extras:'+dateKey)||'{}')||{};return l.walk||{};}catch(e){return {};}
+}
+function walkHasData(w){return !!(w&&(w.minutes||w.distance||w.steps||w.calories));}
+/* La camminata si registra nella giornata, non in una schermata a parte: nei
+   giorni in cui la palestra salta e' l'unica cosa che hai fatto, e l'app deve
+   saperlo. Passi compresi: li legge il telefono, non l'app. */
+function walkCardHTML(){
+  const w=readExtraLog().walk||{};
+  const campi=[['walkMinutes','minutes',tr('Minuti','Minutes'),'20'],
+               ['walkDistance','distance',tr('Km','Km'),'4.1'],
+               ['walkSteps','steps',tr('Passi','Steps'),'5000'],
+               ['walkCalories','calories',tr('Kcal','Kcal'),'220']];
+  return '<div class="sect">\ud83d\udeb6 '+tr('Camminata','Walk')+'</div><div class="card walk-card">'
+    +'<div class="note" style="margin-bottom:10px">'
+    +tr('Conta in qualunque giorno, anche quando la palestra la salti. Le calorie sono una stima, non un obbligo.',
+        'It counts on any day, including the ones you skip the gym. Calories are an estimate, not a target.')+'</div>'
+    +'<div class="walk-grid">'+campi.map(function(c){
+      return '<div class="fld"><label>'+c[2]+'</label><input id="'+c[0]+'" type="number" min="0" step="any" value="'
+        +esc(w[c[1]]||'')+'" placeholder="'+c[3]+'"></div>';}).join('')+'</div>'
+    +'<button class="btn" id="saveWalk" style="margin-top:10px">'+tr('Salva camminata','Save walk')+'</button>'
+    +(walkHasData(w)?'<div class="walk-done">'+tr('Registrata: ','Logged: ')
+      +[w.distance?w.distance+' km':'',w.minutes?w.minutes+' min':'',w.steps?w.steps+tr(' passi',' steps'):'',w.calories?w.calories+' kcal':'']
+        .filter(Boolean).join(' \u00b7 ')+'</div>':'')
+    +'</div>';
+}
 function daySkipped(rec){return !!(rec&&rec.skipped);}
 function dayHasWork(rec){try{return vol(norm(rec||{})).s>0;}catch(e){return false;}}
 function toggleDaySkipped(){
@@ -5542,7 +5584,7 @@ function finishersHTML(){
   let h='<div class="pagehd"><button class="back" data-back="home">‹</button><h2>🔥 Finisher<span class="sm">Core · conditioning · post-workout walk</span></h2></div><div class="wrap">';
   h+='<div class="card" style="padding:14px;background:linear-gradient(145deg,#f8f3f5,#fdf1f5);margin-bottom:12px"><b style="font-size:14px">Scegli 1 finisher</b><p class="note" style="margin-top:6px">Il finisher è opzionale. Se sei stanca, una camminata leggera o mobility è sufficiente.</p></div>';
   Object.keys(FINISHER_LIBRARY).forEach(function(group){h+='<div class="sect">'+esc(group)+'</div>';FINISHER_LIBRARY[group].forEach(function(e){h+=extraCard(e[0],e[1],'finisher');});});
-  h+='<div class="sect">🚶 Post-Workout Walk</div><div class="card" style="padding:14px"><div style="font-size:12px;color:var(--dim);font-weight:800;margin-bottom:10px">Minimum 20 min · target 30–45 min. Le calorie sono solo una stima, non un obbligo.</div><div class="profile-grid"><div class="profile-field"><label>Minuti</label><input id="walkMinutes" type="number" min="0" value="'+esc(walk.minutes||'')+'" placeholder="20"></div><div class="profile-field"><label>Calorie stimate</label><input id="walkCalories" type="number" min="0" value="'+esc(walk.calories||'')+'" placeholder="100"></div></div><div class="profile-field"><label>Distanza (km)</label><input id="walkDistance" type="number" min="0" step="0.1" value="'+esc(walk.distance||'')+'" placeholder="es. 3.0"></div><button class="btn" id="saveWalk">Salva camminata</button>'+(walk.minutes?'<div style="margin-top:9px;font-size:11px;font-weight:800;color:#694c56">✓ Oggi: '+esc(walk.minutes)+' min'+(walk.distance?' · '+esc(walk.distance)+' km':'')+(walk.calories?' · ~'+esc(walk.calories)+' kcal':'')+'</div>':'')+'</div>';
+  h+='<div class="sect">\ud83d\udeb6 '+tr('Camminata','Walk')+'</div><div class="card" style="padding:14px"><div class="note">'+tr('La camminata si registra nella giornata, cos\u00ec conta anche quando la palestra la salti.','Walks are logged inside the day, so they count even when you skip the gym.')+'</div><button class="btn ghost" data-go="workout" style="margin-top:10px">'+tr('Vai alla giornata','Open the day')+' \u2192</button></div>';
   h+='</div>';return h;
 }
 
@@ -5666,7 +5708,7 @@ function bind(){
     saveExtraLog(log);render();
   };});
   const sw=document.getElementById('saveWalk'); if(sw)sw.onclick=function(){
-    const log=readExtraLog();log.walk={minutes:document.getElementById('walkMinutes').value,calories:document.getElementById('walkCalories').value,distance:document.getElementById('walkDistance').value,at:new Date().toISOString()};
+    const log=readExtraLog();const g=function(id){const el=document.getElementById(id);return el?el.value:'';};log.walk={minutes:g('walkMinutes'),calories:g('walkCalories'),distance:g('walkDistance'),steps:g('walkSteps')};
     saveExtraLog(log);render();
   };
 

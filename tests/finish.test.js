@@ -201,5 +201,35 @@ const boot = (h, rec) => h.run(`profile=getProfile();cur=new Date("2026-01-20T12
       JSON.parse(h2.run('JSON.stringify(vol(data))')).s === 0);
   }
 
+  // ---------- La camminata si registra nella giornata ----------
+  {
+    const h = H(REPO); boot(h, { day: 'Giorno 2' });
+    const giornata = h.run('workoutHTML()');
+    T('la camminata sta nella giornata, non in una schermata a parte',
+      /walk-card/.test(giornata) && /id="walkMinutes"/.test(giornata));
+    T('chiede km, minuti, passi e calorie',
+      ['walkMinutes', 'walkDistance', 'walkSteps', 'walkCalories'].every(x => giornata.indexOf('id="' + x + '"') > -1));
+    T('e dice che conta anche nei giorni saltati', /anche quando la palestra la salti/.test(giornata));
+    T('le calorie sono dichiarate una stima', /stima, non un obbligo/.test(giornata));
+    T('nei Finisher resta solo il rimando, non un secondo modulo',
+      !/id="walkMinutes"/.test(h.run('finishersHTML()')) && /si registra nella giornata/.test(h.run('finishersHTML()')));
+
+    // quello che e' stato scritto si rilegge
+    h.run('localStorage.setItem(extraLogKey(),JSON.stringify({walk:{minutes:"55",distance:"4.1",steps:"5000",calories:"220"}}));');
+    T('i valori tornano nei campi', /value="4.1"/.test(h.run('workoutHTML()')) && /value="5000"/.test(h.run('workoutHTML()')));
+    T('e la giornata dice cosa ha registrato', /4.1 km · 55 min · 5000 passi · 220 kcal/.test(h.run('workoutHTML()')));
+
+    // il coach la vede
+    const oggi = h.run('coachTodayReply().text');
+    T('il coach sa della camminata anche senza serie',
+      /hai camminato/.test(oggi) && /4.1 km/.test(oggi), oggi.replace(/<[^>]*>/g, ' ').slice(0, 100));
+    T('ma non la spaccia per una seduta', /non è una seduta/i.test(oggi));
+    T('e non gonfia il volume', JSON.parse(h.run('JSON.stringify(vol(data))')).s === 0);
+
+    // una giornata senza niente resta senza niente
+    const h2 = H(REPO); boot(h2, { day: 'Giorno 2' });
+    T('senza camminata non inventa numeri', !/hai camminato/.test(h2.run('coachTodayReply().text')));
+  }
+
   console.log(fail === 0 ? '\nALL FINISH-PASS CHECKS PASSED' : '\nFAILURES: ' + fail); process.exit(fail ? 1 : 0);
 })().catch(e => { console.log('FAIL harness error: ' + (e && e.stack || e)); process.exit(1); });
