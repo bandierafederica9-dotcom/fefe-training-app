@@ -895,3 +895,7 @@ body{background:linear-gradient(180deg,#fdfbfc 0%,#faf5f7 100%)}
 .walk-card .fld input{min-height:44px}
 .walk-card .btn{width:100%}
 .walk-done{margin-top:9px;font-size:11.5px;font-weight:800;color:var(--rose-d)}
+
+/* Esercizio saltato: si legge come scelta, come la giornata saltata. */
+.exrow-v5.skipped{opacity:.72}
+.exrow-v5.skipped .info b{text-decoration:line-through;text-decoration-thickness:1px}

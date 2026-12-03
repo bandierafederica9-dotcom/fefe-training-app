@@ -231,5 +231,43 @@ const boot = (h, rec) => h.run(`profile=getProfile();cur=new Date("2026-01-20T12
     T('senza camminata non inventa numeri', !/hai camminato/.test(h2.run('coachTodayReply().text')));
   }
 
+  // ---------- La virgola: 12,5 non deve diventare 125 ----------
+  {
+    const h = H(REPO); boot(h, { day: 'Giorno 1' });
+    T('la virgola diventa un punto', h.run('numClean("12,5",true)') === '12.5');
+    T('senza decimali la virgola sparisce e basta', h.run('numClean("12,5",false)') === '125');
+    T('due separatori diventano uno', h.run('numClean("1.2.3",true)') === '1.23');
+    T('le lettere non entrano', h.run('numClean("abc8",false)') === '8' && h.run('numClean("7,0 kg",true)') === '7.0');
+    T('il vuoto resta vuoto', h.run('numClean("",true)') === '' && h.run('numClean(null,true)') === '');
+    T('il campo dei kg non e\' piu\' type=number, che la virgola la butta via',
+      /data-f="kg" type="text" inputmode="decimal"/.test(h.run('exerciseHTML()')));
+    T('le ripetizioni restano un campo numerico intero', /data-f="r" type="number"/.test(h.run('exerciseHTML()')));
+  }
+
+  // ---------- Saltare un singolo esercizio ----------
+  {
+    const h = H(REPO); boot(h, { day: 'Giorno 1' });
+    const tot0 = JSON.parse(h.run('JSON.stringify(doneCount(data,"Giorno 1"))')).tot;
+    T('un esercizio nasce non saltato', h.run('exSkipped(data,"Giorno 1",1)') === false);
+    T('si salta con un tocco', h.run('toggleExSkip("Giorno 1",1)') === true);
+    const tot1 = JSON.parse(h.run('JSON.stringify(doneCount(data,"Giorno 1"))')).tot;
+    T('e sparisce dal totale della giornata', tot1 < tot0, tot0 + ' -> ' + tot1);
+    T('la giornata lo mostra barrato', /exrow-v5 skipped/.test(h.run('workoutHTML()')) && /saltato/.test(h.run('workoutHTML()')));
+    T('e si torna indietro', h.run('toggleExSkip("Giorno 1",1)') === false &&
+      JSON.parse(h.run('JSON.stringify(doneCount(data,"Giorno 1"))')).tot === tot0);
+    T('senza lasciare campi appesi', h.run('("exSkip" in data)') === false);
+
+    // con delle serie dentro non si salta
+    h.run('exIdx=1;(function(){const e=dayPlan("Giorno 1").ex[1];data.done[setKey("Giorno 1",1,e,1)]=true;})();');
+    T('un esercizio gia\' iniziato non si puo\' saltare',
+      /non può essere saltato/.test(h.run('exerciseHTML()')) && !/data-skipex/.test(h.run('exerciseHTML()')));
+
+    // il pulsante c'e' su un esercizio intatto
+    h.run('exIdx=3;');
+    T('su un esercizio intatto il pulsante c\'e\'', /data-skipex="3"/.test(h.run('exerciseHTML()')) && /Salto questo esercizio/.test(h.run('exerciseHTML()')));
+    h.run('toggleExSkip("Giorno 1",3);');
+    T('e una volta saltato lo dice', /Esercizio saltato/.test(h.run('exerciseHTML()')) && /non conta nel totale/i.test(h.run('exerciseHTML()')));
+  }
+
   console.log(fail === 0 ? '\nALL FINISH-PASS CHECKS PASSED' : '\nFAILURES: ' + fail); process.exit(fail ? 1 : 0);
 })().catch(e => { console.log('FAIL harness error: ' + (e && e.stack || e)); process.exit(1); });

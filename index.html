@@ -1230,8 +1230,29 @@ function setIsDone(d,day,i,e,s){
   if(isUnilateralExercise(e)&&getSideDoneValue(d,day,i,e,s,'right')&&getSideDoneValue(d,day,i,e,s,'left'))return true;
   return getDoneValue(d,day,i,e,s);
 }
+/* Un esercizio che non fai. Diverso da uno non ancora fatto: toglierlo dal
+   conteggio della giornata e' l'unico modo perche' la giornata possa chiudersi.
+   Si appoggia all'id permanente, cosi' resta giusto anche se cambia l'ordine. */
+function exSkipKey(day,i,e){try{return exerciseId(day,i,e);}catch(err){return day+'|'+i;}}
+function exSkipped(d,day,i,e){
+  const ex=e||(dayPlan(day).ex||[])[i]; if(!ex)return false;
+  return !!(d&&d.exSkip&&d.exSkip[exSkipKey(day,i,ex)]);
+}
+function toggleExSkip(day,i,e){
+  if(!data)return false;
+  const ex=e||(dayPlan(day).ex||[])[i]; if(!ex)return false;
+  const kk=exSkipKey(day,i,ex);
+  if(!data.exSkip)data.exSkip={};
+  if(data.exSkip[kk]){delete data.exSkip[kk]; if(!Object.keys(data.exSkip).length)delete data.exSkip;}
+  else data.exSkip[kk]=true;
+  save();
+  return exSkipped(data,day,i,ex);
+}
 function doneCount(d,day){const p=dayPlan(day);let done=0,tt=0;
-  p.ex.forEach(function(e,i){for(let s=1;s<=e[2];s++){tt++;if(setIsDone(d,day,i,e,s))done++;}});
+  // Gli esercizi segnati come saltati non entrano nel totale: altrimenti la
+  // giornata non potrebbe mai arrivare a fine, e il conto direbbe una bugia.
+  p.ex.forEach(function(e,i){if(exSkipped(d,day,i,e))return;
+    for(let s=1;s<=e[2];s++){tt++;if(setIsDone(d,day,i,e,s))done++;}});
   return{done:done,tot:tt};}
 function exDone(d,day,i){const e=dayPlan(day).ex[i];if(!e)return{n:0,tot:0};let n=0;
   for(let s=1;s<=e[2];s++)if(setIsDone(d,day,i,e,s))n++;
@@ -2981,7 +3002,11 @@ function workoutHTML(){
   h+='</div>';
   h+=skillCardHTML(data.day);
   h+='<div class="video-library-intro"><div><h3>Libreria esercizi</h3><p>Video reali quando disponibili. Illustrazioni dedicate per il resto.</p></div><div class="video-library-legend"><span>● FRAME VIDEO</span><span>＋ ILLUSTRAZIONE</span></div></div>';
-  p.ex.forEach(function(e,i){const ed=exDone(data,data.day,i);h+='<div class="exrow exrow-v5" data-ex="'+i+'">'+videoEmbedHTML(e[0],'mini-video-thumb')+'<div class="num '+(ed.n===ed.tot?'done':'')+'">'+(ed.n===ed.tot?'✓':(i+1))+'</div><div class="info"><b>'+esc(e[0])+'</b><span>'+esc(e[1])+' · '+ed.n+'/'+ed.tot+' serie</span></div><div class="tarrow">›</div></div>';});
+  p.ex.forEach(function(e,i){const ed=exDone(data,data.day,i), sk=exSkipped(data,data.day,i,e);
+    h+='<div class="exrow exrow-v5'+(sk?' skipped':'')+'" data-ex="'+i+'">'+videoEmbedHTML(e[0],'mini-video-thumb')
+      +'<div class="num '+(!sk&&ed.n===ed.tot?'done':'')+'">'+(sk?'⊘':(ed.n===ed.tot?'✓':(i+1)))+'</div>'
+      +'<div class="info"><b>'+esc(e[0])+'</b><span>'+esc(e[1])+' · '+(sk?tr('saltato','skipped'):ed.n+'/'+ed.tot+tr(' serie',' sets'))+'</span></div>'
+      +'<div class="tarrow">›</div></div>';});
   h+='<button class="btn ghost" data-go="catalog" style="margin-top:4px">\u2795 Aggiungi dal catalogo</button>';
   h+='<button class="see-one" data-seeone="1">▶ Uno alla volta</button>';
   h+=addPanelHTML(data.day);
@@ -3228,6 +3253,18 @@ function exerciseHTML(){
     if(wu.length&&!anyTicked)h+='<button class="warm-hint" data-seeall="1">'+tr('Riscaldamento non ancora spuntato · aprilo nella giornata','Warm-up not ticked yet · open it inside the session')+'</button>';
   }
   h+=coachLoadHint(exDay(),exIdx,dayPlan(exDay()).ex[exIdx]);
+  {
+    const saltato=exSkipped(data,exDay(),exIdx,e), fatto=exDone(data,exDay(),exIdx).n>0;
+    if(saltato){
+      h+='<div class="card skip-card on"><b>'+tr('Esercizio saltato','Exercise skipped')+'</b>'
+        +'<div class="note" style="margin-top:5px">'+tr('Non conta nel totale della giornata.','It doesn\u2019t count towards the day\u2019s total.')+'</div>'
+        +'<button class="btn ghost" data-skipex="'+exIdx+'" style="margin-top:10px">'+tr('Lo faccio','I\u2019ll do it')+'</button></div>';
+    }else if(fatto){
+      h+='<div class="card skip-card"><div class="note">'+tr('Hai gi\u00e0 segnato delle serie qui, quindi non pu\u00f2 essere saltato.','You have already logged sets here, so it can\u2019t be skipped.')+'</div></div>';
+    }else{
+      h+='<div class="card skip-card"><button class="btn ghost" data-skipex="'+exIdx+'">'+tr('Salto questo esercizio','Skip this exercise')+'</button></div>';
+    }
+  }
   h+='<button class="see-all" data-seeall="1">☰ Tutta la giornata</button>';
   h+='<div class="exnav"><button class="prev" data-exnav="-1"'+(exIdx===0?' disabled style="opacity:.4"':'')+'>‹ Precedente</button><button class="next" data-exnav="1">'+(exIdx===p.ex.length-1?'Fine ✓':'Successivo ›')+'</button></div></div>';
   const exNoteKey='fede:exnote:'+exerciseId(day,exIdx,e), exNote=localStorage.getItem(exNoteKey)||''; h+='<div class="sect">'+(getAppLanguage()==='en'?'Exercise notes':'Note esercizio')+'</div><div class="card" style="padding:12px"><textarea data-ex-note="'+esc(exNoteKey)+'" style="min-height:65px" placeholder="'+(getAppLanguage()==='en'?'How did this exercise feel?':'Come è andato questo esercizio?')+'">'+esc(exNote)+'</textarea></div></div>';
@@ -3299,10 +3336,23 @@ function addExerciseToDay(day,name,measure,load){
 /* The weight cell. A bodyweight exercise has no kilos to enter — but a set logged
    before this rule existed keeps its number, shown as it was recorded and not
    editable, because her history is not rewritten. */
+/* Quello che arriva da una tastiera non e' un numero: puo' avere la virgola
+   (italiano), spazi, o due separatori. Qui diventa una cosa sola, con il punto,
+   perche' tutto il resto dell'app fa +valore e una virgola darebbe NaN. */
+const DECIMALI=['kg','distance'];
+function numClean(v,ammettiDecimali){
+  let t=String(v==null?'':v).replace(',', '.').replace(/[^0-9.]/g,'');
+  if(!ammettiDecimali)return t.replace(/\./g,'');
+  const i=t.indexOf('.');
+  if(i>-1)t=t.slice(0,i+1)+t.slice(i+1).replace(/\./g,'');   // un solo punto
+  return t;
+}
 function kgCell(e,id,v){
   const stored=String((v&&v.kg)||'');
   if(exLoad(e)!=='bodyweight')
-    return '<div class="fld"><label>Peso (kg)</label><input data-set="'+id+'" data-f="kg" type="number" inputmode="decimal" value="'+esc(stored)+'"></div>';
+    // type="text" + inputmode="decimal": con type="number" la virgola della tastiera
+    // italiana viene scartata e "12,5" diventa "125". Il punto lo mette numClean.
+    return '<div class="fld"><label>Peso (kg)</label><input data-set="'+id+'" data-f="kg" type="text" inputmode="decimal" enterkeyhint="done" value="'+esc(stored)+'"></div>';
   if(stored==='')return '';
   return '<div class="fld fld-legacy"><label>Registrato</label><div class="legacy-kg">'+esc(stored)+' kg</div></div>';
 }
@@ -5803,8 +5853,11 @@ function bind(){
       const seed=displayedLegacySet(id);
       data.sets[id]=seed?Object.assign({kg:"",r:""},seed):{kg:"",r:""};
     }
-    data.sets[id][inp.dataset.f]=inp.value;
-    mirrorRightToLeft(id,inp.dataset.f,inp.value);
+    const campo=inp.dataset.f;
+    const pulito=numClean(inp.value,DECIMALI.indexOf(campo)>-1);
+    if(pulito!==inp.value){const pos=pulito.length;inp.value=pulito;try{inp.setSelectionRange(pos,pos);}catch(e){}}
+    data.sets[id][campo]=pulito;
+    mirrorRightToLeft(id,campo,pulito);
     save();};});
   // Quando spunti l'ultima serie non succedeva niente. Un segnale breve, una
   // volta sola: non e' una medaglia, e' la conferma che la giornata e' chiusa.
@@ -5831,6 +5884,8 @@ function bind(){
     if(data.done[id])segnalaGiornataChiusa();
     save();};});
 
+  document.querySelectorAll('[data-skipex]').forEach(function(b){b.onclick=function(){
+    toggleExSkip(exDay(),+b.dataset.skipex); render();};});
   document.querySelectorAll('[data-skipday]').forEach(function(b){b.onclick=function(){
     toggleDaySkipped(); render();};});
   const n=document.getElementById('note');if(n)n.oninput=function(){data.note=n.value;save();};
