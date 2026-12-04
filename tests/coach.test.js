@@ -218,6 +218,40 @@ const OTTO = ['2026-01-02', '2026-01-05', '2026-01-07', '2026-01-09', '2026-01-1
     T('rispondere non scrive niente sul telefono', J(h.store) === prima);
   }
 
+  // ---------- 9quater) Un numero non credibile viene detto, non usato ----------
+  {
+    const h = H(REPO);
+    seed(h, OTTO.map(d => [d, 12.5, 8]));
+    // una virgola persa: 12,5 diventato 125 nell'ultima seduta
+    const id = 'Giorno 1|' + JSON.parse(h.run('JSON.stringify(PLAN["Giorno 1"].ex[1][4])')) + '|1';
+    const rec = JSON.parse(h.run('localStorage.getItem("fede:2026-01-19")'));
+    rec.sets[id] = { kg: '125', r: '8' };
+    h.run('localStorage.setItem("fede:2026-01-19",' + J(JSON.stringify(rec)) + ')');
+
+    const sess = h.run('coachValidSessions(recentRecords(120))');
+    T('il valore tipico dell’esercizio e’ la mediana', h.run('coachMedianKg(coachValidSessions(recentRecords(120)),"giorno-1__lat-pulldown-presa-larga")') === 12.5,
+      String(h.run('coachMedianKg(coachValidSessions(recentRecords(120)),"giorno-1__lat-pulldown-presa-larga")')));
+    T('125 contro 12,5 e’ fuori scala', h.run('coachKgSuspect(125,12.5)') === true);
+    T('ma 15 contro 12,5 no: non voglio falsi allarmi', h.run('coachKgSuspect(15,12.5)') === false);
+    T('e sopra i 200 kg resta sospetto comunque', h.run('coachKgSuspect(250,80)') === true);
+    T('senza storico non si inventa un giudizio', h.run('coachKgSuspect(40,0)') === false);
+
+    const n = JSON.parse(h.run('JSON.stringify(coachNotices())'));
+    const sosp = n.items.filter(x => x.kind === 'sospetto');
+    T('il coach lo segnala', sosp.length === 1, J(n.items.map(x => x.kind)));
+    T('dice il valore e quello solito', /125 kg/.test(sosp[0].text) && /12,5 kg/.test(sosp[0].why), sosp[0].why);
+    T('e spiega la causa piu’ probabile', /virgola persa/.test(sosp[0].why));
+    T('sta in cima a tutto, perche’ falsa il resto', n.items[0].kind === 'sospetto');
+    T('e dichiara che lo esclude dai conti', /lo escludo dai conti/.test(sosp[0].why));
+
+    // e davvero non lo usa
+    const runs = JSON.parse(h.run('JSON.stringify(coachExerciseRuns(coachValidSessions(recentRecords(120)),"giorno-1__lat-pulldown-presa-larga"))'));
+    T('il valore fuori scala non entra nei carichi letti',
+      runs.every(r => r.topKg !== 125), J(runs.map(r => r.topKg)));
+    T('e non genera un falso suggerimento di carico',
+      !/127,5|130 kg/.test(h.run('coachProgressionOverview().text')), h.run('coachProgressionOverview().text').replace(/<[^>]*>/g, ' ').slice(0, 90));
+  }
+
   // ---------- 9bis) La sfera resta attaccata allo schermo ----------
   {
     const css = require('fs').readFileSync(REPO + '/assets/css/app.css', 'utf8');

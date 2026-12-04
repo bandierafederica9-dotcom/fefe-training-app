@@ -2199,14 +2199,52 @@ function coachValidSessions(records){
 function coachReady(){return coachValidSessions(recentRecords(120)).length>=COACH_MIN_SESSIONS;}
 
 // Serie registrate di un esercizio, seduta per seduta, dalla piu' recente.
-function coachExerciseRuns(sess,exId){
+/* Un carico fuori scala non e' un record: quasi sempre e' una virgola persa.
+   "12,5" salvato come "125" passava i vecchi controlli (sotto i 200 kg) e il
+   coach ci costruiva sopra stalli e asimmetrie inesistenti. Qui ogni esercizio
+   si misura contro se stesso: il valore tipico e' la mediana dei suoi carichi,
+   e quello che la supera di quattro volte si mette da parte invece di crederci. */
+function coachMedianKg(sess,exId){
+  const v=[];
+  (sess||[]).forEach(function(s){Object.keys(s.sets||{}).forEach(function(id){
+    const p=String(id).split('|'); if(p[1]!==exId)return;
+    const kg=+(s.sets[id]||{}).kg||0; if(kg>0)v.push(kg);});});
+  if(!v.length)return 0;
+  v.sort(function(a,b){return a-b;});
+  const m=Math.floor(v.length/2);
+  return v.length%2?v[m]:(v[m-1]+v[m])/2;
+}
+function coachKgSuspect(kg,mediana){
+  if(!(kg>0))return false;
+  if(kg>200)return true;
+  return mediana>0&&kg>=mediana*4;
+}
+function coachSuspectValues(sess){
+  const perEx={};
+  (sess||[]).forEach(function(s){Object.keys(s.sets||{}).forEach(function(id){
+    const p=String(id).split('|'); if(p.length<3)return;
+    (perEx[p[1]]=perEx[p[1]]||[]).push({s:s,kg:+(s.sets[id]||{}).kg||0});});});
   const out=[];
+  Object.keys(perEx).forEach(function(exId){
+    const med=coachMedianKg(sess,exId);
+    perEx[exId].forEach(function(r){
+      if(coachKgSuspect(r.kg,med))out.push({exId:exId,nome:exNameFromId(exId)||exId,kg:r.kg,med:med,date:r.s.date});});
+  });
+  // una voce per esercizio, la piu' recente: un elenco di venti righe non si legge
+  const visti={}, unici=[];
+  out.sort(function(a,b){return b.date-a.date;}).forEach(function(x){
+    if(visti[x.exId])return; visti[x.exId]=1; unici.push(x);});
+  return unici;
+}
+function coachExerciseRuns(sess,exId){
+  const out=[], mediana=coachMedianKg(sess,exId);
   sess.slice().reverse().forEach(function(s){
     const righe=[];
     Object.keys(s.sets).forEach(function(id){
       const p=String(id).split('|');
       if(p[1]!==exId)return;
       const x=s.sets[id]; const kg=+x.kg||0, r=+x.r||0;
+      if(coachKgSuspect(kg,mediana))return;   // valore fuori scala: non ci costruisco sopra
       if(r)righe.push({kg:kg,r:r});
     });
     if(righe.length)out.push({date:s.date,righe:righe,
@@ -2241,6 +2279,16 @@ function coachNotices(){
   if(sess.length<COACH_MIN_SESSIONS)
     return {ready:false,mancano:COACH_MIN_SESSIONS-sess.length,valide:sess.length,items:[]};
   const items=[], stalli=[], saltati=[];
+  // Prima di tutto il resto: se un numero non e' credibile, va corretto, altrimenti
+  // ogni altro avviso si appoggia su quello. Urgenza 0: sta in cima.
+  coachSuspectValues(sess).slice(0,3).forEach(function(v){
+    items.push({id:'sospetto:'+v.exId,kind:'sospetto',
+      text:esc(v.nome)+': '+tr('risulta ','logged as ')+coachKg(v.kg)+tr(' kg, da controllare.',' kg, worth checking.'),
+      why:(v.med>0?tr('Di solito ci stai sui ','You usually sit around ')+coachKg(v.med)+tr(' kg. ',' kg. '):'')
+        +tr('Il ','On ')+v.date.toLocaleDateString(APP_LOCALE(),{day:'numeric',month:'short'})
+        +tr('. Spesso \u00e8 una virgola persa: 12,5 salvato come 125. Finch\u00e9 resta, lo escludo dai conti.',
+            '. Usually a lost decimal: 12.5 saved as 125. While it is there I leave it out of the maths.'),
+      urgenza:0});});
   // 1) stallo: stesso carico E stesse ripetizioni per tre sedute
   const visti={};
   sess.slice().reverse().forEach(function(s){Object.keys(s.sets).forEach(function(id){
