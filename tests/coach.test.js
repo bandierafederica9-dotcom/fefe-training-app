@@ -21,10 +21,77 @@ const OTTO = ['2026-01-02', '2026-01-05', '2026-01-07', '2026-01-09', '2026-01-1
     const h = H(REPO);
     seed(h, OTTO.slice(0, 5).map(d => [d, 40, 8]));
     const n = JSON.parse(h.run('JSON.stringify(coachNotices())'));
-    T('sotto le otto sedute il coach non parla', n.ready === false && n.items.length === 0);
-    T('e dice quante ne mancano', n.mancano === 3 && n.valide === 5, J({ m: n.mancano, v: n.valide }));
-    T('lo dice anche a schermo', /Ancora pochi dati/.test(h.run('coachNoticesHTML()')) && /ne mancano 3/.test(h.run('coachNoticesHTML()')));
-    T('e il bollino resta spento', h.run('coachUnreadCount()') === 0);
+    T('con cinque sedute il coach parla', n.ready === true, J({ v: n.valide }));
+    T('ma dice che il quadro e\' ancora parziale', n.parziale === true && n.valide === 5, J({ p: n.parziale, v: n.valide }));
+    T('e a schermo dice cosa entra a otto', /giornate saltate e frequenza/.test(h.run('coachNoticesHTML()')));
+    T('niente avvisi su giornate saltate finche\' il quadro e\' parziale',
+      n.items.filter(x => x.kind === 'saltato').length === 0, J(n.items.map(x => x.kind)));
+  }
+
+  // ---------- 1bis) Una sola seduta: dice quello che puo', non quello che manca ----------
+  {
+    const h = H(REPO);
+    seed(h, OTTO.slice(0, 1).map(d => [d, 40, 8]));
+    const n = JSON.parse(h.run('JSON.stringify(coachNotices())'));
+    T('con una seduta sola non ha niente da confrontare', n.ready === false && n.items.length === 0);
+    const card = h.run('coachNoticesHTML()');
+    T('ma la card elenca cosa sa fare adesso', /Cosa posso fare adesso/.test(card));
+    T('e non dice piu\' che il coach e\' spento', !/Il coach si accende/.test(card));
+    const prog = h.run('coachProgressionOverview().text');
+    T('e la progressione esce comunque, da una seduta sola', /kg/.test(prog), prog.replace(/<[^>]*>/g, ' ').slice(0, 80));
+    T('dicendo su cosa si appoggia', /una sola seduta registrata/.test(prog));
+    const sk = JSON.parse(h.run('JSON.stringify(coachSkillsNow())'));
+    T('cosa sa fare non e\' una promessa: conta i dati veri', sk.sedute === 1 && sk.items.length >= 3, J(sk.items.length));
+    T('e tiene fuori quello che richiede piu\' storia',
+      !sk.items.join(' ').match(/frequenza/), J(sk.items));
+  }
+
+  // ---------- 1quater) Il passo di un esercizio: quello che i dati permettono ----------
+  {
+    const h = H(REPO);
+    // Lat Pulldown presa larga: range 6-8. Sotto il range, dentro, al limite alto.
+    const passo = (reps, quante, kg) => {
+      const id = h.run('PLAN["Giorno 1"].ex[1][4]');
+      OTTO.slice(0, quante).forEach(d => {
+        const sets = {}; for (let z = 1; z <= 3; z++) sets['Giorno 1|' + id + '|' + z] = { kg: String(kg), r: String(reps) };
+        h.run('localStorage.setItem("fede:' + d + '",' + J(J({ day: 'Giorno 1', sets })) + ')');
+      });
+      h.run('cur=new Date("2026-01-21T12:00:00");key="fede:2026-01-21";data=norm({day:"Giorno 1"});');
+      return JSON.parse(h.run('JSON.stringify(coachNextStep(coachValidSessions(recentRecords(120)),' + J(id) + '))'));
+    };
+    const dentro = passo(7, 1, 40);
+    T('da una seduta sola esce gia\' un passo', !!dentro && dentro.sedute === 1, J(dentro));
+    T('dentro il range tiene il carico e aggiunge una ripetizione',
+      dentro.kind === 'reps' && dentro.kg === 40 && dentro.next === 8, J(dentro));
+
+    const alto = (() => { const hh = H(REPO); const id = hh.run('PLAN["Giorno 1"].ex[1][4]');
+      const sets = {}; for (let z = 1; z <= 3; z++) sets['Giorno 1|' + id + '|' + z] = { kg: '40', r: '8' };
+      hh.run('localStorage.setItem("fede:2026-01-02",' + J(J({ day: 'Giorno 1', sets })) + ')');
+      hh.run('cur=new Date("2026-01-21T12:00:00");key="fede:2026-01-21";data=norm({day:"Giorno 1"});');
+      return JSON.parse(hh.run('JSON.stringify(coachNextStep(coachValidSessions(recentRecords(120)),' + J(id) + '))')); })();
+    T('al limite alto del range dice di salire di carico',
+      alto.kind === 'carico' && alto.next === 42.5 && !alto.fermo, J(alto));
+
+    const fermo = (() => { const hh = H(REPO); const id = hh.run('PLAN["Giorno 1"].ex[1][4]');
+      ['2026-01-02', '2026-01-05', '2026-01-07'].forEach(d => { const sets = {};
+        for (let z = 1; z <= 3; z++) sets['Giorno 1|' + id + '|' + z] = { kg: '40', r: '7' };
+        hh.run('localStorage.setItem("fede:' + d + '",' + J(J({ day: 'Giorno 1', sets })) + ')'); });
+      hh.run('cur=new Date("2026-01-21T12:00:00");key="fede:2026-01-21";data=norm({day:"Giorno 1"});');
+      return JSON.parse(hh.run('JSON.stringify(coachNextStep(coachValidSessions(recentRecords(120)),' + J(id) + '))')); })();
+    T('tre sedute allo stesso carico battono il range: si sale comunque',
+      fermo.kind === 'carico' && fermo.fermo === true, J(fermo));
+    T('e il passo resta quello giusto per quel peso', fermo.next === 42.5, String(fermo.next));
+  }
+
+  // ---------- 1ter) Il range di ripetizioni e' quello dopo la x ----------
+  {
+    const h = H(REPO);
+    const r = t => JSON.parse(h.run('JSON.stringify(coachRepRange(["x",' + J(t) + ']))'));
+    T('"2-3 x 8-12" sono 8-12 ripetizioni, non 2-3 serie', J(r('2-3 x 8-12 \u00b7 RIR 1-2 \u00b7 75-90 sec')) === J({ min: 8, max: 12 }));
+    T('"4 x 4-6" sono 4-6', J(r('4 x 4-6 \u00b7 RIR 1-2 \u00b7 180 sec')) === J({ min: 4, max: 6 }));
+    T('i secondi di recupero non sono ripetizioni', J(r('3 x 12-20 \u00b7 RIR 1-2 \u00b7 60 sec')) === J({ min: 12, max: 20 }));
+    T('un esercizio a tempo non ha un range di ripetizioni', r('4-5 x 5-20 sec \u00b7 tecnica') === null);
+    T('e una serie secca nemmeno', r('3 x 8') === null);
   }
 
   // ---------- 2) I tre filtri ----------
@@ -129,7 +196,7 @@ const OTTO = ['2026-01-02', '2026-01-05', '2026-01-07', '2026-01-09', '2026-01-1
     seed(h, OTTO.map(d => [d, 40, 8]));
     const consiglio = h.run('coachAdviceReply().text');
     T('a "che consigli mi dai" risponde coi suoi numeri', /kg/.test(consiglio) && /42,5|42\.5/.test(consiglio), consiglio.replace(/<[^>]*>/g, ' ').slice(0, 90));
-    T('e dice da dove viene', /tre sedute/.test(consiglio));
+    T('e dice da dove viene', /tre sedute/.test(consiglio), consiglio.replace(/<[^>]*>/g, ' ').slice(0, 120));
     T('e ripete che non cambia niente da solo', /non cambio niente da solo/.test(consiglio));
 
     const prog = h.run('coachProgressionOverview().text');
@@ -163,13 +230,39 @@ const OTTO = ['2026-01-02', '2026-01-05', '2026-01-07', '2026-01-09', '2026-01-1
     T('e lo stesso in inglese', /960 kg/.test(r2.text), r2.text.replace(/<[^>]*>/g, ' ').slice(0, 60));
   }
 
-  // ---------- 9) Sotto soglia dice cosa manca, non numeri inventati ----------
+  // ---------- 9) Con pochi dati risponde, e dice su quanti dati ----------
   {
     const h = H(REPO);
     seed(h, OTTO.slice(0, 4).map(d => [d, 40, 8]));
     const c = h.run('coachAdviceReply().text');
-    T('con pochi dati non inventa consigli', !/kg \u2192/.test(c) && /4/.test(c), c.slice(0, 90));
-    T('e dice quante sedute mancano', /ne mancano 4/.test(c), c.slice(0, 90));
+    T('con quattro sedute un consiglio esce', /kg/.test(c), c.replace(/<[^>]*>/g, ' ').slice(0, 90));
+    T('e dice su quante sedute sta leggendo', /Sto leggendo 4 sedute/.test(c), c.replace(/<[^>]*>/g, ' ').slice(-140));
+    T('e cosa si completa a otto', /si completa a 8/.test(c));
+  }
+
+  // ---------- 9bis-skills) "Cosa sai fare" arriva all'elenco, non al generico ----------
+  {
+    const h = H(REPO);
+    seed(h, OTTO.slice(0, 3).map(d => [d, 40, 8]));
+    for (const q of ['cosa sai fare', 'cosa mi puoi suggerire', 'what can you do', 'a cosa servi']) {
+      h.run('coachPending=null;');
+      const r = await h.run('coachHandleMessage(' + J(q) + ')');
+      T('"' + q + '" porta all\'elenco di cosa sa fare',
+        /Adesso posso|Right now I can/.test(r.text) && !/Questa non la so/.test(r.text),
+        (r.text || '').replace(/<[^>]*>/g, ' ').slice(0, 70));
+    }
+  }
+
+  // ---------- 9pre) Niente storico: non promette numeri che non ha ----------
+  {
+    const h = H(REPO);
+    h.run('cur=new Date("2026-01-21T12:00:00");key="fede:2026-01-21";data=norm({day:"Giorno 1"});');
+    const c = h.run('coachAdviceReply().text'), prog = h.run('coachProgressionOverview().text');
+    T('senza sedute non inventa un carico', !/\d+ kg \u2192/.test(c), c.replace(/<[^>]*>/g, ' ').slice(0, 90));
+    T('ma dice cosa fare per averne', /Appena ne salvi una|salvi una/.test(c), c.replace(/<[^>]*>/g, ' ').slice(0, 120));
+    T('e la progressione spiega la regola invece di tacere', /limite alto del range/.test(prog));
+    T('tecnica e modifiche al piano le offre comunque',
+      /tecnica/.test(h.run('coachHelp()')) && /sostituisci/.test(h.run('coachHelp()')));
   }
 
   // ---------- 9ter) Le domande vere finiscono nella risposta giusta ----------

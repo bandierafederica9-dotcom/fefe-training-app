@@ -1747,62 +1747,110 @@ function coachProgressText(name,day,h){
 function coachRepSuggestion(name,day,h){
   const p=coachPlan()[day],idx=coachFindInDay(day,name),e=idx>-1?p.ex[idx]:null;
   if(!h||!e)return null;
-  const target=e[1]||''; const m=target.match(/(\d+)\s*[–-]\s*(\d+)/);
+  const m=coachRepRange(e);   // il range dopo la x, non il numero di serie
   const last=h.summary.rows[h.summary.rows.length-1]; if(!last)return null;
-  if(m&&last.r){const r=+last.r,max=+m[2];if(r>=max)return 'Se tutte le serie sono state pulite e a RIR coerente, sei al limite alto del range: la prossima volta puoi provare un piccolo aumento di carico e tornare verso il fondo del range.';if(r<+m[1])return 'Sei sotto il range target: terrei il carico stabile e lavorerei per aggiungere reps prima di aumentarlo.';return 'Sei dentro il range target: prova a consolidare le reps prima di aumentare il carico.';}
+  if(m&&last.r){const r=+last.r,max=m.max;if(r>=max)return 'Se tutte le serie sono state pulite e a RIR coerente, sei al limite alto del range: la prossima volta puoi provare un piccolo aumento di carico e tornare verso il fondo del range.';if(r<m.min)return 'Sei sotto il range target: terrei il carico stabile e lavorerei per aggiungere reps prima di aumentarlo.';return 'Sei dentro il range target: prova a consolidare le reps prima di aumentare il carico.';}
   if(e[3]==='skill'&&last.r)return 'Per una skill, aumenterei il tempo/reps solo se la tecnica resta pulita: meglio +2–5 secondi che arrivare al cedimento.';
   return null;
 }
 function coachIntro(){
   if(!miniCoachMessages.length)miniCoachMessages=[{r:'bot',text:tr('Ciao 👋 Sono Fede Coach. Posso aiutarti con tecnica, storico, progressione e modifiche al programma. Se vuoi cambiare qualcosa, prima capisco il contesto e poi ti propongo una modifica da confermare.','Hi 👋 I’m Fede Coach. I can help with technique, history, progression and changes to your programme. If you want to change something, I look at the context first and then propose a change for you to confirm.')}];
 }
-function coachHelp(){return tr('Posso aiutarti con: <b>tecnica</b>, <b>video</b>, <b>ultima sessione</b>, <b>progressione</b>, <b>consigli sui tuoi dati</b>, oppure modificare il piano con “sostituisci”, “togli”, “aggiungi”, “più calisthenics” o “fammi stare nei 45 minuti”.','I can help with: <b>technique</b>, <b>video</b>, <b>last session</b>, <b>progression</b>, <b>advice from your own data</b>, or change the plan with “swap”, “remove”, “add”, “more calisthenics” or “keep me under 45 minutes”.');}
+function coachHelp(){
+  const sk=coachSkillsNow();
+  return tr('<b>Adesso posso:</b><br>','<b>Right now I can:</b><br>')+sk.items.map(function(x){return '\u2022 '+x;}).join('<br>')
+    +tr('<br><br>Scrivimi un esercizio per tecnica e video, \u201ccome vado\u201d per la seduta di oggi, \u201cprogressione\u201d per i carichi, o \u201csostituisci\u2026\u201d per cambiare il piano.',
+        '<br><br>Name an exercise for technique and video, \u201chow am I doing\u201d for today\u2019s session, \u201cprogression\u201d for loads, or \u201cswap\u2026\u201d to change the plan.');}
 /* Il coach ha gia' le regole e i dati: questa e' la stessa roba degli avvisi,
    detta a parole quando gliela chiedi in chat. Nessuna chiamata, nessun modello. */
 function coachNextLoads(limit){
-  const sess=coachValidSessions(recentRecords(120)); const out=[];
-  if(sess.length<COACH_MIN_SESSIONS)return out;
-  const visti={};
-  sess.slice().reverse().forEach(function(x){Object.keys(x.sets).forEach(function(id){
-    const pz=String(id).split('|'); if(pz.length>=3)visti[pz[1]]=1;});});
-  Object.keys(visti).forEach(function(exId){
-    const runs=coachExerciseRuns(sess,exId); if(runs.length<3)return;
-    const tre=runs.slice(0,3), nome=exNameFromId(exId)||exId;
-    if(isTimedExercise([nome,''])||exLoad([nome,''])==='bodyweight')return;
-    if(!tre.every(function(x){return x.topKg===tre[0].topKg;})||!tre[0].topKg)return;
-    out.push({nome:nome,kg:tre[0].topKg,next:tre[0].topKg+coachLoadStep(nome,tre[0].topKg)});
-  });
-  return out.sort(function(a,b){return b.kg-a.kg;}).slice(0,limit||3);
+  const sess=coachValidSessions(recentRecords(120));
+  if(sess.length<1)return [];
+  return coachAllSteps(sess).filter(function(x){return x.kind==='carico';}).slice(0,limit||3);
+}
+/* Il passo di ogni esercizio, carichi e ripetizioni insieme: e' questo che
+   serve davvero prima di entrare in palestra. */
+function coachSteps(limit){
+  const sess=coachValidSessions(recentRecords(120));
+  if(sess.length<1)return [];
+  return coachAllSteps(sess).filter(function(x){return x.kind!=='ripeti';}).slice(0,limit||5);
+}
+/* Cosa il coach puo' dire ADESSO, con i dati che ha. Non una promessa per
+   quando arrivera' all'ottava seduta: un elenco di quello che e' gia' in
+   grado di fare, con i numeri su cui si appoggia. */
+function coachSkillsNow(){
+  const sess=coachValidSessions(recentRecords(120)), passi=coachAllSteps(sess), out=[];
+  const carichi=passi.filter(function(x){return x.kind==='carico';}).length;
+  const reps=passi.filter(function(x){return x.kind==='reps';}).length;
+  out.push(tr('tecnica, video e come si esegue un esercizio: sempre, anche senza storico',
+              'technique, video and how to perform an exercise: always, even with no history'));
+  out.push(tr('modifiche al piano: sostituisci, togli, aggiungi, pi\u00f9 calisthenics, stare nei 45 minuti',
+              'plan changes: swap, remove, add, more calisthenics, keeping under 45 minutes'));
+  if(sess.length>=1)out.push(tr('l\u2019ultima volta che hai fatto un esercizio, con carichi e ripetizioni',
+                                'the last time you did an exercise, with loads and reps'));
+  if(carichi||reps)out.push(tr('cosa provare la prossima volta su ','what to try next time on ')
+    +(carichi+reps)+tr(' esercizi',' exercises')
+    +(carichi?' ('+carichi+(carichi===1?tr(' pronto per salire di carico)',' ready for more load)'):tr(' pronti per salire di carico)',' ready for more load)')):''));
+  if(sess.length>=2)out.push(tr('confronto fra una seduta e la precedente della stessa giornata',
+                                'comparing a session with the previous one of the same day'));
+  if(sess.length>=COACH_MIN_SESSIONS)out.push(tr('giornate saltate rispetto al calendario e frequenza',
+                                                 'days missed against the calendar, and frequency'));
+  return {sedute:sess.length,passi:passi.length,items:out,
+          manca:sess.length<COACH_MIN_SESSIONS?COACH_MIN_SESSIONS-sess.length:0};
 }
 function coachKg(v){return getAppLanguage()==='en'?String(v):String(v).replace('.',',');}
 function coachAdviceReply(){
-  const n=coachNotices();
-  if(!n.ready)return {text:tr('Per darti consigli sui tuoi numeri mi servono '+COACH_MIN_SESSIONS+' sedute pulite: ne ho '+n.valide+', ne mancano '+n.mancano+'. Intanto posso aiutarti con tecnica, video ed esecuzione: dimmi un esercizio.',
-    'To advise you on your own numbers I need '+COACH_MIN_SESSIONS+' clean sessions: I have '+n.valide+', '+n.mancano+' to go. In the meantime I can help with technique, video and form: name an exercise.')};
-  const carichi=coachNextLoads(3), parti=[];
-  if(carichi.length)parti.push(tr('<b>Carichi da alzare.</b> ','<b>Loads to move up.</b> ')
-    +carichi.map(function(x){return esc(x.nome)+': '+coachKg(x.kg)+' kg \u2192 <b>'+coachKg(x.next)+' kg</b>';}).join(' \u00b7 ')
-    +tr('. Sono fermi da tre sedute allo stesso peso.','. They have sat at the same weight for three sessions.'));
-  const altri=n.items.filter(function(x){return x.kind!=='stallo';});
+  const n=coachNotices(), passi=coachSteps(4), parti=[];
+  if(passi.length)parti.push(tr('<b>Cosa provare la prossima volta.</b><br>','<b>What to try next time.</b><br>')
+    +passi.map(function(x){return coachStepLine(x);}).join('<br>')
+    +(coachStepNote(passi)?'<br>'+coachStepNote(passi):''));
+  const altri=n.items.filter(function(x){return x.kind!=='stallo'&&x.kind!=='prossimo';});
   if(altri.length)parti.push(altri.map(function(x){return '<b>'+esc(x.text)+'</b> '+esc(x.why);}).join('<br>'));
-  if(!parti.length)parti.push(tr('Sui tuoi dati non vedo niente da correggere: nessuno stallo, nessun giorno saltato, nessuna asimmetria sopra il 5%. Continua cosi\u2019 e aumenta quando chiudi il limite alto del range.',
-    'I see nothing to fix in your data: no plateau, no missed day, no imbalance above 5%. Keep going and add load when you close the top of the rep range.'));
+  if(!parti.length){
+    const sk=coachSkillsNow();
+    parti.push(sk.sedute
+      ? tr('Ho letto ','I read ')+sk.sedute+tr(' sedute pulite ma nessun carico con cui costruire un passo: gli esercizi registrati sono a corpo libero o a tempo. Dimmi un esercizio e ti dico l\u2019ultima volta e come progredire.',
+           ' clean sessions but no load to build a step from: the logged exercises are bodyweight or timed. Name an exercise and I\u2019ll give you the last time and how to progress.')
+      : tr('Non ho ancora nessuna seduta registrata da leggere. Appena ne salvi una ti dico cosa provare la volta dopo. Intanto chiedimi tecnica, video o una modifica al piano.',
+           'I have no logged session to read yet. As soon as you save one I\u2019ll tell you what to try next. In the meantime ask me about technique, video or a plan change.'));
+  }
+  if(n.parziale)parti.push(tr('Sto leggendo ','I am reading ')+n.valide+tr(' sedute: il quadro su giornate saltate e frequenza si completa a ',' sessions: the picture on missed days and frequency fills in at ')+COACH_MIN_SESSIONS+'.');
   parti.push(tr('Sono osservazioni sui tuoi dati: non cambio niente da solo.','These are observations on your data: I change nothing by myself.'));
   return {text:parti.join('<br><br>')};
 }
+/* Una riga di passo, detta come la direbbe una persona: il numero e su cosa
+   si appoggia. Quanto fidarsi lo dice coachStepNote una volta sola: ripetuto
+   su sei righe diventa rumore e si smette di leggerlo. */
+function coachStepNote(passi){
+  const soli=(passi||[]).filter(function(x){return x.sedute===1;}).length;
+  if(!soli)return '';
+  if(soli===passi.length)return tr('Sono costruiti su una sola seduta registrata: prendili come indicazione, non come prescrizione.',
+    'These rest on a single logged session: treat them as a hint, not a prescription.');
+  return soli+tr(' di questi vengono da una sola seduta registrata: valgono meno degli altri.',
+    ' of these come from a single logged session: they are worth less than the others.');
+}
+function coachStepLine(x){
+  const quante='';
+  if(x.kind==='carico')return esc(x.nome)+': '+coachKg(x.kg)+' kg \u2192 <b>'+coachKg(x.next)+' kg</b>'
+    +(x.fermo?tr(', fermo da tre sedute',', stuck for three sessions')
+      :x.range?tr(', hai chiuso il limite alto del range',', you closed the top of the range'):'')+quante;
+  if(x.kind==='reps')return esc(x.nome)+': '+tr('tieni ','keep ')+coachKg(x.kg)+tr(' kg e prova <b>',' kg and try <b>')+x.next
+    +tr(' ripetizioni</b> (range ',' reps</b> (range ')+x.range.min+'-'+x.range.max+')'+quante;
+  return esc(x.nome)+': '+tr('ripeti ','repeat ')+coachKg(x.kg)+tr(' kg e guarda come va.',' kg and see how it goes.')+quante;
+}
 function coachProgressionOverview(){
-  const carichi=coachNextLoads(5);
-  if(!carichi.length){
-    const n=coachNotices();
-    if(!n.ready)return {text:tr('Per la progressione mi servono '+COACH_MIN_SESSIONS+' sedute pulite: ne ho '+n.valide+'. Dimmi un esercizio e intanto ti spiego come progredire su quello.',
-      'For progression I need '+COACH_MIN_SESSIONS+' clean sessions: I have '+n.valide+'. Name an exercise and I\u2019ll explain how to progress on it.')};
-    return {text:tr('Nessun esercizio e\u2019 fermo allo stesso carico per tre sedute: stai gia\u2019 progredendo. La regola che uso: chiudi il limite alto del range con tecnica pulita e RIR 1-2, poi aggiungi 2,5 kg (5 kg sulle macchine pesanti o sopra i 60 kg).',
-      'No exercise has sat at the same load for three sessions: you are progressing. The rule I use: close the top of the rep range with clean technique at RIR 1-2, then add 2.5 kg (5 kg on heavy machines or above 60 kg).')};
+  const passi=coachSteps(6);
+  const regola=tr('<br><br>La regola: chiudi il limite alto del range con tecnica pulita e RIR 1-2, poi aggiungi 2,5 kg (5 kg sulle macchine pesanti o sopra i 60 kg).',
+                  '<br><br>The rule: close the top of the rep range with clean technique at RIR 1-2, then add 2.5 kg (5 kg on heavy machines or above 60 kg).');
+  if(!passi.length){
+    const sk=coachSkillsNow();
+    if(!sk.sedute)return {text:tr('Non ho ancora sedute registrate: la progressione la calcolo sui tuoi numeri, non su una tabella. Salva una seduta e dalla volta dopo ti dico esercizio per esercizio cosa provare.',
+      'I have no logged sessions yet: I work progression out from your own numbers, not from a table. Save one session and from the next I\u2019ll tell you what to try, exercise by exercise.')+regola};
+    return {text:tr('Sui carichi che hai registrato non vedo niente da cambiare adesso.','Nothing to change right now on the loads you logged.')+regola};
   }
   return {text:tr('<b>Il prossimo passo, esercizio per esercizio:</b><br>','<b>Your next step, exercise by exercise:</b><br>')
-    +carichi.map(function(x){return esc(x.nome)+': '+coachKg(x.kg)+' kg \u2192 <b>'+coachKg(x.next)+' kg</b>';}).join('<br>')
-    +tr('<br><br>La regola: chiudi il limite alto del range con tecnica pulita e RIR 1-2, poi aggiungi 2,5 kg (5 kg sulle macchine pesanti o sopra i 60 kg).',
-        '<br><br>The rule: close the top of the rep range with clean technique at RIR 1-2, then add 2.5 kg (5 kg on heavy machines or above 60 kg).')};
+    +passi.map(function(x){return coachStepLine(x);}).join('<br>')
+    +(coachStepNote(passi)?'<br><br>'+coachStepNote(passi):'')+regola};
 }
 /* "Come sono andata oggi": la seduta di oggi letta dai dati di oggi, e il
    confronto con l'ultima volta che hai fatto la stessa giornata. */
@@ -2122,7 +2170,9 @@ async function coachHandleMessage(text){
   }
   if(/cosa.*piano|mostra.*piano|che esercizi|programma|what.*plan|which exercises|show me the plan|show.*plan/.test(l)&&day){const p=coachPlan()[day]||{ex:[]};return {text:'Il '+coachDayLabel(day)+' contiene: '+p.ex.map(function(e){return e[0]+' ('+e[1]+')';}).join(' · ')+'.'};}
   const topic=coachTopicReply(l,s,day,name); if(topic)return topic;
-  if(!name&&/ciao|help|aiut|cosa puoi|hi\b|hello|what can you/.test(l))return {text:coachHelp()};
+  // "cosa sai fare" e "cosa mi puoi suggerire" sono il primo modo in cui si
+  // chiede a un coach se serve a qualcosa: cadevano sulla risposta generica.
+  if(!name&&/ciao|help|aiut|cosa (puoi|sai|riesci|mi puoi)|cosa mi sai|che cosa (puoi|sai)|a cosa servi|suggerimenti|cosa suggerisci|hi\b|hello|what can you|what do you do|suggestions/.test(l))return {text:coachHelp()};
   return coachFallbackReply(l);
 }
 let __miniCoachWasOpen=false;
@@ -2170,7 +2220,8 @@ async function miniCoachSend(text){
    Aritmetica sui suoi dati, dentro il telefono. Nessuna chiamata, nessun
    modello, nessun costo. Ogni avviso porta con se' da dove viene, cosi' lei
    puo' dirmi quando sbaglia. Non modifica mai niente: propone. */
-const COACH_MIN_SESSIONS=8;
+const COACH_MIN_SESSIONS=8;      // il quadro completo: frequenza, giorni saltati
+const COACH_MIN_READY=2;         // da qui qualcosa di utile si puo' gia' dire
 const COACH_SEEN_KEY='fede:coachseen';
 
 // Una seduta conta solo se e' pulita. Tre filtri, tutti nati dai suoi dati.
@@ -2253,6 +2304,56 @@ function coachExerciseRuns(sess,exId){
   });
   return out;
 }
+/* L'esercizio del piano a cui appartiene uno storico: serve il suo range di
+   ripetizioni per dire cosa provare la prossima volta. */
+function exPlanById(exId){
+  var trovato=null;
+  try{const pl=coachPlan(); Object.keys(pl).forEach(function(d){
+    (pl[d].ex||[]).forEach(function(e){if(e[4]===exId)trovato=e;});});}catch(e){}
+  return trovato;
+}
+/* "2-3 x 8-12 \u00b7 RIR 1-2 \u00b7 75-90 sec" contiene tre intervalli e solo
+   uno e' il range di ripetizioni: quello dopo la x. Prendere il primo
+   significava leggere "2-3" come ripetizioni e dire a Federica che aveva
+   chiuso il limite alto del range a ogni serie da 8. I secondi non sono
+   ripetizioni: un "x 10-20 sec" e' un esercizio a tempo e qui non entra. */
+function coachRepRange(e){
+  const m=String((e&&e[1])||'').match(/[x\u00d7]\s*(\d+)\s*[\u2013-]\s*(\d+)(?!\s*(?:sec|\d))/);
+  return m?{min:+m[1],max:+m[2]}:null;
+}
+/* Il prossimo passo di UN esercizio. Non aspetta otto sedute: con una seduta
+   registrata si puo' gia' dire cosa provare, con tre si vede lo stallo.
+   Vince la regola piu' forte che i dati permettono, e ogni passo si porta
+   dietro su quante sedute e' costruito, perche' "da una volta sola" e
+   "da tre volte" non valgono uguale. */
+function coachNextStep(sess,exId){
+  const runs=coachExerciseRuns(sess,exId); if(!runs.length)return null;
+  const e=exPlanById(exId), nome=exNameFromId(exId)||exId, rif=e||[nome,''];
+  if(isTimedExercise(rif)||exLoad(rif)==='bodyweight')return null;
+  const ultima=runs[0]; if(!ultima.topKg)return null;
+  const range=coachRepRange(e), passo=coachLoadStep(nome,ultima.topKg);
+  var reps=0; ultima.righe.forEach(function(x){if((+x.r||0)>reps)reps=+x.r||0;});
+  const base={exId:exId,nome:nome,kg:ultima.topKg,sedute:runs.length,date:ultima.date,reps:reps,range:range||null};
+  const tre=runs.slice(0,3);
+  const fermo=runs.length>=3&&tre.every(function(x){return x.topKg===ultima.topKg;});
+  if(fermo){base.kind='carico';base.next=ultima.topKg+passo;base.fermo=true;return base;}
+  if(range&&reps>=range.max){base.kind='carico';base.next=ultima.topKg+passo;return base;}
+  if(range&&reps<range.max){base.kind='reps';base.next=reps+1;return base;}
+  base.kind='ripeti'; base.next=ultima.topKg; return base;
+}
+/* Tutti gli esercizi che hanno uno storico, col loro prossimo passo. */
+function coachAllSteps(sess){
+  const visti={}, out=[];
+  (sess||[]).forEach(function(s){Object.keys(s.sets||{}).forEach(function(id){
+    const p=String(id).split('|'); if(p.length>=3)visti[p[1]]=1;});});
+  Object.keys(visti).forEach(function(exId){
+    const st=coachNextStep(sess,exId); if(st)out.push(st);});
+  const peso={carico:0,reps:1,ripeti:2};
+  return out.sort(function(a,b){
+    if(peso[a.kind]!==peso[b.kind])return peso[a.kind]-peso[b.kind];
+    if(b.sedute!==a.sedute)return b.sedute-a.sedute;
+    return b.kg-a.kg;});
+}
 // Macchine pesanti: il salto utile e' 5 kg, non 2,5.
 function coachLoadStep(exName,kg){return (kg>=60||/hip abduction|hip adduction|leg press|hip thrust|back extension/i.test(exName))?5:2.5;}
 
@@ -2263,21 +2364,30 @@ function coachLoadHint(day,i,e){
   if(isTimedExercise(e)||exLoad(e)==='bodyweight')return '';
   const d=exDone(data,day,i); if(!d.tot||d.n<d.tot)return '';   // solo a serie tutte chiuse
   const sess=coachValidSessions(recentRecords(120));
-  if(sess.length<COACH_MIN_SESSIONS)return '';
-  const runs=coachExerciseRuns(sess,e[4]||exerciseId(day,i,e));
-  if(runs.length<3)return '';
-  const tre=runs.slice(0,3);
-  if(!tre.every(function(x){return x.topKg===tre[0].topKg;})||!tre[0].topKg)return '';
-  const passo=coachLoadStep(exName(e),tre[0].topKg);
-  return '<div class="coach-hint"><b>'+tr('Suggerimento','Suggestion')+'</b>'+tr('Tre sedute chiuse a ','Three sessions closed at ')+tre[0].topKg
-    +tr(' kg. La prossima prova <b>',' kg. Next time try <b>')+(getAppLanguage()==='en'?String(tre[0].topKg+passo):String(tre[0].topKg+passo).replace('.',','))+' kg</b>.'
-    +'<em>'+tre.map(function(x){return x.date.toLocaleDateString(APP_LOCALE(),{day:'numeric',month:'short'});}).reverse().join(' \u00b7 ')+'</em></div>';
+  if(!sess.length)return '';
+  const exId=e[4]||exerciseId(day,i,e);
+  const st=coachNextStep(sess,exId); if(!st||st.kind==='ripeti')return '';
+  const runs=coachExerciseRuns(sess,exId).slice(0,3);
+  const quando='<em>'+runs.map(function(x){return x.date.toLocaleDateString(APP_LOCALE(),{day:'numeric',month:'short'});}).reverse().join(' \u00b7 ')+'</em>';
+  const testa='<div class="coach-hint"><b>'+tr('Suggerimento','Suggestion')+'</b>';
+  if(st.kind==='carico')return testa
+    +(st.fermo?tr('Tre sedute chiuse a ','Three sessions closed at ')+coachKg(st.kg)+tr(' kg.',' kg.')
+      :tr('Hai chiuso il limite alto del range a ','You closed the top of the range at ')+coachKg(st.kg)+tr(' kg.',' kg.'))
+    +tr(' La prossima prova <b>',' Next time try <b>')+coachKg(st.next)+' kg</b>.'+quando+'</div>';
+  return testa+tr('Tieni ','Keep ')+coachKg(st.kg)+tr(' kg e prova <b>',' kg and try <b>')+st.next
+    +tr(' ripetizioni</b>: il range \u00e8 ',' reps</b>: the range is ')+st.range.min+'-'+st.range.max+'.'+quando+'</div>';
 }
 
 function coachNotices(){
   const sess=coachValidSessions(recentRecords(120));
-  if(sess.length<COACH_MIN_SESSIONS)
-    return {ready:false,mancano:COACH_MIN_SESSIONS-sess.length,valide:sess.length,items:[]};
+  /* Il cancello era uno solo, a otto sedute, e teneva spento tutto. Ma le
+     regole non costano lo stesso: un valore sbagliato si vede alla prima
+     seduta, un confronto ne vuole due, uno stallo tre, i giorni saltati un
+     calendario di due settimane. Ora ogni avviso porta la sua soglia e il
+     coach dice quello che i dati gia' permettono. */
+  if(sess.length<COACH_MIN_READY)
+    return {ready:false,parziale:true,mancano:COACH_MIN_READY-sess.length,valide:sess.length,items:[]};
+  const parziale=sess.length<COACH_MIN_SESSIONS;
   const items=[], stalli=[], saltati=[];
   // Prima di tutto il resto: se un numero non e' credibile, va corretto, altrimenti
   // ogni altro avviso si appoggia su quello. Urgenza 0: sta in cima.
@@ -2309,8 +2419,10 @@ function coachNotices(){
   });
   // Al massimo tre stalli, i piu' pesanti: sette avvisi uguali sono rumore.
   stalli.sort(function(a,b){return b.peso-a.peso;}).slice(0,3).forEach(function(x){items.push(x);});
-  // 2) giorni saltati rispetto al calendario
-  const prev={}; try{Object.keys(goals.sched||{}).forEach(function(w){const g=goals.sched[w];
+  // 2) giorni saltati rispetto al calendario: senza un po' di storia
+  //    direbbe "hai saltato tutto" alla prima settimana, che non aiuta.
+  const prev={};
+  if(!parziale){ try{Object.keys(goals.sched||{}).forEach(function(w){const g=goals.sched[w];
     if(g&&g!=='Riposo')prev[g]=(prev[g]||0)+1;});}catch(e){}
   const due=new Date(cur); due.setDate(due.getDate()-14);
   // Le giornate che ha segnato lei come saltate non sono dimenticanze: lo dico.
@@ -2337,6 +2449,7 @@ function coachNotices(){
       text:x.g+': '+x.veri+tr(' sedute su ',' sessions out of ')+x.attesi+tr(' nelle ultime due settimane.',' in the last two weeks.'),
       why:tr('Il calendario lo mette ','The calendar sets it ')+prev[x.g]+(prev[x.g]===1?tr(' volta',' time'):tr(' volte',' times'))+tr(' a settimana.',' a week.'),urgenza:1});
   });
+  }
   // 3) asimmetria, dalla funzione che gia' esiste
   (asymmetryReport(recentRecords(20))||[]).forEach(function(a){
     items.push({id:'asim:'+a.id,kind:'asimmetria',
@@ -2351,9 +2464,17 @@ function coachNotices(){
       text:sk.skill+tr(': il gradino dopo \u00e8 ',': the next rung is ')+sk.next[0]+'.',
       why:tr('Hai registrato il gradino attuale in ','You have logged the current rung in ')+runs.length+tr(' sedute. Sali solo se te la senti.',' sessions. Move up only if you feel ready.'),urgenza:4});
   });
+  /* 5) il prossimo passo sugli esercizi: non e' un rilievo, e' la risposta a
+     "e adesso?". Gli stalli hanno il loro avviso, qui tengo il resto. */
+  const gia={}; items.forEach(function(x){if(x.kind==='stallo')gia[x.id.split(':')[1]]=1;});
+  coachAllSteps(sess).filter(function(x){return x.kind!=='ripeti'&&!x.fermo&&!gia[x.exId];}).slice(0,3).forEach(function(x){
+    items.push({id:'passo:'+x.exId,kind:'prossimo',text:coachStepLine(x).replace(/<[^>]*>/g,''),
+      why:tr('Dall\u2019ultima volta, il ','From the last time, on ')+x.date.toLocaleDateString(APP_LOCALE(),{day:'numeric',month:'short'})
+        +tr('. Su ','. Across ')+x.sedute+(x.sedute===1?tr(' seduta registrata.',' logged session.'):tr(' sedute registrate.',' logged sessions.')),
+      urgenza:x.kind==='carico'?1.5:2.5});});
   items.sort(function(a,b){return a.urgenza-b.urgenza;});
   // Tetto complessivo: oltre cinque avvisi smette di essere un consiglio.
-  return {ready:true,valide:sess.length,items:items.slice(0,5),totale:items.length};
+  return {ready:true,parziale:parziale,valide:sess.length,items:items.slice(0,5),totale:items.length};
 }
 function exNameFromId(id){
   const s=String(id||'');
@@ -2372,16 +2493,20 @@ function coachUnreadCount(){
 }
 function coachNoticesHTML(){
   const n=coachNotices();
-  if(!n.ready)return '<div class="card"><div class="note"><b>'+tr('Ancora pochi dati.','Not enough data yet.')+'</b><br>'+tr('Il coach si accende a ','The coach switches on at ')
-    +COACH_MIN_SESSIONS+tr(' sedute pulite: ne ho contate ',' clean sessions: I counted ')+n.valide+tr(', ne mancano ',', ')+n.mancano+tr('. ',' to go. ')
-    +tr('Non conto le giornate vuote, quelle con esercizi di piu\u2019 giorni mescolati e i valori impossibili.','I skip empty days, days mixing exercises from several workouts, and impossible values.')+'</div></div>';
+  const sk=coachSkillsNow();
+  const posso='<div class="note" style="margin-top:8px"><b>'+tr('Cosa posso fare adesso','What I can do right now')+'</b><br>'
+    +sk.items.map(function(x){return '\u2022 '+x;}).join('<br>')+'</div>';
+  if(!n.ready)return '<div class="card"><div class="note"><b>'+tr('Mi serve almeno una seduta in pi\u00f9.','I need at least one more session.')+'</b><br>'
+    +tr('Ho letto ','I read ')+n.valide+tr(' sedute pulite. Non conto le giornate vuote, quelle con esercizi di pi\u00f9 giorni mescolati e i valori impossibili.',
+        ' clean sessions. I skip empty days, days mixing exercises from several workouts, and impossible values.')+'</div>'+posso+'</div>';
   if(!n.items.length)return '<div class="card"><div class="note"><b>'+tr('Niente da segnalare.','Nothing to flag.')+'</b><br>'
-    +n.valide+tr(' sedute pulite lette, nessuno stallo, nessun giorno saltato, nessuna asimmetria sopra il 5%.',' clean sessions read: no plateau, no missed day, no imbalance above 5%.')+'</div></div>';
-  const ICONA={stallo:'\u23f8',saltato:'\ud83d\udcc5',asimmetria:'\u2696\ufe0f',skill:'\ud83e\udd38'};
+    +n.valide+tr(' sedute pulite lette, nessuno stallo, nessun giorno saltato, nessuna asimmetria sopra il 5%.',' clean sessions read: no plateau, no missed day, no imbalance above 5%.')+'</div>'+posso+'</div>';
+  const ICONA={stallo:'\u23f8',saltato:'\ud83d\udcc5',asimmetria:'\u2696\ufe0f',skill:'\ud83e\udd38',prossimo:'\u2b06\ufe0f',sospetto:'\u26a0\ufe0f'};
   return '<div class="card coach-notices"><div class="coach-notices-head">'+tr('Il coach ha notato','The coach noticed')+'</div>'
     +n.items.map(function(x){return '<div class="coach-notice"><span>'+(ICONA[x.kind]||'\u2022')+'</span>'
       +'<div><b>'+esc(x.text)+'</b><em>'+esc(x.why)+'</em></div></div>';}).join('')
-    +'<div class="note" style="margin-top:10px">'+tr('Sono osservazioni sui tuoi dati, non istruzioni: non cambio niente da solo.','These are observations on your own data, not instructions: I change nothing by myself.')+'</div></div>';
+    +'<div class="note" style="margin-top:10px">'+tr('Sono osservazioni sui tuoi dati, non istruzioni: non cambio niente da solo.','These are observations on your own data, not instructions: I change nothing by myself.')
+    +(n.parziale?'<br>'+tr('Sto leggendo ','I am reading ')+n.valide+tr(' sedute: giornate saltate e frequenza li aggiungo a ',' sessions: missed days and frequency come in at ')+COACH_MIN_SESSIONS+'.':'')+'</div></div>';
 }
 
 function coachHTML(){
