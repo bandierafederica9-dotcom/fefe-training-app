@@ -17,7 +17,9 @@ T('motion variables defined', ['--ease-out', '--ease-pop', '--d-press', '--d-fas
   T('keyframes animate only transform/opacity', [...props].every(p => p === 'transform' || p === 'opacity'), [...props].join());
   const trans = [...motion.matchAll(/transition:([^;}]+)/g)].map(m => m[1]).join(',');
   const tprops = trans.split(',').map(s => s.trim().split(/\s+/)[0]);
-  T('transitions only transform/opacity/colours', tprops.every(p => ['transform', 'opacity', 'background-color', 'border-color', 'color'].includes(p)), tprops.join()); }
+  // `none` e' come si spegne una transizione sotto prefers-reduced-motion:
+  // vietarlo costringerebbe a lasciarla accesa, che e' il contrario del punto.
+  T('transitions only transform/opacity/colours', tprops.every(p => ['transform', 'opacity', 'background-color', 'border-color', 'color', 'none'].includes(p)), tprops.join()); }
 { const kfBodies = [...motion.matchAll(/@keyframes [A-Za-z]+\{((?:[^{}]*\{[^}]*\})*)\}/g)].map(m => m[1]).join(' ');
   T('no width/height/top/margin/box-shadow/filter animated (transitions + keyframe bodies)', !/transition:[^;}]*(width|height|top|left|margin|box-shadow|filter)/.test(motion) && !/(width|height|box-shadow|filter|margin|top|left)\s*:/.test(kfBodies), kfBodies.slice(0, 120)); }
 T('entry animation scoped to #page[data-enter] only', /#page\[data-enter\]>\*\{animation:fedeScreenIn/.test(motion) && (motion.match(/fedeScreenIn/g) || []).length === 2);

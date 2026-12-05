@@ -48,7 +48,7 @@ const GSS = (rec, d, i, s, side) => JSON.parse(h.run(`JSON.stringify(getSideSetV
 const GSD = (rec, d, i, s, side) => h.run(`getSideDoneValue(${J(rec)},${J(d)},${i},PLAN[${J(d)}].ex[${i}],${s},${J(side)})`);
 T('Day N + legacy desc ID resolves', (GS({ sets: { 'Day 1|giorno-1__pull-up__4-x-4-6-rir-1-2-180-sec|1': { r: '5' } } }, 'Giorno 1', 0, 1) || {}).r === '5');
 T('Day N + canonical ID resolves', (GS({ sets: { 'Day 2|giorno-2__machine-hip-thrust|2': { kg: '40' } } }, 'Giorno 2', 0, 2) || {}).kg === '40');
-T('Day N + EN-corrupted ID segment (leg) resolves', (GS({ sets: { 'Day 2|giorno-2__bulgarian-split-squat__3-x-8-10-leg-rir-1-2|1': { kg: '12' } } }, 'Giorno 2', 3, 1) || {}).kg === '12');
+T('Day N + EN-corrupted ID segment (leg) resolves', (GS({ sets: { 'Day 2|giorno-2__bulgarian-split-squat__3-x-8-10-leg-rir-1-2|1': { kg: '12' } } }, 'Giorno 2', 4, 1) || {}).kg === '12');
 T('Day N positional key resolves', (GS({ sets: { 'Day 2|0|1': { kg: '41' } } }, 'Giorno 2', 0, 1) || {}).kg === '41');
 T('Day N name key resolves', (GS({ sets: { 'Day 2|Machine Hip Thrust|1': { kg: '42' } } }, 'Giorno 2', 0, 1) || {}).kg === '42');
 T('Day N done resolves (alias + positional)', GD({ done: { 'Day 1|giorno-1__pull-up__x|1': true } }, 'Giorno 1', 0, 1) === true && GD({ done: { 'Day 1|0|2': true } }, 'Giorno 1', 0, 2) === true);
@@ -69,7 +69,15 @@ T('canonicalWorkoutDay unchanged (persisted path): Swimming stays Swimming', h.r
 // ---------- 4) Completion of a whole day recorded with Day N prefix ----------
 { const rec = { done: {} }; JSON.parse(h.run('JSON.stringify(PLAN["Giorno 2"].ex)')).forEach((e, i) => { for (let s = 1; s <= e[2]; s++) { const k = 'Day 2|' + e[4] + '__old-desc|' + s; if (h.run(`isUnilateralExercise(${J(e)})`)) { rec.done[k + '|right'] = true; rec.done[k + '|left'] = true; } else rec.done[k] = true; } });
   const dc = JSON.parse(h.run(`JSON.stringify(doneCount(${J(rec)},"Giorno 2"))`));
-  T('whole Giorno 2 recorded as Day 2 (legacy IDs, sides) reaches 100%', dc.done === dc.tot && dc.tot === 16, dc.done + '/' + dc.tot); }
+  /* Il totale non e' una costante: il Giorno 2 cambia quando cambia lo
+     schema. Il confronto giusto e' con la stessa giornata registrata con le
+     chiavi canoniche: le due strade devono arrivare allo stesso 100%. */
+  const canon = { done: {} }; JSON.parse(h.run('JSON.stringify(PLAN["Giorno 2"].ex)')).forEach((e, i) => {
+    for (let s = 1; s <= e[2]; s++) { const k = 'Giorno 2|' + e[4] + '|' + s;
+      if (h.run(`isUnilateralExercise(${J(e)})`)) { canon.done[k + '|right'] = true; canon.done[k + '|left'] = true; } else canon.done[k] = true; } });
+  const dcc = JSON.parse(h.run(`JSON.stringify(doneCount(${J(canon)},"Giorno 2"))`));
+  T('whole Giorno 2 recorded as Day 2 (legacy IDs, sides) reaches 100%',
+    dc.done === dc.tot && dc.tot === dcc.tot && dcc.done === dcc.tot, dc.done + '/' + dc.tot + ' vs canoniche ' + dcc.done + '/' + dcc.tot); }
 
 // ---------- 5) canonicalPlanKeys never drops a plan day ----------
 { const A = { t: 'A', ex: [['Pull-up', 'a', 3]] }, B = { t: 'B', ex: [['Face Pull', 'b', 2]] };
@@ -104,7 +112,7 @@ T('Abduction and Adduction never equated', h.run('sameExerciseName("Hip Abductio
   T('get() resolves Swimming -> Nuoto in memory', (await hh.run('get(new Date("2026-01-06T12:00:00"))')).day === 'Nuoto');
   await hh.run('loadStrengthHist("Machine Hip Thrust")');
   T('Carichi finds Hip Thrust in Day-2 record', hh.run('JSON.stringify(strengthHist.map(x=>x.kg))') === '[25]');
-  await hh.run('loadLastSession("Giorno 2",4,"Hip Abduction Seated")');
+  await hh.run('loadLastSession("Giorno 2",5,"Hip Abduction Seated")');
   T('last session finds abduction (Day prefix + __working + translated dayEx)', hh.run('JSON.stringify(lastEx)') === J({ 1: { kg: '35', r: '15' } }), hh.run('JSON.stringify(lastEx)'));
   await hh.run('loadLastSession("Nuoto",0,"Nuoto")');
   T('last session finds Nuoto in Swimming record', hh.run('JSON.stringify(lastEx)') === J({ 1: { kg: '', r: '20' } }), hh.run('JSON.stringify(lastEx)'));

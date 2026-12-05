@@ -1,5 +1,5 @@
 {
- "_note": "Intended Calisthenics Lab state (verified once against the pre-Lab commit aa8d120 when created): Lab content without IDs, and the rest seconds of every main-plan exercise (only the 4 timed holds differ from pre-Lab). Giorno 4 restructured 2026-11-17: its entries regenerated; every other day byte-identical.",
+ "_note": "Intended Calisthenics Lab state (verified once against the pre-Lab commit aa8d120 when created): Lab content without IDs, and the rest seconds of every main-plan exercise (only the 4 timed holds differ from pre-Lab). Giorno 4 restructured 2026-11-17: its entries regenerated; every other day byte-identical. Schema clessidra 4/5 giorni 2026-12: Giorno 2, 4 e 5 ricostruiti, voci rigenerate; il resto invariato.",
  "labContent": {
   "Handstand": {
    "Foundation": [
@@ -220,7 +220,13 @@
   [
    "Giorno 2",
    "Barbell / DB RDL",
-   "3 x 6-8 · RIR 1-2 · 150 sec",
+   "3 x 6-8 · RIR 1-2 · 150 sec · alterna con lo stacco sumo",
+   150
+  ],
+  [
+   "Giorno 2",
+   "Stacco Sumo con Manubrio",
+   "3 x 6-8 · RIR 1-2 · 150 sec · alterna con l’RDL",
    150
   ],
   [
@@ -239,6 +245,12 @@
    "Giorno 2",
    "Hip Abduction Seated",
    "3 x 12-20 · RIR 1-2 · 60 sec",
+   60
+  ],
+  [
+   "Giorno 2",
+   "Cable Crunch",
+   "2-3 x 15-20 · controllo · 60 sec",
    60
   ],
   [
@@ -297,6 +309,12 @@
   ],
   [
    "Giorno 4",
+   "Squat Sumo con Manubrio",
+   "3 x 8-12 · RIR 1-2 · 90 sec",
+   90
+  ],
+  [
+   "Giorno 4",
    "KAS Glute Bridge",
    "3 x 8-12 · RIR 1-2 · 90 sec",
    90
@@ -314,18 +332,6 @@
    60
   ],
   [
-   "Giorno 4",
-   "Hip Adduction",
-   "3 x 15-25 · RIR 1-2 · 45-60 sec",
-   60
-  ],
-  [
-   "Giorno 4",
-   "Cable Crunch",
-   "2-3 x 15-20 · controllo · 60 sec",
-   60
-  ],
-  [
    "Giorno 5",
    "Bulgarian Split Squat",
    "3 x 6-10/gamba · RIR 1-2 · 120 sec",
@@ -333,15 +339,9 @@
   ],
   [
    "Giorno 5",
-   "Leg Extension",
-   "2 x 10-15 · RIR 1-2 · 75 sec",
+   "Glute Bridge monopodalico",
+   "3 x 10-12/gamba · RIR 0-1 · 75 sec",
    75
-  ],
-  [
-   "Giorno 5",
-   "Lat Pulldown neutral/reverse",
-   "3 x 8-10 · RIR 1-2 · 90-120 sec",
-   120
   ],
   [
    "Giorno 5",
@@ -351,9 +351,9 @@
   ],
   [
    "Giorno 5",
-   "Face Pull",
-   "2 x 15-20 · RIR 1-2 · 60 sec",
-   60
+   "Tapis roulant inclinato",
+   "20-30 min · inclinazione 8-12% · passo in cui riesci a parlare",
+   90
   ],
   [
    "Giorno 5",

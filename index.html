@@ -40,12 +40,14 @@ const PLAN = {
     ["Dumbbell Lateral Raise","3 x 10-15 · RIR 1-2 · 75 sec",3,null,"giorno-1__dumbbell-lateral-raise"],
     ["Face Pull","2 x 15-20 · RIR 1-2 · 60-75 sec",2,null,"giorno-1__face-pull"],
     ["Bayesian Cable Curl","2-3 x 8-12 · RIR 1-2 · 75-90 sec",3,null,"giorno-1__bayesian-cable-curl"],["Tapis roulant inclinato","20-30 min · inclinazione 8-12% · passo in cui riesci a parlare",1,null,"giorno-1__tapis-roulant-inclinato"]]},
-  "Giorno 2":{t:"Glutes + Hamstrings Strength",em:"🏋️",memo:"Lower-body forza. Hip thrust e RDL sono i principali: progressione dei carichi senza trasformare la seduta in volume inutile.",ex:[
+  "Giorno 2":{t:"Glutei pesanti — tondi",em:"🏋️",memo:"Il giorno che fa i glutei grossi: carico in allungamento. RDL e stacco sumo sono alternativi, una settimana l’uno una l’altra — usa il tasto salta sull’altro. Il core pesante resta in fondo, dopo il lavoro d’anca.",ex:[
     ["Machine Hip Thrust","4 x 5-8 · RIR 1-2 · 150-180 sec",4,null,"giorno-2__machine-hip-thrust"],
-    ["Barbell / DB RDL","3 x 6-8 · RIR 1-2 · 150 sec",3,null,"giorno-2__barbell-db-rdl"],
+    ["Barbell / DB RDL","3 x 6-8 · RIR 1-2 · 150 sec · alterna con lo stacco sumo",3,null,"giorno-2__barbell-db-rdl"],
+    ["Stacco Sumo con Manubrio","3 x 6-8 · RIR 1-2 · 150 sec · alterna con l’RDL",3,null,"giorno-2__stacco-sumo-con-manubrio"],
     ["Seated Leg Curl","3 x 8-10 · RIR 1-2 · 90 sec",3,null,"giorno-2__seated-leg-curl"],
     ["Bulgarian Split Squat","3 x 6-10/gamba · RIR 1-2 · 120 sec",3,null,"giorno-2__bulgarian-split-squat"],
-    ["Hip Abduction Seated","3 x 12-20 · RIR 1-2 · 60 sec",3,null,"giorno-2__hip-abduction-seated"]]},
+    ["Hip Abduction Seated","3 x 12-20 · RIR 1-2 · 60 sec",3,null,"giorno-2__hip-abduction-seated"],
+    ["Cable Crunch","2-3 x 15-20 · controllo · 60 sec",3,null,"giorno-2__cable-crunch"]]},
   "Giorno 3":{t:"Upper + Calisthenics + Core",em:"🤸",memo:"Skill prima della fatica. Frog Stand, poi forza upper e core. Qualità tecnica prima di aggiungere tempo o volume.",ex:[
     ["Frog Stand","4-5 x 5-20 sec · tecnica · 60-90 sec",5,"skill","giorno-3__frog-stand"],
     ["DB Overhead Press","3 x 5-8 · RIR 1-2 · 120 sec",3,null,"giorno-3__db-overhead-press"],
@@ -54,24 +56,21 @@ const PLAN = {
     ["Face Pull","2 x 15-20 · RIR 1-2 · 60-75 sec",2,null,"giorno-3__face-pull"],
     ["Overhead Triceps Extension","2-3 x 10-15 · RIR 1-2 · 75 sec",3,null,"giorno-3__overhead-triceps-extension"],
     ["Hanging Knee Raise","3 x 8-12 · controllo · 60 sec",3,null,"giorno-3__hanging-knee-raise"],["Tapis roulant inclinato","20-30 min · inclinazione 8-12% · passo in cui riesci a parlare",1,null,"giorno-3__tapis-roulant-inclinato"]]},
-  "Giorno 4":{t:"Glute Specialization + Core",em:"🍑",memo:"Secondo stimolo glutei, più orientato a lean mass e controllo. L-Sit come skill breve prima del lavoro principale.",ex:[
+  "Giorno 4":{t:"Glutei alti — forma",em:"🍑",memo:"Il giorno della forma: gluteo medio e fibre alte, quelle dello scalino. Lo squat sumo copre gli adduttori sotto carico, quindi la macchina adduttori non serve più. Skill prima di tutto, come al solito.",ex:[
     ["L-Sit","3 x 10-20 sec · tecnica · 60-90 sec",3,"skill","giorno-4__l-sit"],
+    ["Squat Sumo con Manubrio","3 x 8-12 · RIR 1-2 · 90 sec",3,null,"giorno-4__squat-sumo-con-manubrio"],
     ["KAS Glute Bridge","3 x 8-12 · RIR 1-2 · 90 sec",3,null,"giorno-4__kas-glute-bridge"],
     ["Cable Kickback","3 x 10-15 · RIR 1-2 · 75 sec",3,null,"giorno-4__cable-kickback"],
-    ["Hip Abduction Seated","3 x 15-25 · RIR 1-2 · 45-60 sec",3,null,"giorno-4__hip-abduction-seated"],
-    ["Hip Adduction","3 x 15-25 · RIR 1-2 · 45-60 sec",3,null,"giorno-4__hip-adduction"],
-    ["Cable Crunch","2-3 x 15-20 · controllo · 60 sec",3,null,"giorno-4__cable-crunch"]]},
-  "Giorno 5":{t:"Day 5 A — Strength / Hypertrophy",em:"⚡",memo:"Scegli A per forza + lean mass oppure B per power/force. Non fare entrambe nella stessa settimana.",variant:"A",ex:[
+    ["Hip Abduction Seated","3 x 15-25 · RIR 1-2 · 45-60 sec",3,null,"giorno-4__hip-abduction-seated"]]},
+  "Giorno 5":{t:"Leggero — unilaterale",em:"⚡",memo:"La quinta giornata, quella che salti per prima quando la settimana è corta. Unilaterale per sistemare le differenze fra destra e sinistra, più le alzate che tengono le spalle a 9 serie. La variante B è lavoro di potenza: non serve alla clessidra, resta solo se la vuoi.",variant:"A",ex:[
     ["Bulgarian Split Squat","3 x 6-10/gamba · RIR 1-2 · 120 sec",3,null,"giorno-5__bulgarian-split-squat"],
-    ["Leg Extension","2 x 10-15 · RIR 1-2 · 75 sec",2,null,"giorno-5__leg-extension"],
-    ["Lat Pulldown neutral/reverse","3 x 8-10 · RIR 1-2 · 90-120 sec",3,null,"giorno-5__lat-pulldown-neutral-reverse"],
+    ["Glute Bridge monopodalico","3 x 10-12/gamba · RIR 0-1 · 75 sec",3,null,"giorno-5__glute-bridge-monopodalico"],
     ["Dumbbell Lateral Raise","3 x 12-15 · RIR 1-2 · 75 sec",3,null,"giorno-5__dumbbell-lateral-raise"],
-    ["Face Pull","2 x 15-20 · RIR 1-2 · 60 sec",2,null,"giorno-5__face-pull"]],variants:{A:[
+    ["Tapis roulant inclinato","20-30 min · inclinazione 8-12% · passo in cui riesci a parlare",1,null,"giorno-5__tapis-roulant-inclinato"]],variants:{A:[
     ["Bulgarian Split Squat","3 x 6-10/gamba · RIR 1-2 · 120 sec",3,null,"giorno-5__bulgarian-split-squat"],
-    ["Leg Extension","2 x 10-15 · RIR 1-2 · 75 sec",2,null,"giorno-5__leg-extension"],
-    ["Lat Pulldown neutral/reverse","3 x 8-10 · RIR 1-2 · 90-120 sec",3,null,"giorno-5__lat-pulldown-neutral-reverse"],
+    ["Glute Bridge monopodalico","3 x 10-12/gamba · RIR 0-1 · 75 sec",3,null,"giorno-5__glute-bridge-monopodalico"],
     ["Dumbbell Lateral Raise","3 x 12-15 · RIR 1-2 · 75 sec",3,null,"giorno-5__dumbbell-lateral-raise"],
-    ["Face Pull","2 x 15-20 · RIR 1-2 · 60 sec",2,null,"giorno-5__face-pull"]],B:[
+    ["Tapis roulant inclinato","20-30 min · inclinazione 8-12% · passo in cui riesci a parlare",1,null,"giorno-5__tapis-roulant-inclinato"]],B:[
     ["Single-Leg Plate Hop to Skater Jump","3-4 x 3/lato · esplosivo · 90 sec",4,"power","giorno-5__single-leg-plate-hop-to-skater-jump"],
     ["Hang Power Clean","3 x 3 · tecnica · 120 sec",3,"power","giorno-5__hang-power-clean"],
     ["Depth Drop + Broad Jump","3 x 2 · qualità · 120 sec",3,"power","giorno-5__depth-drop-broad-jump"],
@@ -270,6 +269,7 @@ const MUSCLE_DB={
  "Cable Lateral Raise":["Deltoide laterale", "Sovraspinato"],
  "Glute Bridge":["Glutei", "Femorali"],
  "Stacco Sumo con Manubrio":["Glutei", "Adduttori", "Femorali", "Quadricipiti"],
+ "Squat Sumo con Manubrio":["Glutei", "Adduttori", "Quadricipiti"],
  "Glute Bridge monopodalico":["Glutei", "Femorali", "Gluteo medio"],
  "Banded Clamshell":["Gluteo medio", "Gluteo minimo"],
  "Clamshell":["Gluteo medio", "Gluteo minimo"],
@@ -336,7 +336,7 @@ Object.assign(MUSCLE_DB,{
 });
 
 function muscleImageForExercise(name){
-  const MAP={"Machine Hip Thrust": "assets/muscles/machine-hip-thrust.png", "Barbell / DB RDL": "assets/muscles/barbell-db-rdl.png", "KAS Glute Bridge": "assets/muscles/kas-glute-bridge.png", "Seated Leg Curl": "assets/muscles/seated-leg-curl.png", "Cable Kickback": "assets/muscles/cable-kickback.png", "Hip Abduction Seated": "assets/muscles/hip-abduction-seated.png", "Leg Press piedi alti": "assets/muscles/leg-press-piedi-alti.png", "B-Stance RDL": "assets/muscles/b-stance-rdl.png", "Leg Extension": "assets/muscles/leg-extension.png", "Back Extension Glute Bias": "assets/muscles/back-extension-glute-bias.png", "Machine Shoulder Press": "assets/muscles/machine-shoulder-press.png", "Cable Lateral Raise (1 braccio)": "assets/muscles/cable-lateral-raise-1-braccio.png", "Lat Pulldown presa stretta": "assets/muscles/lat-pulldown-presa-stretta.png", "Chest Supported Row": "assets/muscles/chest-supported-row.png", "Machine Lateral Raise": "assets/muscles/machine-lateral-raise.png", "Bayesian Cable Curl": "assets/muscles/bayesian-cable-curl.png", "Dumbbell Lateral Raise": "assets/muscles/dumbbell-lateral-raise.png", "Machine Chest Press": "assets/muscles/machine-chest-press.png", "Single Arm Row": "assets/muscles/single-arm-row.png", "Reverse Pec Deck (delt post.)": "assets/muscles/reverse-pec-deck-delt-post.png", "Incline Curl": "assets/muscles/incline-curl.png", "Lat Pulldown": "assets/muscles/lat-pulldown.png", "Lat Pulldown presa larga": "assets/muscles/lat-pulldown.png", "Lat Pulldown neutral/reverse": "assets/muscles/lat-pulldown.png", "DB Overhead Press": "assets/muscles/military-press.png", "Machine Dip": "assets/muscles/machine-dip.png", "Seated Cable Row": "assets/muscles/seated-cable-row.png", "Single Arm Lat Pulldown": "assets/muscles/single-arm-lat-pulldown.png", "Overhead Triceps Extension": "assets/muscles/overhead-triceps-extension.png", "CORE · Cable Crunch": "assets/muscles/core-cable-crunch.png", "Cable Crunch": "assets/muscles/cable-crunch.png", "CORE · Hanging Knee Raise": "assets/muscles/core-hanging-knee-raise.png", "Hanging Knee Raise": "assets/muscles/hanging-knee-raise.png", "CORE · Vacuum addominale": "assets/muscles/core-vacuum-addominale.png", "Vacuum addominale": "assets/muscles/vacuum-addominale.png", "CORE · Dead Bug": "assets/muscles/core-dead-bug.png", "Dead Bug": "assets/muscles/dead-bug.png", "CORE · Plank": "assets/muscles/core-plank.png", "Pallof Press (anti-rotazione)": "assets/muscles/pallof-press-anti-rotazione.png", "Hip Abduction": "assets/muscles/hip-abduction.png", "Cable Lateral Raise": "assets/muscles/cable-lateral-raise.png", "Glute Bridge": "assets/muscles/glute-bridge.png", "Stacco Sumo con Manubrio": "assets/muscles/stacco-sumo-con-manubrio.png", "Glute Bridge monopodalico": "assets/muscles/glute-bridge-monopodalico.png", "Banded Clamshell": "assets/muscles/banded-clamshell.png", "Clamshell": "assets/muscles/clamshell.png", "Monster Walk": "assets/muscles/monster-walk.png", "Cable Step-Up": "assets/muscles/cable-step-up.png", "Belt Squat Sumo": "assets/muscles/belt-squat-sumo.png", "Reverse Hyperextension": "assets/muscles/reverse-hyperextension.png", "Hip Adduction": "assets/muscles/hip-adduction.png", "Calf Raise": "assets/muscles/calf-raise.png", "Single Leg Leg Press": "assets/muscles/single-leg-leg-press.png", "Cable Pullover": "assets/muscles/cable-pullover.png", "Bulgarian Split Squat": "assets/muscles/bulgarian-split-squat.png", "Hip Thrust monopodalico manubrio": "assets/muscles/hip-thrust-monopodalico-manubrio.png", "Military Press": "assets/muscles/military-press.png", "Clamshell con manubrio": "assets/muscles/clamshell-con-manubrio.png", "Nuoto": "assets/muscles/nuoto.png", "Pull-up": "assets/muscles/pull-up.png", "L-Sit": "assets/muscles/l-sit.png", "Frog Stand": "assets/muscles/frog-stand.png",
+  const MAP={"Machine Hip Thrust": "assets/muscles/machine-hip-thrust.png", "Barbell / DB RDL": "assets/muscles/barbell-db-rdl.png", "KAS Glute Bridge": "assets/muscles/kas-glute-bridge.png", "Seated Leg Curl": "assets/muscles/seated-leg-curl.png", "Cable Kickback": "assets/muscles/cable-kickback.png", "Hip Abduction Seated": "assets/muscles/hip-abduction-seated.png", "Leg Press piedi alti": "assets/muscles/leg-press-piedi-alti.png", "B-Stance RDL": "assets/muscles/b-stance-rdl.png", "Leg Extension": "assets/muscles/leg-extension.png", "Back Extension Glute Bias": "assets/muscles/back-extension-glute-bias.png", "Machine Shoulder Press": "assets/muscles/machine-shoulder-press.png", "Cable Lateral Raise (1 braccio)": "assets/muscles/cable-lateral-raise-1-braccio.png", "Lat Pulldown presa stretta": "assets/muscles/lat-pulldown-presa-stretta.png", "Chest Supported Row": "assets/muscles/chest-supported-row.png", "Machine Lateral Raise": "assets/muscles/machine-lateral-raise.png", "Bayesian Cable Curl": "assets/muscles/bayesian-cable-curl.png", "Dumbbell Lateral Raise": "assets/muscles/dumbbell-lateral-raise.png", "Machine Chest Press": "assets/muscles/machine-chest-press.png", "Single Arm Row": "assets/muscles/single-arm-row.png", "Reverse Pec Deck (delt post.)": "assets/muscles/reverse-pec-deck-delt-post.png", "Incline Curl": "assets/muscles/incline-curl.png", "Lat Pulldown": "assets/muscles/lat-pulldown.png", "Lat Pulldown presa larga": "assets/muscles/lat-pulldown.png", "Lat Pulldown neutral/reverse": "assets/muscles/lat-pulldown.png", "DB Overhead Press": "assets/muscles/military-press.png", "Machine Dip": "assets/muscles/machine-dip.png", "Seated Cable Row": "assets/muscles/seated-cable-row.png", "Single Arm Lat Pulldown": "assets/muscles/single-arm-lat-pulldown.png", "Overhead Triceps Extension": "assets/muscles/overhead-triceps-extension.png", "CORE · Cable Crunch": "assets/muscles/core-cable-crunch.png", "Cable Crunch": "assets/muscles/cable-crunch.png", "CORE · Hanging Knee Raise": "assets/muscles/core-hanging-knee-raise.png", "Hanging Knee Raise": "assets/muscles/hanging-knee-raise.png", "CORE · Vacuum addominale": "assets/muscles/core-vacuum-addominale.png", "Vacuum addominale": "assets/muscles/vacuum-addominale.png", "CORE · Dead Bug": "assets/muscles/core-dead-bug.png", "Dead Bug": "assets/muscles/dead-bug.png", "CORE · Plank": "assets/muscles/core-plank.png", "Pallof Press (anti-rotazione)": "assets/muscles/pallof-press-anti-rotazione.png", "Hip Abduction": "assets/muscles/hip-abduction.png", "Cable Lateral Raise": "assets/muscles/cable-lateral-raise.png", "Glute Bridge": "assets/muscles/glute-bridge.png", "Stacco Sumo con Manubrio": "assets/muscles/stacco-sumo-con-manubrio.png", "Glute Bridge monopodalico": "assets/muscles/glute-bridge-monopodalico.png", "Banded Clamshell": "assets/muscles/banded-clamshell.png", "Clamshell": "assets/muscles/clamshell.png", "Monster Walk": "assets/muscles/monster-walk.png", "Cable Step-Up": "assets/muscles/cable-step-up.png", "Belt Squat Sumo": "assets/muscles/belt-squat-sumo.png", "Squat Sumo con Manubrio": "assets/muscles/belt-squat-sumo.png", "Reverse Hyperextension": "assets/muscles/reverse-hyperextension.png", "Hip Adduction": "assets/muscles/hip-adduction.png", "Calf Raise": "assets/muscles/calf-raise.png", "Single Leg Leg Press": "assets/muscles/single-leg-leg-press.png", "Cable Pullover": "assets/muscles/cable-pullover.png", "Bulgarian Split Squat": "assets/muscles/bulgarian-split-squat.png", "Hip Thrust monopodalico manubrio": "assets/muscles/hip-thrust-monopodalico-manubrio.png", "Military Press": "assets/muscles/military-press.png", "Clamshell con manubrio": "assets/muscles/clamshell-con-manubrio.png", "Nuoto": "assets/muscles/nuoto.png", "Pull-up": "assets/muscles/pull-up.png", "L-Sit": "assets/muscles/l-sit.png", "Frog Stand": "assets/muscles/frog-stand.png",
     // Existing anatomical images whose highlighted muscle is the primary muscle in MUSCLE_DB.
     "Face Pull": "assets/muscles/reverse-pec-deck-delt-post.png", "Single-Leg Hip Thrust": "assets/muscles/hip-thrust-monopodalico-manubrio.png", "Pin Squat": "assets/muscles/belt-squat-sumo.png", "Cossack Squat": "assets/muscles/hip-adduction.png", "45° Glute-Ham Raise": "assets/muscles/barbell-db-rdl.png"};
   // No matching image (e.g. multi-muscle explosive lifts): return null and let the UI hide the frame.
@@ -587,6 +587,12 @@ const EXDB={
    "Spingi col tallone del piede sopra, non slanciare quello sotto",
    "Il piede che scende sfiora appena il pavimento: tensione costante",
    "Busto leggermente inclinato in avanti per caricare il gluteo"]},
+ "Squat Sumo con Manubrio":{q:"dumbbell sumo squat form glutes",c:[
+   "Gambe più larghe delle spalle, punte fuori 30-45°",
+   "Manubrio o kettlebell tenuto fra le gambe, braccia solo appese",
+   "Scendi in profondità: è l’allungamento che fa crescere glutei e adduttori",
+   "Ginocchia che seguono le punte, non cedono dentro",
+   "Spingi da tutto il piede, non dalle punte"]},
  "Belt Squat Sumo":{q:"belt squat sumo stance glutes",c:[
    "Gambe più larghe delle spalle, punte fuori 45°",
    "Il carico è sul bacino, non sulla schiena: ottimo se la lombare è affaticata",
@@ -810,15 +816,21 @@ const WARM={
  ],
  d3:[
   {n:"Wrist / Shoulder Warm-up",d:"3-5 min · mobilità polsi e spalle, scapular push-ups e preparazione progressiva al carico",u:""}
+ ],
+ /* Attivazione core, non core. Costa due minuti e non toglie carico a quello
+    che viene dopo: il core sotto carico (Cable Crunch, Hanging Knee Raise)
+    resta in fondo alla seduta, dove non ruba niente all'anca. */
+ core:[
+  {n:"Attivazione core",d:"2 min · 10 Dead Bug per lato lenti, lombare schiacciata a terra, poi 20 sec di respirazione con costole basse",u:""}
  ]
 };
 function warmFor(day){
   if(day==="Giorno 3")return WARM.d3;
   // Il Giorno 5 ha Bulgarian Split Squat e Leg Extension: oltre alla parte alta
   // vuole la stessa attivazione glutei degli altri giorni con lavoro sulle gambe.
-  if(day==="Giorno 5")return WARM.upper.concat(WARM.lower);
+  if(day==="Giorno 5")return WARM.upper.concat(WARM.lower,WARM.core);
   if(day==="Giorno 1")return WARM.upper;
-  if(["Giorno 2","Giorno 4","Casa"].indexOf(day)>-1)return WARM.lower;
+  if(["Giorno 2","Giorno 4","Casa"].indexOf(day)>-1)return WARM.lower.concat(WARM.core);
   return [];
 }
 const MEALS=[["Colazione","🥣"],["Pranzo","🥗"],["Cena","🍲"],["Snack","🍎"]];
@@ -1284,13 +1296,31 @@ function withoutSkills(dp){
 // Days offered in the weekly planner: no Nuoto, no Casa, no Lab.
 const SCHED_HIDDEN=['Nuoto','Casa'];
 function schedDayKeys(){return allDayKeys().filter(function(d){return SCHED_HIDDEN.indexOf(d)<0&&!isLabDay(d);});}
+/* I due schemi clessidra. Stesse giornate, cambia solo quante ne fai: il
+   quattro giorni toglie la quinta, che e' quella leggera, e lascia intatte
+   le due lower (una pesante, una di forma) e le due upper. Cosi' una
+   settimana storta non diventa una settimana saltata. */
 const WEEK_PRESETS={
-  clessidra:{label:'🍑 Clessidra',sub:'3 lower · 2 upper, senza skill',calisthenics:false,
+  clessidra5:{label:'⌛ Clessidra 5 giorni',sub:'3 lower · 2 upper · glutei 3×',calisthenics:true,
     sched:{1:'Giorno 2',2:'Giorno 1',3:'Giorno 4',4:'Riposo',5:'Giorno 3',6:'Giorno 5',0:'Riposo'}},
-  calisthenics:{label:'🤸 Clessidra + Calisthenics',sub:'3 lower · 2 upper, con Pull-up, Frog Stand e L-Sit',calisthenics:true,
-    sched:{1:'Giorno 1',2:'Giorno 2',3:'Giorno 3',4:'Riposo',5:'Giorno 4',6:'Giorno 5',0:'Riposo'}},
-  weekend:{label:'🗓️ Weekend libero',sub:'5 giorni da lunedì a venerdì, lower martedì e giovedì',calisthenics:true,
-    sched:{1:'Giorno 1',2:'Giorno 2',3:'Giorno 3',4:'Giorno 4',5:'Giorno 5',6:'Riposo',0:'Riposo'}}};
+  clessidra4:{label:'⌛ Clessidra 4 giorni',sub:'2 lower · 2 upper · weekend libero',calisthenics:true,
+    sched:{1:'Giorno 2',2:'Giorno 1',3:'Riposo',4:'Giorno 4',5:'Giorno 3',6:'Riposo',0:'Riposo'}},
+  weekend:{label:'🗓️ 5 giorni, weekend libero',sub:'lunedì-venerdì, lower lunedì, mercoledì e venerdì',calisthenics:true,
+    sched:{1:'Giorno 2',2:'Giorno 1',3:'Giorno 4',4:'Giorno 3',5:'Giorno 5',6:'Riposo',0:'Riposo'}}};
+/* I vecchi nomi restano leggibili: chi aveva scelto uno schema prima non si
+   ritrova senza preset selezionato. Non tocco goals.calisthenics, che e' una
+   sua scelta e non una conseguenza del nome del preset. */
+const WEEK_PRESET_ALIAS={clessidra:'clessidra5',calisthenics:'clessidra5'};
+function weekPresetId(){const id=goals&&goals.weekPreset;return WEEK_PRESET_ALIAS[id]||id;}
+/* Perche' le giornate sono fatte cosi'. Testo, non regole: nessun numero qui
+   dentro guida il codice, serve a lei per sapere cosa sta scegliendo. */
+const PLAN_NOTES=[
+  ['🏋️ Giorno 2 — glutei pesanti','Il giorno che li fa tondi: gluteo grande sotto carico in allungamento. Hip thrust come motore, poi RDL oppure stacco sumo, a settimane alterne. Il core pesante sta in fondo apposta: prima del lavoro d’anca ti toglierebbe carico proprio dove serve.'],
+  ['🍑 Giorno 4 — glutei alti','Il giorno della forma: gluteo medio e fibre alte, quelle dello scalino. Lo squat sumo è squat e sumo in uno — glutei e adduttori, non quadricipiti. La macchina adduttori è uscita: faceva lo stesso lavoro, isolato e più leggero.'],
+  ['⚡ Giorno 5 — leggero','È la giornata che salti per prima, ed è scritta per questo: unilaterale per le differenze destra-sinistra, più le 3 serie di alzate che tengono le spalle a 9 a settimana.'],
+  ['💪 Parte alta — invariata','9 serie di alzate laterali, 10 di dorsali, 4 di Face Pull. Deltoidi e dorsali sono la metà alta della clessidra e sono già la priorità: non c’era niente da aggiungere.'],
+  ['🤸 Skill e core','Pull-up, Frog Stand e L-Sit restano il primo esercizio della loro giornata. L’attivazione del core sta nel riscaldamento delle lower; il core sotto carico resta dopo il lavoro pesante.'],
+  ['⌛ Quattro o cinque','Nel 4 giorni perdi 3 serie di alzate: se ci resti per settimane, aggiungi una serie di alzate al Giorno 1 e al Giorno 3. I glutei restano 2× a settimana, una pesante e una di forma — la struttura regge.']];
 /* La regola che teneva allineati calendario e pasti ora e' dentro
    dietMapping(): il menu' segue l'allenamento da solo, quindi l'avviso che
    segnalava il disallineamento non ha piu' niente da segnalare. Tolto. */
@@ -1382,6 +1412,12 @@ function exercisePool(){
   return out;
 }
 const COACH_EXTRA_EXERCISES={
+  /* Usciti dalle giornate con lo schema clessidra, non dall'app: restano
+     richiamabili dal coach, e con il loro ID permanente, cosi' se li rimetti
+     ritrovano lo storico che hanno gia'. */
+  'Hip Adduction':['Hip Adduction','3 x 15-25 · RIR 1-2 · 45-60 sec',3,null,'giorno-4__hip-adduction'],
+  'Leg Extension':['Leg Extension','2 x 10-15 · RIR 1-2 · 75 sec',2,null,'giorno-5__leg-extension'],
+  'Lat Pulldown neutral/reverse':['Lat Pulldown neutral/reverse','3 x 8-10 · RIR 1-2 · 90-120 sec',3,null,'giorno-5__lat-pulldown-neutral-reverse'],
   'Hammer Curl':['Hammer Curl','3 x 8-12 · 90 sec',3],
   'Rope Triceps Pushdown':['Rope Triceps Pushdown','3 x 10-15 · 75 sec',3],
   'Face Pull':['Face Pull','3 x 12-15 · 75 sec',3],
@@ -2935,6 +2971,14 @@ function agendaHTML(){
     ['sett','mese'].map(function(t){
       return '<button data-agview="'+t+'" class="'+(agView===t?'on':'')+'">'+(t==='sett'?'Settimana':'Mese')+'</button>';}).join('')+
     '</div>';
+  /* La giornata da fare era in fondo, sotto tutta la settimana e sotto la
+     pianificazione: per cambiarla bisognava scorrere ogni volta. E' la cosa
+     che si tocca piu' spesso in questa schermata, quindi sta in cima. I
+     bottoni invece del menu a tendina: si vede subito qual e' attiva. */
+  h+='<div class="card daypick"><div class="daypick-head">'+tr('Allenamento di oggi','Today\u2019s workout')+'</div>'
+    +'<div class="daypick-row">'+allDayKeys().map(function(d){
+      return '<button class="daypick-btn'+(d===data.day?' on':'')+'" data-daypick="'+esc(d)+'">'
+        +'<i>'+dayPlan(d).em+'</i><b>'+esc(d)+'</b><span>'+esc(dayPlan(d).t)+'</span></button>';}).join('')+'</div></div>';
   if(agView==='mese'){
     h+=calLoading?'<div class="card"><div class="note">Carico il calendario…</div></div>':calendarHTML();
     h+='</div>';
@@ -2959,15 +3003,10 @@ function agendaHTML(){
       '<div class="tarrow">'+(skip?'⊘':(done?'✓':'›'))+'</div></div>';
   });
 
-  h+='<div class="sect">Allenamento di oggi</div><div class="card">'+
-    '<select id="daysel">'+allDayKeys().map(function(d){
-      return '<option value="'+d+'"'+(d===data.day?' selected':'')+'>'+dayPlan(d).em+' '+d+' — '+dayPlan(d).t+'</option>';}).join('')+
-    '</select></div>';
-
   h+='<div class="sect">Pianificazione settimanale</div>'+schedIssueHTML()+'<div class="card">'+
-    '<div class="note" style="margin-bottom:12px">Scegli uno schema suggerito, poi aggiusta i singoli giorni se serve. Lower = glutei e gambe (Giorno 2, 4, 5), upper = dorso e spalle (Giorno 1, 3).</div>'+
+    '<div class="note" style="margin-bottom:12px">Scegli quanti giorni riesci a fare questa settimana, poi aggiusta i singoli giorni se serve. Lower = glutei e gambe (Giorno 2, 4, 5), upper = dorso e spalle (Giorno 1, 3). Cambiare schema non cancella niente: lo storico resta attaccato agli esercizi.</div>'+
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">'+Object.keys(WEEK_PRESETS).map(function(id){
-      const pr=WEEK_PRESETS[id], on=goals.weekPreset===id;
+      const pr=WEEK_PRESETS[id], on=weekPresetId()===id;
       return '<button class="btn'+(on?'':' ghost')+'" data-preset="'+id+'" style="text-align:left;padding:10px 12px"><b style="display:block;font-size:12.5px">'+pr.label+'</b><span style="font-size:10.5px;font-weight:700;opacity:.85">'+pr.sub+'</span></button>';}).join('')+'</div>';
   [1,2,3,4,5,6,0].forEach(function(wd){
     h+='<div style="margin-bottom:10px"><label style="font-size:11px;color:var(--dim);font-weight:700;display:block;margin-bottom:5px">'+DN[wd]+'</label>'+
@@ -2975,7 +3014,12 @@ function agendaHTML(){
         return '<option value="'+d+'"'+(d===goals.sched[wd]?' selected':'')+'>'+dayPlan(d).em+' '+d+'</option>';}).join('')+
       '</select></div>';
   });
-  h+='</div></div>';
+  h+='</div>';
+  h+='<div class="sect">'+tr('Perch\u00e9 \u00e8 fatto cos\u00ec','Why it\u2019s built this way')+'</div><div class="card plan-notes">'
+    +PLAN_NOTES.map(function(x){return '<div class="plan-note"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>';}).join('')
+    +'<div class="note" style="margin-top:4px">'+tr('Obiettivo: glutei tondi e alti, forma a clessidra. Le due leve vere restano il carico che sale e la costanza \u2014 lo schema serve a non sprecare le sedute che fai.',
+      'Goal: round, high glutes and an hourglass shape. The two real levers are load going up and consistency \u2014 the layout is there so the sessions you do aren\u2019t wasted.')+'</div></div>';
+  h+='</div>';
   return h;
 }
 
@@ -4804,6 +4848,43 @@ function APP_LOCALE(){return getAppLanguage()==='en'?'en-GB':'it-IT';}
 function tr(it,en){return getAppLanguage()==='en'?en:it;}
 function setAppLanguage(lang){localStorage.setItem('fede:lang',lang==='en'?'en':'it');render();}
 const APP_EN={
+ // Schema clessidra 4/5 giorni (2026-12)
+ 'Giorno di riposo':'Rest day',
+ 'Scegli quanti giorni riesci a fare questa settimana, poi aggiusta i singoli giorni se serve. Lower = glutei e gambe (Giorno 2, 4, 5), upper = dorso e spalle (Giorno 1, 3). Cambiare schema non cancella niente: lo storico resta attaccato agli esercizi.':'Pick how many days you can manage this week, then adjust single days if you need to. Lower = glutes and legs (Day 2, 4, 5), upper = back and shoulders (Day 1, 3). Switching layout deletes nothing: your history stays attached to the exercises.',
+ 'Glutei pesanti — tondi':'Heavy glutes — round',
+ 'Glutei alti — forma':'High glutes — shape',
+ 'Leggero — unilaterale':'Light — single-sided',
+ 'Il giorno che fa i glutei grossi: carico in allungamento. RDL e stacco sumo sono alternativi, una settimana l’uno una l’altra — usa il tasto salta sull’altro. Il core pesante resta in fondo, dopo il lavoro d’anca.':'The day that makes glutes big: load under stretch. RDL and sumo deadlift alternate, one week each — use the skip button on the other. Loaded core stays at the end, after the hip work.',
+ 'Il giorno della forma: gluteo medio e fibre alte, quelle dello scalino. Lo squat sumo copre gli adduttori sotto carico, quindi la macchina adduttori non serve più. Skill prima di tutto, come al solito.':'The shape day: glute medius and the upper fibres, the ones that make the shelf. The sumo squat loads the adductors, so the adductor machine is no longer needed. Skill first, as always.',
+ 'La quinta giornata, quella che salti per prima quando la settimana è corta. Unilaterale per sistemare le differenze fra destra e sinistra, più le alzate che tengono le spalle a 9 serie. La variante B è lavoro di potenza: non serve alla clessidra, resta solo se la vuoi.':'The fifth day, the first one you drop when the week is short. Single-sided work to even out right and left, plus the raises that keep shoulders at 9 sets. Variant B is power work: it does nothing for the hourglass, it stays only if you want it.',
+ '3 x 6-8 · RIR 1-2 · 150 sec · alterna con lo stacco sumo':'3 x 6-8 · RIR 1-2 · 150 sec · alternate with the sumo deadlift',
+ '3 x 6-8 · RIR 1-2 · 150 sec · alterna con l’RDL':'3 x 6-8 · RIR 1-2 · 150 sec · alternate with the RDL',
+ 'Squat Sumo con Manubrio':'Dumbbell Sumo Squat',
+ 'Gambe più larghe delle spalle, punte fuori 30-45°':'Feet wider than your shoulders, toes out 30-45°',
+ 'Manubrio o kettlebell tenuto fra le gambe, braccia solo appese':'Dumbbell or kettlebell held between your legs, arms just hanging',
+ 'Scendi in profondità: è l’allungamento che fa crescere glutei e adduttori':'Go deep: it’s the stretch that grows glutes and adductors',
+ 'Ginocchia che seguono le punte, non cedono dentro':'Knees track over your toes, they don’t cave in',
+ 'Spingi da tutto il piede, non dalle punte':'Push through the whole foot, not the toes',
+ 'Attivazione core':'Core activation',
+ '2 min · 10 Dead Bug per lato lenti, lombare schiacciata a terra, poi 20 sec di respirazione con costole basse':'2 min · 10 slow Dead Bugs per side, lower back pressed to the floor, then 20 sec breathing with ribs down',
+ '⌛ Clessidra 5 giorni':'⌛ Hourglass, 5 days',
+ '⌛ Clessidra 4 giorni':'⌛ Hourglass, 4 days',
+ '3 lower · 2 upper · glutei 3×':'3 lower · 2 upper · glutes 3×',
+ '2 lower · 2 upper · weekend libero':'2 lower · 2 upper · free weekend',
+ '🗓️ 5 giorni, weekend libero':'🗓️ 5 days, free weekend',
+ 'lunedì-venerdì, lower lunedì, mercoledì e venerdì':'Monday-Friday, lower on Monday, Wednesday and Friday',
+ '🏋️ Giorno 2 — glutei pesanti':'🏋️ Day 2 — heavy glutes',
+ '🍑 Giorno 4 — glutei alti':'🍑 Day 4 — high glutes',
+ '⚡ Giorno 5 — leggero':'⚡ Day 5 — light',
+ '💪 Parte alta — invariata':'💪 Upper body — unchanged',
+ '🤸 Skill e core':'🤸 Skills and core',
+ '⌛ Quattro o cinque':'⌛ Four or five',
+ 'Il giorno che li fa tondi: gluteo grande sotto carico in allungamento. Hip thrust come motore, poi RDL oppure stacco sumo, a settimane alterne. Il core pesante sta in fondo apposta: prima del lavoro d’anca ti toglierebbe carico proprio dove serve.':'The day that makes them round: gluteus maximus loaded under stretch. Hip thrust as the engine, then RDL or sumo deadlift, alternating weeks. Loaded core sits at the end on purpose: before the hip work it would cost you load exactly where it matters.',
+ 'Il giorno della forma: gluteo medio e fibre alte, quelle dello scalino. Lo squat sumo è squat e sumo in uno — glutei e adduttori, non quadricipiti. La macchina adduttori è uscita: faceva lo stesso lavoro, isolato e più leggero.':'The shape day: glute medius and the upper fibres, the ones that make the shelf. The sumo squat is squat and sumo in one — glutes and adductors, not quads. The adductor machine is out: it did the same job, isolated and lighter.',
+ 'È la giornata che salti per prima, ed è scritta per questo: unilaterale per le differenze destra-sinistra, più le 3 serie di alzate che tengono le spalle a 9 a settimana.':'It’s the day you drop first, and it’s written for that: single-sided work for right-left differences, plus the 3 sets of raises that keep shoulders at 9 a week.',
+ '9 serie di alzate laterali, 10 di dorsali, 4 di Face Pull. Deltoidi e dorsali sono la metà alta della clessidra e sono già la priorità: non c’era niente da aggiungere.':'9 sets of lateral raises, 10 of lats, 4 of Face Pull. Delts and lats are the top half of the hourglass and they are already the priority: there was nothing to add.',
+ 'Pull-up, Frog Stand e L-Sit restano il primo esercizio della loro giornata. L’attivazione del core sta nel riscaldamento delle lower; il core sotto carico resta dopo il lavoro pesante.':'Pull-up, Frog Stand and L-Sit stay the first exercise of their day. Core activation lives in the lower-day warm-up; loaded core stays after the heavy work.',
+ 'Nel 4 giorni perdi 3 serie di alzate: se ci resti per settimane, aggiungi una serie di alzate al Giorno 1 e al Giorno 3. I glutei restano 2× a settimana, una pesante e una di forma — la struttura regge.':'On 4 days you lose 3 sets of raises: if you stay there for weeks, add one set of raises to Day 1 and Day 3. Glutes stay 2× a week, one heavy and one for shape — the structure holds.',
  'Vasche':'Laps',
  'Mobilità anca':'Hip mobility',
  '10 affondi laterali · 10 affondi dalle ginocchia · 10 aperture d’anca · 10 squat con tocco del ginocchio · 10 clamshell/lato · 10 ponti monopodalici/lato':'10 lateral lunges · 10 kneeling lunges · 10 hip openings · 10 squats with knee touch · 10 clamshells/side · 10 single-leg bridges/side',
@@ -5952,8 +6033,12 @@ function bind(){
     cur=new Date(b.dataset.caldate+'T12:00:00');load().then(function(){go('home');});};});
   document.querySelectorAll('[data-date]').forEach(function(b){b.onclick=function(){
     cur=new Date(b.dataset.date+'T12:00:00');load().then(function(){go('home');});};});
-  const ds=document.getElementById('daysel');
-  if(ds)ds.onchange=function(){data.day=ds.value;save();loadAgenda().then(render);};
+  document.querySelectorAll('[data-daypick]').forEach(function(b){b.onclick=function(){
+    data.day=b.dataset.daypick;save();loadAgenda().then(render);};});
+  // La giornata attiva puo' essere la quinta della riga: portala in vista da
+  // sola, altrimenti sembra che non sia selezionata niente.
+  try{const att=document.querySelector('.daypick-btn.on');
+    if(att&&att.scrollIntoView)att.scrollIntoView({block:'nearest',inline:'center'});}catch(e){}
   document.querySelectorAll('[data-sched]').forEach(function(sel){sel.onchange=function(){
     goals.sched[sel.dataset.sched]=sel.value;goals.weekPreset='';saveGoals();loadAgenda().then(render);};});
   document.querySelectorAll('[data-preset]').forEach(function(b){b.onclick=function(){

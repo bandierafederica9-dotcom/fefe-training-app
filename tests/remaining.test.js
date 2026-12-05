@@ -68,7 +68,11 @@ const prof = (o) => J(Object.assign({ name: 'Test', goal: '', days: 5, duration:
     let ok = true, err = ''; try { h.run('agendaHTML()'); } catch (e) { ok = false; err = e.message; }
     T('Agenda renders for personal plan lacking Core/Nuoto/Casa (main crashed)', ok, err);
     const html = h.run('agendaHTML()');
-    T('Agenda lists Core, Nuoto and Casa options', ['Core', 'Nuoto', 'Casa'].every(d => html.indexOf('value="' + d + '"') > -1));
+    // Il menu a tendina in fondo e' diventato una riga di bottoni in cima
+    // (2026-12): cambiano le giornate offerte, non quali.
+    T('Agenda lists Core, Nuoto and Casa options', ['Core', 'Nuoto', 'Casa'].every(d => html.indexOf('data-daypick="' + d + '"') > -1));
+    T('e la scelta della giornata sta in cima, prima della settimana',
+      html.indexOf('data-daypick=') > -1 && html.indexOf('data-daypick=') < html.indexOf('data-sched='));
     let ok2 = true; try { h.run('topHTML()+homeHTML()+workoutHTML()+warmupHTML()'); } catch (e) { ok2 = false; err = e.message; }
     T('Home/Workout/Warm-up render on a day missing from the personal plan', ok2, err);
     T('dayPlan falls back to PLAN, then empty day', h.run('dayPlan("Casa").ex.length') === 5 && h.run('dayPlan("Nope").ex.length') === 0 && h.run('dayPlan("Giorno 1").t') === 'P1');

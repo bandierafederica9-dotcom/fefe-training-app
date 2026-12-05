@@ -97,9 +97,9 @@ const customPlan = {
     T('after reload (personalised:false) the Coach plan is still used', h2.run('userPlan!==null&&userPlan["Giorno 1"].ex.some(e=>e[0]==="Hammer Curl")'));
     // replace keeps other IDs; replaced exercise history keys remain in records
     const ids1 = J(JSON.parse(h.store['fede:userPlan'])['Giorno 2'].ex.map(e => e[4]));
-    h2.run('coachPending={type:"replace",day:"Giorno 2",index:2,oldName:"Seated Leg Curl",newName:"Leg Curl Machine",awaiting:"confirm"};coachApplyPending();');
+    h2.run('coachPending={type:"replace",day:"Giorno 2",index:3,oldName:"Seated Leg Curl",newName:"Leg Curl Machine",awaiting:"confirm"};coachApplyPending();');
     const after = JSON.parse(h2.store['fede:userPlan'])['Giorno 2'].ex.map(e => e[4]);
-    T('replace: other exercises keep their IDs; new one gets its own', J(after.filter((x, i) => i !== 2)) === J(JSON.parse(ids1).filter((x, i) => i !== 2)) && after[2] === 'giorno-2__leg-curl-machine', J(after));
+    T('replace: other exercises keep their IDs; new one gets its own', J(after.filter((x, i) => i !== 3)) === J(JSON.parse(ids1).filter((x, i) => i !== 3)) && after[3] === 'giorno-2__leg-curl-machine', J(after));
     const s2 = J(h2.store);
     h2.run('coachPending={type:"remove",day:"Giorno 2",index:0,name:"Bulgarian Split Squat",awaiting:"confirm"};globalThis.__r=coachApplyPending();');
     T('guard: stale index/name -> nothing modified', J(h2.store) === s2 && /non ho modificato nulla/.test(h2.run('__r')), h2.run('__r')); }
@@ -192,7 +192,10 @@ const customPlan = {
   {
     const h = H(REPO);
     const lower = JSON.parse(h.run('JSON.stringify(warmFor("Giorno 2"))'));
-    T('i giorni gambe hanno un solo blocco: la routine che Federica usa davvero', lower.length === 1, J(lower.map(x => x.n)));
+    T('i giorni gambe hanno la mobilita\' anca piu\' l\'attivazione core',
+      J(lower.map(x => x.n)) === J(['Mobilit\u00e0 anca', 'Attivazione core']), J(lower.map(x => x.n)));
+    T('l\'attivazione core costa poco e sta nel riscaldamento, non fra gli esercizi',
+      /2 min/.test(lower[1].d) && /Dead Bug/.test(lower[1].d), lower[1].d);
     T('e\' la mobilita\' anca, con i sei esercizi scritti per nome',
       lower[0].n === 'Mobilità anca' &&
       ['affondi laterali', 'affondi dalle ginocchia', 'aperture d’anca', 'squat con tocco del ginocchio', 'clamshell', 'ponti monopodalici']
@@ -204,7 +207,7 @@ const customPlan = {
     T('anche il Giorno 4 e la giornata Casa hanno la stessa routine',
       h.run('warmFor("Giorno 4")[0].n') === 'Mobilit\u00e0 anca' && h.run('warmFor("Casa")[0].n') === 'Mobilit\u00e0 anca');
     T('il Giorno 5 ha la parte alta piu\' la mobilita\' anca, perche\' ha lavoro monopodalico sulle gambe',
-      J(JSON.parse(h.run('JSON.stringify(warmFor("Giorno 5").map(function(w){return w.n;}))'))) === J(['Upper Body Warm-up', 'Scapole + deltoidi', 'Mobilit\u00e0 anca']));
+      J(JSON.parse(h.run('JSON.stringify(warmFor("Giorno 5").map(function(w){return w.n;}))'))) === J(['Upper Body Warm-up', 'Scapole + deltoidi', 'Mobilit\u00e0 anca', 'Attivazione core']));
     T('i giorni upper puri restano senza mobilita\' anca',
       h.run('warmFor("Giorno 1").every(function(w){return !/Mobilit/.test(w.n);})') === true);
   }

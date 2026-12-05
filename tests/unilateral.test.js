@@ -10,12 +10,22 @@ const BASE = JSON.parse(require('fs').readFileSync(require('path').join(__dirnam
 // ---------- 1) Detection: identical to main for every PLAN exercise and for old-style plans ----------
 { const names = JSON.parse(h.run('JSON.stringify((function(){const o=[];Object.keys(PLAN).forEach(d=>{const p=PLAN[d];[p.ex].concat(p.variants?[p.variants.B]:[]).forEach(l=>l.forEach(e=>o.push([d,e])));});return o;})())'));
   let mism = [];
-  T('baseline fixture covers every PLAN entry in order', J(BASE.unilateralPlan.map(x => [x[0], x[1]])) === J(names.map(([d, e]) => [d, e[0]])));
-  names.forEach(([d, e], i) => { const a = h.run(`isUnilateralExercise(${J(e)})`), b = BASE.unilateralPlan[i][2]; if (a !== b) mism.push(e[0]); });
+  /* Il confronto con l'app originale si fa per giornata+esercizio, non per
+     posizione: il piano cambia (schema clessidra, 2026-12), e un confronto
+     posizionale confronterebbe esercizi diversi e griderebbe a una
+     regressione che non c'e'. Quello che deve restare vero e' che ogni
+     esercizio presente in entrambi sia classificato allo stesso modo. */
+  const baseBy = {}; BASE.unilateralPlan.forEach(x => { baseBy[x[0] + '|' + x[1]] = x[2]; });
+  let comuni = 0;
+  names.forEach(([d, e]) => { const k = d + '|' + e[0]; if (!(k in baseBy)) return; comuni++;
+    if (h.run(`isUnilateralExercise(${J(e)})`) !== baseBy[k]) mism.push(e[0]); });
+  T('il confronto copre la maggior parte del piano originale', comuni >= 30, String(comuni));
   // Decided right/left additions (Lab phase): exactly these 5 main-plan exercises change; nothing else.
   const decided = ['Cable Lateral Raise', 'Cable Kickback', 'Cossack Squat', 'Banded Clamshell', 'Clamshell con manubrio'];
-  T('detection identical to main for all ' + names.length + ' PLAN entries except the 5 decided additions', J(mism.slice().sort()) === J(decided.slice().sort()), mism.join(','));
-  T('decided additions are now unilateral', decided.every(n => names.some(([d, e]) => e[0] === n && h.run(`isUnilateralExercise(${J(e)})`) === true)));
+  const attesi = decided.filter(n => names.some(([d, e]) => e[0] === n && (d + '|' + n) in baseBy));
+  T('detection identical to main for the ' + comuni + ' shared PLAN entries except the decided additions',
+    J(Array.from(new Set(mism)).sort()) === J(attesi.slice().sort()), mism.join(','));
+  T('decided additions are now unilateral', decided.every(n => !names.some(([d, e]) => e[0] === n) || names.some(([d, e]) => e[0] === n && h.run(`isUnilateralExercise(${J(e)})`) === true)));
   const oldStyle = [['Dumbbell Lateral Raise', 'x', 4, null, 'giorno-1__dumbbell-lateral-raise__4-x-12-15-rir-1-2'], ['Bayesian Cable Curl', 'x', 3, null, 'giorno-1__bayesian-cable-curl__3-x-10-12-rir-1-2'],
     ['Bulgarian Split Squat', 'x', 3, null, 'giorno-2__bulgarian-split-squat__3-x-8-10-gamba-rir-1-2'], ['Single Arm Row', 'x', 3, null, 'giorno-4__single-arm-row__3-x-10'],
     ['Machine Hip Thrust', 'x', 3, null, 'giorno-2__machine-hip-thrust__3-x-6-8'], ['Hip Abduction Seated', 'x', 3, null, 'giorno-2__hip-abduction-seated__working'],
@@ -23,10 +33,10 @@ const BASE = JSON.parse(require('fs').readFileSync(require('path').join(__dirnam
   let m2 = []; oldStyle.forEach((e, i) => { if (BASE.unilateralOldStyle[i][0] !== e[0] || h.run(`isUnilateralExercise(${J(e)})`) !== BASE.unilateralOldStyle[i][1]) m2.push(e[0]); });
   T('detection identical to main for old-style/coach-added exercises', m2.length === 0, m2.join(','));
   T('Lateral Raise / Bayesian / Bulgarian D2+D5 are unilateral by ID', ['giorno-1__dumbbell-lateral-raise', 'giorno-1__bayesian-cable-curl', 'giorno-2__bulgarian-split-squat', 'giorno-5__bulgarian-split-squat', 'giorno-5__dumbbell-lateral-raise'].every(id => h.run(`isUnilateralExercise(["renamed exercise","x",3,null,${J(id)}])`) === true));
-  T('Abduction and Adduction both bilateral, distinct', h.run('isUnilateralExercise(PLAN["Giorno 2"].ex[4])') === false && h.run('isUnilateralExercise(["Hip Adduction","x",3,null,"giorno-5__hip-adduction"])') === false); }
+  T('Abduction and Adduction both bilateral, distinct', h.run('isUnilateralExercise(PLAN["Giorno 2"].ex[5])') === false && h.run('isUnilateralExercise(["Hip Adduction","x",3,null,"giorno-5__hip-adduction"])') === false); }
 
 // ---------- 2) Side value lookup ----------
-const LR = ['Giorno 1', 3], BC = ['Giorno 1', 5], BS2 = ['Giorno 2', 3], BS5 = ['Giorno 5', 0], LR5 = ['Giorno 5', 3];
+const LR = ['Giorno 1', 3], BC = ['Giorno 1', 5], BS2 = ['Giorno 2', 4], BS5 = ['Giorno 5', 0], LR5 = ['Giorno 5', 2];
 const sv = (rec, d, i, s, side) => JSON.parse(h.run(`JSON.stringify(getSideSetValue(${J(rec)},${J(d)},${i},PLAN[${J(d)}].ex[${i}],${s},${J(side)}))`));
 const sd = (rec, d, i, s, side) => h.run(`getSideDoneValue(${J(rec)},${J(d)},${i},PLAN[${J(d)}].ex[${i}],${s},${J(side)})`);
 [[LR, 'giorno-1__dumbbell-lateral-raise__4-x-12-15-rir-1-2', 'Lateral Raise D1'], [BC, 'giorno-1__bayesian-cable-curl__3-x-10-12-rir-1-2', 'Bayesian Curl'],
@@ -56,7 +66,7 @@ const ex = (rec, d, i) => JSON.parse(h.run(`JSON.stringify(exDone(${J(rec)},${J(
 });
 { const old = 'Giorno 2|giorno-2__bulgarian-split-squat__3-x-8-10-gamba-rir-1-2', rec = { done: {} };
   for (let s = 1; s <= 3; s++) { rec.done[old + '|' + s + '|right'] = true; rec.done[old + '|' + s + '|left'] = true; }
-  T('legacy-ID both sides -> complete (Bulgarian D2)', ex(rec, 'Giorno 2', 3).n === 3); }
+  T('legacy-ID both sides -> complete (Bulgarian D2)', ex(rec, 'Giorno 2', 4).n === 3); }
 { const rec = { done: {} }; JSON.parse(h.run('JSON.stringify(PLAN["Giorno 1"].ex)')).forEach((e, i) => { for (let s = 1; s <= e[2]; s++) { const k = 'Giorno 1|' + e[4] + '|' + s; if (h.run(`isUnilateralExercise(${J(e)})`)) { rec.done[k + '|right'] = true; rec.done[k + '|left'] = true; } else rec.done[k] = true; } });
   const dc = JSON.parse(h.run(`JSON.stringify(doneCount(${J(rec)},"Giorno 1"))`)); // (old-app count was never asserted; message documents it)
   T('full Giorno 1 with right/left ticks reaches 100%', dc.done === dc.tot, dc.done + '/' + dc.tot + ' (main never could: unilateral sides not counted)'); }
@@ -81,7 +91,7 @@ const render = (hh, d, i, rec) => hh.run(`(function(){cur=new Date("2026-01-20T1
 // ---------- 5) Handlers on side inputs ----------
 { const hh = H(REPO); hh.run('globalThis.__els={}; document.querySelectorAll=function(sel){return (__els[sel]||[]);};');
   const old = 'Giorno 2|giorno-2__bulgarian-split-squat__3-x-8-10-gamba-rir-1-2|1', cur = 'Giorno 2|giorno-2__bulgarian-split-squat|1';
-  render(hh, 'Giorno 2', 3, { day: 'Giorno 2', sets: { [old + '|left']: { kg: '14', r: '8' }, [old]: { kg: '99', r: '1' } }, done: { [old + '|left']: true } });
+  render(hh, 'Giorno 2', 4, { day: 'Giorno 2', sets: { [old + '|left']: { kg: '14', r: '8' }, [old]: { kg: '99', r: '1' } }, done: { [old + '|left']: true } });
   const before = hh.run('JSON.stringify(data.sets)');
   hh.run(`(function(){const a={dataset:{set:${J(cur + '|left')},f:"r"},value:"10"},b={dataset:{set:${J(cur + '|right')},f:"r"},value:"9"};__els["[data-set]"]=[a,b];__els["[data-done]"]=[];bind();a.oninput();b.oninput();clearTimeout(saveT);})()`);
   T('left partial edit keeps legacy left kg', hh.run(`JSON.stringify(data.sets[${J(cur + '|left')}])`) === J({ kg: '14', r: '10' }));
@@ -89,7 +99,7 @@ const render = (hh, d, i, rec) => hh.run(`(function(){cur=new Date("2026-01-20T1
   const after = JSON.parse(hh.run('JSON.stringify(data.sets)')), b0 = JSON.parse(before);
   T('legacy side + bilateral objects untouched', J(after[old + '|left']) === J(b0[old + '|left']) && J(after[old]) === J(b0[old]));
   hh.run(`(function(){globalThis.__b={dataset:{done:${J(cur + '|left')}},className:"chk on",textContent:"✓"};__els["[data-set]"]=[];__els["[data-done]"]=[__b];bind();__b.onclick();clearTimeout(saveT);})()`);
-  T('untick legacy-ticked left side works', hh.run(`data.done[${J(cur + '|left')}]`) === false && hh.run(`getSideDoneValue(data,"Giorno 2",3,PLAN["Giorno 2"].ex[3],1,"left")`) === false && hh.run(`data.done[${J(old + '|left')}]`) === true); }
+  T('untick legacy-ticked left side works', hh.run(`data.done[${J(cur + '|left')}]`) === false && hh.run(`getSideDoneValue(data,"Giorno 2",4,PLAN["Giorno 2"].ex[4],1,"left")`) === false && hh.run(`data.done[${J(old + '|left')}]`) === true); }
 
 // ---------- 6) History: last session, strength chart, Coach summary ----------
 (async () => {
@@ -100,7 +110,7 @@ const render = (hh, d, i, rec) => hh.run(`(function(){cur=new Date("2026-01-20T1
     'fede:2026-01-13': rec('Giorno 1', { 'Giorno 1|giorno-1__dumbbell-lateral-raise|1|right': { kg: '10', r: '12' } }) };
   const hh = H(REPO, store); const snap = J(hh.store);
   hh.run('cur=new Date("2026-01-20T12:00:00");data=blank();');
-  await hh.run('loadLastSession("Giorno 2",3,"Bulgarian Split Squat")');
+  await hh.run('loadLastSession("Giorno 2",4,"Bulgarian Split Squat")');
   T('last session: Bulgarian logged before right/left shown', hh.run('JSON.stringify(lastEx)') === J({ 1: { kg: '20', r: '8' } }), hh.run('JSON.stringify(lastEx)'));
   await hh.run('loadLastSession("Giorno 1",3,"Dumbbell Lateral Raise")');
   T('last session: Lateral Raise newest right side', hh.run('JSON.stringify(lastEx)') === J({ '1-right': { kg: '10', r: '12' } }), hh.run('JSON.stringify(lastEx)'));

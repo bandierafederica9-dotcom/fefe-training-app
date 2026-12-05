@@ -12,22 +12,35 @@ const prof = J({ name: 'Test', goal: 'Forma a clessidra', days: 5, duration: '',
   T('planner still offers the five days', /Giorno 1.*Giorno 5/.test(keys));
   const before = h.run('dayPlan("Giorno 3").ex.length');
   T('calisthenics on by default: skill row present', h.run('dayPlan("Giorno 3").ex[0][3]') === 'skill');
-  h.run('key="2026-11-18";data=Object.assign(data||{},{day:"Giorno 2",sets:{},done:{},food:{},warm:{}});applyWeekPreset("clessidra");flushSave();');
-  T('Clessidra: no skill rows in Giorno 1/3/4', h.run('["Giorno 1","Giorno 3","Giorno 4"].every(function(d){return dayPlan(d).ex.every(function(e){return e[3]!=="skill";});})'));
-  T('Clessidra: Giorno 3 lost exactly one row', h.run('dayPlan("Giorno 3").ex.length') === before - 1);
-  T('Clessidra: 3 lower + 2 upper + 2 rest', h.run('JSON.stringify([1,2,3,4,5,6,0].map(function(d){return goals.sched[d];}))') === J(['Giorno 2','Giorno 1','Giorno 4','Riposo','Giorno 3','Giorno 5','Riposo']));
-  T('Clessidra: persisted', /"calisthenics":false/.test(h.store['fede:goals'] || ''), h.store['fede:goals']);
+  h.run('key="2026-11-18";data=Object.assign(data||{},{day:"Giorno 2",sets:{},done:{},food:{},warm:{}});applyWeekPreset("clessidra5");flushSave();');
+  T('5 giorni: 3 lower + 2 upper + 2 riposo', h.run('JSON.stringify([1,2,3,4,5,6,0].map(function(d){return goals.sched[d];}))') === J(['Giorno 2','Giorno 1','Giorno 4','Riposo','Giorno 3','Giorno 5','Riposo']));
+  T('5 giorni: le skill restano, sono il primo esercizio', h.run('["Giorno 1","Giorno 3","Giorno 4"].every(function(d){return dayPlan(d).ex[0][3]==="skill";})'));
+  T('5 giorni: salvato', /"weekPreset":"clessidra5"/.test(h.store['fede:goals'] || ''), h.store['fede:goals']);
+  h.run('applyWeekPreset("clessidra4");flushSave();');
+  T('4 giorni: due lower, due upper, weekend libero', h.run('JSON.stringify([1,2,3,4,5,6,0].map(function(d){return goals.sched[d];}))') === J(['Giorno 2','Giorno 1','Riposo','Giorno 4','Giorno 3','Riposo','Riposo']));
+  T('4 giorni: i glutei restano due volte a settimana',
+    h.run('[1,2,3,4,5,6,0].filter(function(d){return goals.sched[d]==="Giorno 2"||goals.sched[d]==="Giorno 4";}).length') === 2);
+  T('4 giorni: nessuna lower attaccata a un\'altra',
+    h.run('(function(){const g=["Giorno 2","Giorno 4","Giorno 5"],o=[1,2,3,4,5,6,0];for(var i=1;i<o.length;i++)if(g.indexOf(goals.sched[o[i]])>-1&&g.indexOf(goals.sched[o[i-1]])>-1)return false;return true;})()') === true);
+  // Le skill si spengono da goals.calisthenics, non piu' da un preset dedicato.
+  h.run('goals.calisthenics=false;');
+  T('skill spente: spariscono da Giorno 1/3/4', h.run('["Giorno 1","Giorno 3","Giorno 4"].every(function(d){return dayPlan(d).ex.every(function(e){return e[3]!=="skill";});})'));
+  T('skill spente: il Giorno 3 perde esattamente una riga', h.run('dayPlan("Giorno 3").ex.length') === before - 1);
   T('doneCount total follows the hidden skill', h.run('doneCount({sets:{},done:{}},"Giorno 3").tot') === h.run('dayPlan("Giorno 3").ex.reduce(function(a,e){return a+(Number(e[2])||0);},0)'));
-  h.run('applyWeekPreset("calisthenics")');
-  T('Calisthenics: skill rows back', h.run('dayPlan("Giorno 3").ex[0][3]') === 'skill' && h.run('dayPlan("Giorno 3").ex.length') === before);
-  T('Calisthenics: schedule Giorno 1..5 with Thu/Sun rest', h.run('goals.sched[4]+"|"+goals.sched[0]+"|"+goals.sched[1]') === 'Riposo|Riposo|Giorno 1');
+  h.run('applyWeekPreset("clessidra5")');
+  T('riaccese: le skill tornano', h.run('dayPlan("Giorno 3").ex[0][3]') === 'skill' && h.run('dayPlan("Giorno 3").ex.length') === before);
+  // I vecchi nomi non lasciano la schermata senza schema selezionato.
+  h.run('goals.weekPreset="clessidra";');
+  T('il vecchio nome «clessidra» indica ora i 5 giorni', h.run('weekPresetId()') === 'clessidra5');
+  h.run('goals.weekPreset="clessidra5";');
   // Home preview
   const home = h.run('homeHTML()');
   T('home: «Oggi» card is the first section', home.indexOf('<div class="sect">Oggi</div>') > -1 && home.indexOf('<div class="sect">Oggi</div>') < home.indexOf('Idratazione'));
   T('home: exercise preview lists the day\'s exercises', (home.match(/class="today-row/g) || []).length === h.run('dayPlan("Giorno 2").ex.length'));
   T('home: Skill Lab blocks removed', home.indexOf('Skill Lab') < 0 && home.indexOf('Calisthenics skills') < 0);
   const agenda = h.run('agView="sett";agenda=[];agendaHTML()');
-  T('agenda: both presets offered', agenda.indexOf('data-preset="clessidra"') > -1 && agenda.indexOf('data-preset="calisthenics"') > -1);
+  T('agenda: i due schemi sono offerti', agenda.indexOf('data-preset="clessidra5"') > -1 && agenda.indexOf('data-preset="clessidra4"') > -1);
+  T('agenda: e spiega perche\' e\' fatto cosi\'', /Perch\u00e9 \u00e8 fatto cos\u00ec/.test(agenda) && /glutei pesanti/.test(agenda), agenda.length + ' char');
 }
 // ---------- Spostare una giornata sposta il menu, senza avvisi da leggere ----------
 // L'avviso "calendario e pasti non si parlano" e' stato tolto: ora la regola e'
@@ -39,7 +52,7 @@ const prof = J({ name: 'Test', goal: 'Forma a clessidra', days: 5, duration: '',
   T('e in Agenda non ne resta traccia', !/sync-notice/.test(h2.run('(function(){view="agenda";return agendaHTML();})()')));
 
   const kcalDi = w => h2.run('dietDayNutrition(dietMenuForWeekday(' + w + ')).kcal');
-  ['clessidra', 'calisthenics', 'weekend'].forEach(id => {
+  ['clessidra5', 'clessidra4', 'weekend'].forEach(id => {
     h2.run('applyWeekPreset(' + J(id) + ');');
     const sched = JSON.parse(h2.run('JSON.stringify(goals.sched)'));
     const kcal = {}; for (let w = 0; w < 7; w++) kcal[w] = kcalDi(w);
@@ -50,7 +63,7 @@ const prof = J({ name: 'Test', goal: 'Forma a clessidra', days: 5, duration: '',
   });
 
   // cambiando schema cambia anche dove cade il menu ricco, senza toccare altro
-  h2.run('applyWeekPreset("calisthenics");');
+  h2.run('applyWeekPreset("clessidra5");');
   const prima = [0, 1, 2, 3, 4, 5, 6].map(kcalDi).join(',');
   h2.run('applyWeekPreset("weekend");');
   const dopo = [0, 1, 2, 3, 4, 5, 6].map(kcalDi).join(',');
