@@ -192,24 +192,27 @@ const customPlan = {
   {
     const h = H(REPO);
     const lower = JSON.parse(h.run('JSON.stringify(warmFor("Giorno 2"))'));
+    const MOB = ['Affondi laterali', 'Affondi dalle ginocchia', 'Aperture d\u2019anca', 'Squat con tocco del ginocchio', 'Clamshell', 'Ponte monopodalico'];
     T('i giorni gambe hanno la mobilita\' anca piu\' l\'attivazione core',
-      J(lower.map(x => x.n)) === J(['Mobilit\u00e0 anca', 'Attivazione core']), J(lower.map(x => x.n)));
+      J(lower.map(x => x.n)) === J(MOB.concat(['Attivazione core'])), J(lower.map(x => x.n)));
     T('l\'attivazione core costa poco e sta nel riscaldamento, non fra gli esercizi',
-      /2 min/.test(lower[1].d) && /Dead Bug/.test(lower[1].d), lower[1].d);
-    T('e\' la mobilita\' anca, con i sei esercizi scritti per nome',
-      lower[0].n === 'Mobilità anca' &&
-      ['affondi laterali', 'affondi dalle ginocchia', 'aperture d’anca', 'squat con tocco del ginocchio', 'clamshell', 'ponti monopodalici']
-        .every(x => lower[0].d.indexOf(x) > -1), lower[0].d);
-    T('ogni esercizio dice quante ripetizioni', (lower[0].d.match(/10 /g) || []).length === 6, lower[0].d);
+      /2 min/.test(lower[6].d) && /Dead Bug/.test(lower[6].d), lower[6].d);
+    // Uno per riga invece di sei in una riga sola: ognuno ha la sua spunta.
+    T('ogni esercizio della mobilita\' e\' una riga a se', lower.length === 7, String(lower.length));
+    T('ogni esercizio dice quante ripetizioni',
+      MOB.every((n, i2) => /\b10\b/.test(lower[i2].d)), J(lower.slice(0, 6).map(x => x.d)));
+    T('ogni esercizio dice anche come si fa', MOB.every((n, i2) => lower[i2].d.length > 40));
     T('il vecchio blocco di attivazione non c\'e\' piu\'', !/Monster Walk|Glute activation/.test(J(lower)), J(lower.map(x => x.n)));
-    T('il clamshell compare una volta sola', lower[0].d.split('clamshell').length - 1 === 1);
-    T('il video di riferimento resta allegato', /tiktok\.com/.test(lower[0].u));
+    T('il clamshell compare una volta sola', lower.filter(x => /Clamshell/i.test(x.n)).length === 1);
+    T('il video di riferimento resta allegato a ogni esercizio',
+      lower.slice(0, 6).every(x => /tiktok\.com/.test(x.u)));
     T('anche il Giorno 4 e la giornata Casa hanno la stessa routine',
-      h.run('warmFor("Giorno 4")[0].n') === 'Mobilit\u00e0 anca' && h.run('warmFor("Casa")[0].n') === 'Mobilit\u00e0 anca');
+      J(JSON.parse(h.run('JSON.stringify(warmFor("Giorno 4").map(function(w){return w.n;}))'))) === J(MOB.concat(['Attivazione core'])) &&
+      J(JSON.parse(h.run('JSON.stringify(warmFor("Casa").map(function(w){return w.n;}))'))) === J(MOB.concat(['Attivazione core'])));
     T('il Giorno 5 ha la parte alta piu\' la mobilita\' anca, perche\' ha lavoro monopodalico sulle gambe',
-      J(JSON.parse(h.run('JSON.stringify(warmFor("Giorno 5").map(function(w){return w.n;}))'))) === J(['Upper Body Warm-up', 'Scapole + deltoidi', 'Mobilit\u00e0 anca', 'Attivazione core']));
+      J(JSON.parse(h.run('JSON.stringify(warmFor("Giorno 5").map(function(w){return w.n;}))'))) === J(['Upper Body Warm-up', 'Scapole + deltoidi'].concat(MOB, ['Attivazione core'])));
     T('i giorni upper puri restano senza mobilita\' anca',
-      h.run('warmFor("Giorno 1").every(function(w){return !/Mobilit/.test(w.n);})') === true);
+      JSON.parse(h.run('JSON.stringify(warmFor("Giorno 1").map(function(w){return w.n;}))')).every(n => MOB.indexOf(n) < 0));
   }
 
   console.log(fail === 0 ? '\nALL PLAN/COACH CHECKS PASSED' : '\nFAILURES: ' + fail); process.exit(fail ? 1 : 0);
