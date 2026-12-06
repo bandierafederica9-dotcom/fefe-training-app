@@ -6888,10 +6888,14 @@ function showUpdateBanner(worker){
   if(!worker||document.getElementById('swupdate'))return;
   const bar=document.createElement('div');
   bar.id='swupdate'; bar.setAttribute('data-no-i18n','');
-  bar.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:200;width:calc(100% - 24px);max-width:620px;box-sizing:border-box;background:#fff;border:1px solid #eceaf1;border-radius:14px;box-shadow:0 4px 18px -6px rgba(30,35,64,.24);padding:10px 12px;display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:800';
-  bar.innerHTML='<span style="flex:1">Nuovo aggiornamento disponibile</span><button type="button" id="swupdatebtn" style="border:0;border-radius:10px;padding:8px 12px;font-weight:800;background:#285744;color:#fff;cursor:pointer">Aggiorna</button>';
+  /* Tutta la barra e' il bottone: sul telefono prendere un bottoncino di 12px
+     di lato e' piu' difficile che toccare la barra intera. */
+  bar.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:200;width:calc(100% - 24px);max-width:620px;box-sizing:border-box;background:#a8456b;color:#fff;border:0;border-radius:14px;box-shadow:0 6px 22px -6px rgba(168,69,107,.5);padding:12px 14px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800;cursor:pointer';
+  bar.setAttribute('role','button'); bar.setAttribute('tabindex','0');
+  bar.innerHTML='<span style="flex:1;line-height:1.35">Nuova versione dell\u2019app<br><span style="font-weight:700;opacity:.85;font-size:11.5px">Tocca qui per aggiornare</span></span><span aria-hidden="true" style="border-radius:10px;padding:8px 12px;font-weight:900;background:rgba(255,255,255,.18)">Aggiorna \u2192</span>';
   document.body.appendChild(bar);
-  const b=document.getElementById('swupdatebtn'); if(b)b.onclick=function(){applyServiceWorkerUpdate(worker);};
+  bar.onclick=function(){applyServiceWorkerUpdate(worker);};
+  bar.onkeydown=function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();applyServiceWorkerUpdate(worker);}};
 }
 // Activates the waiting worker ONLY if all pending data is safely written; otherwise postpones.
 function applyServiceWorkerUpdate(worker){
@@ -6910,15 +6914,35 @@ function onServiceWorkerControllerChange(){
   swReloading=true; flushSave(); window.location.reload(); return true;
 }
 
+/* Il controllo partiva solo al caricamento della pagina. Una PWA aperta dalla
+   schermata home riprende senza ricaricare, quindi dopo il primo avvio non
+   cercava piu' aggiornamenti e il banner non compariva quasi mai. Ora ricontrolla
+   a ogni riapertura (e al massimo ogni 30 minuti, per non chiamare la rete a
+   ogni cambio di scheda). */
+const SW_CHECK_EVERY=30*60*1000;
+let swReg=null, swLastCheck=0;
+function checkForAppUpdate(force){
+  if(!swReg)return false;
+  const now=Date.now();
+  if(!force&&now-swLastCheck<SW_CHECK_EVERY)return false;
+  swLastCheck=now;
+  if(swReg.waiting&&navigator.serviceWorker.controller)showUpdateBanner(swReg.waiting);
+  swReg.update().catch(function(){});
+  return true;
+}
 if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('controllerchange',onServiceWorkerControllerChange);
   window.addEventListener('load',function(){
     navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(function(reg){
+      swReg=reg;
       if(reg.waiting&&navigator.serviceWorker.controller)showUpdateBanner(reg.waiting);
       reg.addEventListener('updatefound',function(){ const w=reg.installing; if(!w)return; w.addEventListener('statechange',function(){ if(w.state==='installed'&&navigator.serviceWorker.controller)showUpdateBanner(w); }); });
-      reg.update().catch(function(){});
+      checkForAppUpdate(true);
     }).catch(function(){});
   });
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checkForAppUpdate(false);});
+  window.addEventListener('focus',function(){checkForAppUpdate(false);});
+  window.addEventListener('pageshow',function(ev){if(ev&&ev.persisted)checkForAppUpdate(true);});
 }
 
 </script>
