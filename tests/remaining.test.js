@@ -70,7 +70,11 @@ const prof = (o) => J(Object.assign({ name: 'Test', goal: '', days: 5, duration:
     const html = h.run('agendaHTML()');
     // Il menu a tendina in fondo e' diventato una riga di bottoni in cima
     // (2026-12): cambiano le giornate offerte, non quali.
-    T('Agenda lists Core, Nuoto and Casa options', ['Core', 'Nuoto', 'Casa'].every(d => html.indexOf('data-daypick="' + d + '"') > -1));
+    // 2026-12: Core, Nuoto e Casa sono ritirati (nessun piano li usava) —
+    // restano nei dati, non si scelgono piu'.
+    T('Agenda non offre piu\' Core, Nuoto e Casa', ['Core', 'Nuoto', 'Casa'].every(d => html.indexOf('data-daypick="' + d + '"') < 0));
+    T('Agenda offre i cinque giorni e il riposo', ['Giorno 1', 'Giorno 2', 'Giorno 3', 'Giorno 4', 'Giorno 5', 'Riposo'].every(d => html.indexOf('data-daypick="' + d + '"') > -1));
+    T('le giornate ritirate restano apribili nei dati', ['Core', 'Nuoto', 'Casa'].every(d => h.run(`!!dayPlan(${JSON.stringify(d)}).ex`)));
     T('e la scelta della giornata sta in cima, prima della settimana',
       html.indexOf('data-daypick=') > -1 && html.indexOf('data-daypick=') < html.indexOf('data-sched='));
     let ok2 = true; try { h.run('topHTML()+homeHTML()+workoutHTML()+warmupHTML()'); } catch (e) { ok2 = false; err = e.message; }

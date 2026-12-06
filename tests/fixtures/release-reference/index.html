@@ -1406,10 +1406,13 @@ function dayPlanRaw(day){
   if(p&&Array.isArray(p.ex))return p;
   return {t:(p&&p.t)||String(day||''),em:(p&&p.em)||'📅',ex:[]};
 }
+/* Giornate che restano nei dati (le vecchie schede si aprono ancora) ma non
+   si scelgono piu': Casa, Core e Nuoto non li usa nessun piano. */
+const RETIRED_DAYS=['Casa','Core','Nuoto'];
 // Every selectable day: the default PLAN days first, then any extra day of the personalised plan.
 function allDayKeys(){
-  const out=Object.keys(PLAN);
-  Object.keys(planForUser()||{}).forEach(function(d){if(out.indexOf(d)<0&&isValidPlan({x:planForUser()[d]}))out.push(d);});
+  const out=Object.keys(PLAN).filter(function(d){return RETIRED_DAYS.indexOf(d)<0;});
+  Object.keys(planForUser()||{}).forEach(function(d){if(out.indexOf(d)<0&&RETIRED_DAYS.indexOf(d)<0&&isValidPlan({x:planForUser()[d]}))out.push(d);});
   return out;
 }
 function clonePlan(p){return JSON.parse(JSON.stringify(p));}
@@ -3361,7 +3364,8 @@ function workoutHTML(){
   const p=dayPlan(data.day), dc=doneCount(data,data.day); let h='<div class="pagehd"><button class="back" data-back="home">‹</button><h2>'+esc(data.day)+'<span class="sm">'+esc(p.t||'')+'</span></h2></div>';
   h+='<div class="workout-hero"><div class="small">Today\'s workout</div><h1>'+esc(data.day)+'</h1><p>'+esc(p.t||'')+'</p><div class="workout-progress"><div><b>'+dc.done+'/'+dc.tot+'</b><span> SERIE</span></div><div><b>'+p.ex.length+'</b><span> ESERCIZI</span></div></div><div class="workout-progress-bar"><i style="width:'+(dc.tot?dc.done/dc.tot*100:0)+'%"></i></div></div><div class="wrap">';
   if(p.memo)h+='<div class="card" style="padding:14px;margin-bottom:12px;background:linear-gradient(145deg,#f7eef1,#fbf0f4)"><div style="font-size:11.5px;color:var(--navy);font-weight:800;line-height:1.5">'+esc(p.memo)+'</div></div>';
-  if(data.day==='Giorno 5'&&p.variants){h+='<div class="card" style="padding:10px;margin-bottom:12px"><div style="font-size:11px;font-weight:900;color:var(--navy);margin-bottom:8px">Scegli il focus di oggi</div><div style="display:flex;gap:8px"><button class="btn '+(p.variant==='A'?'':'ghost')+'" data-day5-variant="A" style="flex:1">A · Strength</button><button class="btn '+(p.variant==='B'?'':'ghost')+'" data-day5-variant="B" style="flex:1">B · Power</button></div><div style="font-size:10px;color:var(--dim);font-weight:700;margin-top:7px">Una sola opzione per settimana.</div></div>';}
+  /* Scelta A/B del Giorno 5 rimossa: usava solo la A. I dati della B
+     restano nel piano salvato, non si sceglie piu' dalla schermata. */
   const warm=warmFor(data.day);
   h+='<div class="sect">Riscaldamento</div><div class="card warm-card"><div style="font-size:11.5px;color:var(--dim);font-weight:700;margin-bottom:10px">Prima della seduta · tocca ✓ quando hai completato ogni parte.</div>';
   warm.forEach(function(x,i){const wid=data.day+'|'+i,on=!!data.warm[wid];h+='<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #eedce2"><button class="chk'+(on?' on':'')+'" data-warm="'+esc(wid)+'">'+(on?'✓':'')+'</button><div style="flex:1"><b style="display:block;font-size:13px">'+esc(x.n)+'</b><span style="font-size:10.5px;color:var(--dim);font-weight:700">'+esc(x.d)+'</span></div>'+(x.u?'<a class="vidbtn" style="margin:0;padding:8px 10px" target="_blank" rel="noopener" href="'+esc(x.u)+'">▶</a>':'')+'</div>';});
