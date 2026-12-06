@@ -43,7 +43,7 @@ const PLAN = {
   "Giorno 2":{t:"Glutei pesanti — tondi",em:"🏋️",memo:"Il giorno che fa i glutei grossi: carico in allungamento. RDL e stacco sumo sono alternativi, una settimana l’uno una l’altra — usa il tasto salta sull’altro. Il core pesante resta in fondo, dopo il lavoro d’anca.",ex:[
     ["Machine Hip Thrust","4 x 5-8 · RIR 1-2 · 150-180 sec",4,null,"giorno-2__machine-hip-thrust"],
     ["Barbell / DB RDL","3 x 6-8 · RIR 1-2 · 150 sec · alterna con lo stacco sumo",3,null,"giorno-2__barbell-db-rdl"],
-    ["Stacco Sumo con Manubrio","3 x 6-8 · RIR 1-2 · 150 sec · alterna con l’RDL",3,null,"giorno-2__stacco-sumo-con-manubrio"],
+    ["Stacco Sumo con Bilanciere","3 x 6-8 · RIR 1-2 · 150 sec · alterna con l’RDL",3,null,"giorno-2__stacco-sumo-con-bilanciere"],
     ["Seated Leg Curl","3 x 8-10 · RIR 1-2 · 90 sec",3,null,"giorno-2__seated-leg-curl"],
     ["Bulgarian Split Squat","3 x 6-10/gamba · RIR 1-2 · 120 sec",3,null,"giorno-2__bulgarian-split-squat"],
     ["Hip Abduction Seated","3 x 12-20 · RIR 1-2 · 60 sec",3,null,"giorno-2__hip-abduction-seated"],
@@ -270,6 +270,7 @@ const MUSCLE_DB={
  "Glute Bridge":["Glutei", "Femorali"],
  "Stacco Sumo con Manubrio":["Glutei", "Adduttori", "Femorali", "Quadricipiti"],
  "Squat Sumo con Manubrio":["Glutei", "Adduttori", "Quadricipiti"],
+ "Stacco Sumo con Bilanciere":["Glutei", "Adduttori", "Femorali", "Quadricipiti", "Erettori spinali"],
  "Glute Bridge monopodalico":["Glutei", "Femorali", "Gluteo medio"],
  "Banded Clamshell":["Gluteo medio", "Gluteo minimo"],
  "Clamshell":["Gluteo medio", "Gluteo minimo"],
@@ -336,7 +337,7 @@ Object.assign(MUSCLE_DB,{
 });
 
 function muscleImageForExercise(name){
-  const MAP={"Machine Hip Thrust": "assets/muscles/machine-hip-thrust.png", "Barbell / DB RDL": "assets/muscles/barbell-db-rdl.png", "KAS Glute Bridge": "assets/muscles/kas-glute-bridge.png", "Seated Leg Curl": "assets/muscles/seated-leg-curl.png", "Cable Kickback": "assets/muscles/cable-kickback.png", "Hip Abduction Seated": "assets/muscles/hip-abduction-seated.png", "Leg Press piedi alti": "assets/muscles/leg-press-piedi-alti.png", "B-Stance RDL": "assets/muscles/b-stance-rdl.png", "Leg Extension": "assets/muscles/leg-extension.png", "Back Extension Glute Bias": "assets/muscles/back-extension-glute-bias.png", "Machine Shoulder Press": "assets/muscles/machine-shoulder-press.png", "Cable Lateral Raise (1 braccio)": "assets/muscles/cable-lateral-raise-1-braccio.png", "Lat Pulldown presa stretta": "assets/muscles/lat-pulldown-presa-stretta.png", "Chest Supported Row": "assets/muscles/chest-supported-row.png", "Machine Lateral Raise": "assets/muscles/machine-lateral-raise.png", "Bayesian Cable Curl": "assets/muscles/bayesian-cable-curl.png", "Dumbbell Lateral Raise": "assets/muscles/dumbbell-lateral-raise.png", "Machine Chest Press": "assets/muscles/machine-chest-press.png", "Single Arm Row": "assets/muscles/single-arm-row.png", "Reverse Pec Deck (delt post.)": "assets/muscles/reverse-pec-deck-delt-post.png", "Incline Curl": "assets/muscles/incline-curl.png", "Lat Pulldown": "assets/muscles/lat-pulldown.png", "Lat Pulldown presa larga": "assets/muscles/lat-pulldown.png", "Lat Pulldown neutral/reverse": "assets/muscles/lat-pulldown.png", "DB Overhead Press": "assets/muscles/military-press.png", "Machine Dip": "assets/muscles/machine-dip.png", "Seated Cable Row": "assets/muscles/seated-cable-row.png", "Single Arm Lat Pulldown": "assets/muscles/single-arm-lat-pulldown.png", "Overhead Triceps Extension": "assets/muscles/overhead-triceps-extension.png", "CORE · Cable Crunch": "assets/muscles/core-cable-crunch.png", "Cable Crunch": "assets/muscles/cable-crunch.png", "CORE · Hanging Knee Raise": "assets/muscles/core-hanging-knee-raise.png", "Hanging Knee Raise": "assets/muscles/hanging-knee-raise.png", "CORE · Vacuum addominale": "assets/muscles/core-vacuum-addominale.png", "Vacuum addominale": "assets/muscles/vacuum-addominale.png", "CORE · Dead Bug": "assets/muscles/core-dead-bug.png", "Dead Bug": "assets/muscles/dead-bug.png", "CORE · Plank": "assets/muscles/core-plank.png", "Pallof Press (anti-rotazione)": "assets/muscles/pallof-press-anti-rotazione.png", "Hip Abduction": "assets/muscles/hip-abduction.png", "Cable Lateral Raise": "assets/muscles/cable-lateral-raise.png", "Glute Bridge": "assets/muscles/glute-bridge.png", "Stacco Sumo con Manubrio": "assets/muscles/stacco-sumo-con-manubrio.png", "Glute Bridge monopodalico": "assets/muscles/glute-bridge-monopodalico.png", "Banded Clamshell": "assets/muscles/banded-clamshell.png", "Clamshell": "assets/muscles/clamshell.png", "Monster Walk": "assets/muscles/monster-walk.png", "Cable Step-Up": "assets/muscles/cable-step-up.png", "Belt Squat Sumo": "assets/muscles/belt-squat-sumo.png", "Squat Sumo con Manubrio": "assets/muscles/belt-squat-sumo.png", "Reverse Hyperextension": "assets/muscles/reverse-hyperextension.png", "Hip Adduction": "assets/muscles/hip-adduction.png", "Calf Raise": "assets/muscles/calf-raise.png", "Single Leg Leg Press": "assets/muscles/single-leg-leg-press.png", "Cable Pullover": "assets/muscles/cable-pullover.png", "Bulgarian Split Squat": "assets/muscles/bulgarian-split-squat.png", "Hip Thrust monopodalico manubrio": "assets/muscles/hip-thrust-monopodalico-manubrio.png", "Military Press": "assets/muscles/military-press.png", "Clamshell con manubrio": "assets/muscles/clamshell-con-manubrio.png", "Nuoto": "assets/muscles/nuoto.png", "Pull-up": "assets/muscles/pull-up.png", "L-Sit": "assets/muscles/l-sit.png", "Frog Stand": "assets/muscles/frog-stand.png",
+  const MAP={"Machine Hip Thrust": "assets/muscles/machine-hip-thrust.png", "Barbell / DB RDL": "assets/muscles/barbell-db-rdl.png", "KAS Glute Bridge": "assets/muscles/kas-glute-bridge.png", "Seated Leg Curl": "assets/muscles/seated-leg-curl.png", "Cable Kickback": "assets/muscles/cable-kickback.png", "Hip Abduction Seated": "assets/muscles/hip-abduction-seated.png", "Leg Press piedi alti": "assets/muscles/leg-press-piedi-alti.png", "B-Stance RDL": "assets/muscles/b-stance-rdl.png", "Leg Extension": "assets/muscles/leg-extension.png", "Back Extension Glute Bias": "assets/muscles/back-extension-glute-bias.png", "Machine Shoulder Press": "assets/muscles/machine-shoulder-press.png", "Cable Lateral Raise (1 braccio)": "assets/muscles/cable-lateral-raise-1-braccio.png", "Lat Pulldown presa stretta": "assets/muscles/lat-pulldown-presa-stretta.png", "Chest Supported Row": "assets/muscles/chest-supported-row.png", "Machine Lateral Raise": "assets/muscles/machine-lateral-raise.png", "Bayesian Cable Curl": "assets/muscles/bayesian-cable-curl.png", "Dumbbell Lateral Raise": "assets/muscles/dumbbell-lateral-raise.png", "Machine Chest Press": "assets/muscles/machine-chest-press.png", "Single Arm Row": "assets/muscles/single-arm-row.png", "Reverse Pec Deck (delt post.)": "assets/muscles/reverse-pec-deck-delt-post.png", "Incline Curl": "assets/muscles/incline-curl.png", "Lat Pulldown": "assets/muscles/lat-pulldown.png", "Lat Pulldown presa larga": "assets/muscles/lat-pulldown.png", "Lat Pulldown neutral/reverse": "assets/muscles/lat-pulldown.png", "DB Overhead Press": "assets/muscles/military-press.png", "Machine Dip": "assets/muscles/machine-dip.png", "Seated Cable Row": "assets/muscles/seated-cable-row.png", "Single Arm Lat Pulldown": "assets/muscles/single-arm-lat-pulldown.png", "Overhead Triceps Extension": "assets/muscles/overhead-triceps-extension.png", "CORE · Cable Crunch": "assets/muscles/core-cable-crunch.png", "Cable Crunch": "assets/muscles/cable-crunch.png", "CORE · Hanging Knee Raise": "assets/muscles/core-hanging-knee-raise.png", "Hanging Knee Raise": "assets/muscles/hanging-knee-raise.png", "CORE · Vacuum addominale": "assets/muscles/core-vacuum-addominale.png", "Vacuum addominale": "assets/muscles/vacuum-addominale.png", "CORE · Dead Bug": "assets/muscles/core-dead-bug.png", "Dead Bug": "assets/muscles/dead-bug.png", "CORE · Plank": "assets/muscles/core-plank.png", "Pallof Press (anti-rotazione)": "assets/muscles/pallof-press-anti-rotazione.png", "Hip Abduction": "assets/muscles/hip-abduction.png", "Cable Lateral Raise": "assets/muscles/cable-lateral-raise.png", "Glute Bridge": "assets/muscles/glute-bridge.png", "Stacco Sumo con Manubrio": "assets/muscles/stacco-sumo-con-manubrio.png", "Glute Bridge monopodalico": "assets/muscles/glute-bridge-monopodalico.png", "Banded Clamshell": "assets/muscles/banded-clamshell.png", "Clamshell": "assets/muscles/clamshell.png", "Monster Walk": "assets/muscles/monster-walk.png", "Cable Step-Up": "assets/muscles/cable-step-up.png", "Belt Squat Sumo": "assets/muscles/belt-squat-sumo.png", "Squat Sumo con Manubrio": "assets/muscles/belt-squat-sumo.png", "Stacco Sumo con Bilanciere": "assets/muscles/stacco-sumo-con-manubrio.png", "Reverse Hyperextension": "assets/muscles/reverse-hyperextension.png", "Hip Adduction": "assets/muscles/hip-adduction.png", "Calf Raise": "assets/muscles/calf-raise.png", "Single Leg Leg Press": "assets/muscles/single-leg-leg-press.png", "Cable Pullover": "assets/muscles/cable-pullover.png", "Bulgarian Split Squat": "assets/muscles/bulgarian-split-squat.png", "Hip Thrust monopodalico manubrio": "assets/muscles/hip-thrust-monopodalico-manubrio.png", "Military Press": "assets/muscles/military-press.png", "Clamshell con manubrio": "assets/muscles/clamshell-con-manubrio.png", "Nuoto": "assets/muscles/nuoto.png", "Pull-up": "assets/muscles/pull-up.png", "L-Sit": "assets/muscles/l-sit.png", "Frog Stand": "assets/muscles/frog-stand.png",
     // Existing anatomical images whose highlighted muscle is the primary muscle in MUSCLE_DB.
     "Face Pull": "assets/muscles/reverse-pec-deck-delt-post.png", "Single-Leg Hip Thrust": "assets/muscles/hip-thrust-monopodalico-manubrio.png", "Pin Squat": "assets/muscles/belt-squat-sumo.png", "Cossack Squat": "assets/muscles/hip-adduction.png", "45° Glute-Ham Raise": "assets/muscles/barbell-db-rdl.png"};
   // No matching image (e.g. multi-muscle explosive lifts): return null and let the UI hide the frame.
@@ -587,6 +588,12 @@ const EXDB={
    "Spingi col tallone del piede sopra, non slanciare quello sotto",
    "Il piede che scende sfiora appena il pavimento: tensione costante",
    "Busto leggermente inclinato in avanti per caricare il gluteo"]},
+ "Stacco Sumo con Bilanciere":{q:"sumo deadlift form glutes technique",c:[
+   "Stinchi quasi contro il bilanciere, gambe larghe, punte fuori 35-45°",
+   "Prendi dentro le gambe, braccia tese come due corde: non tirano, appendono",
+   "Petto alto e schiena neutra prima di staccare: togli il gioco dal bilanciere",
+   "Spingi il pavimento lontano con i piedi invece di tirare con la schiena",
+   "In cima stringi i glutei, non buttare il bacino avanti"]},
  "Squat Sumo con Manubrio":{q:"dumbbell sumo squat form glutes",c:[
    "Gambe più larghe delle spalle, punte fuori 30-45°",
    "Manubrio o kettlebell tenuto fra le gambe, braccia solo appese",
@@ -3041,6 +3048,109 @@ function warmupHTML(){
 }
 
 /* ================= LISTA ESERCIZI ================= */
+/* I muscoli erano solo nomi su una pillola: "Gluteo medio" non dice dove sta
+   ne' cosa stai cercando di far lavorare. Qui ognuno ha il posto nel corpo e
+   il lavoro che fa, in una riga. */
+/* Gli errori erano una frase sola, identica su tutti gli esercizi. Ognuno
+   ha il suo: l'errore che si fa davvero, e cosa costa farlo. */
+const EX_ERRORS={
+ 'Pull-up':['Partire a spalle alzate verso le orecchie','Così tira il trapezio e il dorsale resta fuori: scendi le scapole prima di piegare i gomiti.'],
+ 'Lat Pulldown presa larga':['Sdraiarsi indietro per tirare più peso','Oltre i 20-30° diventa un rematore: il carico scende ma il dorsale lavora di più.'],
+ 'Chest Supported Row':['Staccare il petto dall’appoggio nell’ultimo tratto','È il corpo che aiuta il braccio: resta attaccata e fermati prima.'],
+ 'Dumbbell Lateral Raise':['Usare lo slancio e salire sopra le spalle','Sopra la linea delle spalle entra il trapezio: fermati lì, il deltoide ha già finito.'],
+ 'Face Pull':['Tirare con i bicipiti, gomiti bassi','Gomiti alti e larghi: la corda va verso la faccia, non verso il petto.'],
+ 'Bayesian Cable Curl':['Portare il gomito avanti per chiudere','Il gomito resta dietro il corpo: è quello che tiene il bicipite in allungamento.'],
+ 'Tapis roulant inclinato':['Appoggiarsi alle maniglie','Appoggiandoti scarichi metà del lavoro: tieni le mani libere e rallenta se serve.'],
+ 'Machine Hip Thrust':['Inarcare la lombare per salire più su','Il movimento finisce quando il bacino è in linea: oltre, lavora la schiena, non il gluteo.'],
+ 'Barbell / DB RDL':['Piegare le ginocchia e trasformarlo in uno squat','Ginocchia quasi ferme, bacino che va indietro: l’allungamento deve sentirsi dietro la coscia.'],
+ 'Stacco Sumo con Bilanciere':['Alzare prima il bacino e poi il petto','Così diventa uno stacco di schiena: bacino e petto salgono insieme.'],
+ 'Seated Leg Curl':['Staccare il bacino dal sedile a fine corsa','Tieni il bacino fermo e riduci il range: è il femorale che deve chiudere, non la schiena.'],
+ 'Bulgarian Split Squat':['Stare troppo vicina alla panchina','Più avanti metti il piede, più lavora il gluteo; vicino lavora solo il quadricipite e tira il ginocchio.'],
+ 'Hip Abduction Seated':['Aprire a strappo e lasciar tornare i pesi di colpo','La parte che conta è il ritorno lento: è lì che il gluteo medio lavora davvero.'],
+ 'Cable Crunch':['Tirare con le braccia invece che con l’addome','Braccia bloccate vicino alla testa: la corda scende perché ti arrotoli, non perché tiri.'],
+ 'Frog Stand':['Guardare i piedi','La testa in giù ti fa cadere in avanti: guarda un punto davanti alle mani.'],
+ 'DB Overhead Press':['Inarcare la schiena per finire la spinta','Costole basse e glutei contratti: se devi inarcarti, il peso è troppo.'],
+ 'Machine Dip':['Scendere oltre il punto in cui la spalla si arrotola','Fermati quando il braccio è parallelo: sotto è solo stress sull’articolazione.'],
+ 'Cable Lateral Raise':['Ruotare il busto per aiutare il braccio','Busto fermo: se devi oscillare, togli peso.'],
+ 'Overhead Triceps Extension':['Aprire i gomiti verso i lati','Gomiti stretti e puntati avanti: è quello che tiene il carico sul tricipite.'],
+ 'Hanging Knee Raise':['Dondolare per prendere slancio','Se oscilli stai usando l’inerzia: parti ferma e sali lento, anche con meno ripetizioni.'],
+ 'L-Sit':['Tenere le spalle alte e la schiena curva','Spingi in giù sulle mani e allunga il collo: è la posizione che rende il L-Sit allenante.'],
+ 'Squat Sumo con Manubrio':['Lasciare cedere le ginocchia verso l’interno','Spingile verso le punte: è quello che tiene il lavoro su glutei e adduttori.'],
+ 'Stacco Sumo con Manubrio':['Arrotondare la schiena per arrivare in basso','Scendi solo fin dove la schiena resta neutra: il range in più non vale la lombare.'],
+ 'KAS Glute Bridge':['Fare un hip thrust completo','Il KAS ha un range corto e il bacino resta in retroversione: sono pochi centimetri, apposta.'],
+ 'Cable Kickback':['Inarcare la schiena per portare la gamba più indietro','Il movimento è dell’anca, non della colonna: fermati quando la schiena vuole muoversi.'],
+ 'Glute Bridge monopodalico':['Lasciare cadere un lato del bacino','Tieni i fianchi paralleli: se uno scende, il gluteo di quel lato ha già mollato.'],
+ 'Glute Bridge':['Spingere con le punte dei piedi','Spingi dai talloni: è quello che manda il lavoro sul gluteo invece che sul quadricipite.'],
+ 'Dead Bug':['Staccare la lombare da terra','Se la schiena si inarca hai perso il controllo: accorcia il movimento.'],
+ 'Vacuum addominale':['Trattenere il fiato','Si respira, piano: è il trasverso che tira dentro, non l’apnea.'],
+ 'Banded Clamshell':['Ruotare il bacino indietro per aprire di più','Bacino perpendicolare a terra e fermo: l’apertura è piccola, va bene così.'],
+ 'Clamshell con manubrio':['Tenere il manubrio con la mano invece che appoggiato','Il peso sta sulla coscia: la mano lo accompagna, non lo spinge.'],
+ 'Nuoto':['Partire forte e finire a pezzi','È recupero attivo: il passo giusto è quello in cui potresti parlare.'],
+ 'Hip Adduction':['Lasciar chiudere le gambe di colpo','Il ritorno controllato è metà dell’esercizio.'],
+ 'Leg Extension':['Spingere fino a bloccare il ginocchio con forza','Estendi fino quasi in fondo e controlla la discesa.'],
+ 'Lat Pulldown neutral/reverse':['Tirare la sbarra dietro la nuca','Davanti, verso il petto alto: dietro la nuca non aggiunge niente e stressa la spalla.'],
+};
+/* "3 x 6-8" dice il bersaglio, non la soglia. Il minimo utile e' il fondo del
+   range: sotto non e' una serie allenante, e' una prova. Si ricava dalla
+   scheda, non da una tabella a parte, cosi' resta vero anche se la scheda
+   cambia. Il numero di serie e' quello che l'app usa gia' per le righe. */
+function exMinimum(e){
+  if(!e)return null;
+  const t=String(e[1]||'');
+  /* Anche le serie hanno un minimo scritto: "2-3 x 15-20" vuol dire due
+     serie, non tre. e[2] e' il numero di righe da compilare, che e' il
+     bersaglio: come soglia va letto il fondo del range. */
+  var ms=t.match(/^\s*(\d+)\s*[\u2013-]\s*\d+\s*[x\u00d7]/) || t.match(/^\s*(\d+)\s*[x\u00d7]/);
+  const serie=Math.max(1,ms?+ms[1]:(+e[2]||0));
+  const perLato=/\/(gamba|lato|leg|side)/i.test(t);
+  const min=function(n,u){return {serie:serie,quanti:n,unita:u,perLato:perLato};};
+  var m=t.match(/[x\u00d7]\s*(\d+)\s*[\u2013-]\s*(\d+)\s*sec/i); if(m)return min(+m[1],'sec');
+  m=t.match(/[x\u00d7]\s*(\d+)\s*sec/i);                            if(m)return min(+m[1],'sec');
+  m=t.match(/[x\u00d7]\s*(\d+)\s*[\u2013-]\s*(\d+)/);              if(m)return min(+m[1],'rip');
+  m=t.match(/[x\u00d7]\s*(\d+)/);                                   if(m)return min(+m[1],'rip');
+  m=t.match(/(\d+)\s*[\u2013-]\s*(\d+)\s*min/i);                   if(m)return {serie:1,quanti:+m[1],unita:'min',perLato:false};
+  return null;
+}
+function exMinimumText(e){
+  const x=exMinimum(e); if(!x)return '';
+  const lato=x.perLato?tr(' per gamba',' per leg'):'';
+  if(x.unita==='min')return tr('Almeno ','At least ')+x.quanti+tr(' minuti.',' minutes.');
+  const unita=x.unita==='sec'?tr(' secondi',' seconds'):tr(' ripetizioni',' reps');
+  return tr('Almeno ','At least ')+x.serie+tr(' serie da ',' sets of ')+x.quanti+unita+lato+'.';
+}
+const MUSCLE_WHERE={
+ 'Glutei':['Natica, il muscolo grande e superficiale','Porta la coscia indietro e apre l\u2019anca: \u00e8 il motore di thrust, stacchi e ponti'],
+ 'Gluteo medio':['Lato dell\u2019anca, sopra e fuori rispetto alla natica','Porta la gamba di lato e tiene il bacino dritto: \u00e8 lui che d\u00e0 la parte alta e larga della forma'],
+ 'Gluteo minimo':['Sotto il medio, pi\u00f9 profondo','Lavora con il medio: stabilizza l\u2019anca quando stai su una gamba sola'],
+ 'Femorali':['Dietro la coscia, dall\u2019anca al ginocchio','Piega il ginocchio e porta indietro la coscia: si allunga negli stacchi, si accorcia nel leg curl'],
+ 'Quadricipiti':['Davanti alla coscia','Raddrizza il ginocchio: lavora in affondi, squat e leg extension'],
+ 'Adduttori':['Interno coscia, dall\u2019inguine al ginocchio','Chiude la gamba verso il centro: lavora forte quando apri le gambe nel sumo'],
+ 'Erettori spinali':['Due colonne di muscolo ai lati della colonna','Tengono la schiena dritta sotto carico: non devono muoversi, devono reggere'],
+ 'Gastrocnemio':['Polpaccio, la parte alta e visibile','Spinge sulla punta del piede e stabilizza la caviglia'],
+ 'Core':['Fascia che gira intorno alla vita, davanti e di lato','Tiene il busto fermo mentre braccia e gambe si muovono'],
+ 'Retto dell\u2019addome':['Davanti alla pancia, dallo sterno al pube','Avvicina costole e bacino: \u00e8 il muscolo del crunch'],
+ 'Trasverso dell\u2019addome':['Il pi\u00f9 profondo, come una cintura sotto gli altri','Stringe la vita dall\u2019interno: \u00e8 quello che lavori col vacuum'],
+ 'Obliqui':['Ai lati della vita, in diagonale','Ruotano e inclinano il busto, e resistono quando qualcosa prova a ruotarti'],
+ 'Flessori dell\u2019anca':['Davanti all\u2019anca, fra bacino e coscia','Alzano il ginocchio verso il petto'],
+ 'Gran dorsale':['La schiena larga, dall\u2019ascella fino in basso','Porta il braccio verso il basso e verso il corpo: \u00e8 il muscolo della trazione, e la larghezza che serve alla clessidra'],
+ 'Grande rotondo':['Piccolo, sotto l\u2019ascella, sopra il gran dorsale','Aiuta il dorsale nella stessa tirata'],
+ 'Romboidi':['Fra le scapole, sotto il trapezio','Avvicinano le scapole fra loro: tengono le spalle indietro'],
+ 'Trapezio medio':['Fra le scapole, pi\u00f9 superficiale dei romboidi','Stringe le scapole: postura e spalle aperte'],
+ 'Trapezio inferiore':['Sotto le scapole, verso met\u00e0 schiena','Abbassa le scapole: le tiene gi\u00f9 mentre tiri o spingi sopra la testa'],
+ 'Deltoide laterale':['Il lato della spalla, la parte che la fa rotonda','Alza il braccio di lato: \u00e8 il muscolo delle alzate, e quello che allarga le spalle'],
+ 'Deltoide anteriore':['Davanti alla spalla','Alza il braccio in avanti e spinge sopra la testa'],
+ 'Deltoide posteriore':['Dietro la spalla','Porta il braccio indietro: lavora nel Face Pull e tiene la spalla in asse'],
+ 'Deltoidi':['Il cappuccio della spalla, davanti, di lato e dietro','Muovono il braccio in tutte le direzioni'],
+ 'Sovraspinato':['Profondo, sopra la scapola','Parte della cuffia dei rotatori: avvia l\u2019alzata e tiene la testa dell\u2019omero al suo posto'],
+ 'Grande pettorale':['Il petto, dallo sterno alla spalla','Porta il braccio in avanti e verso il centro'],
+ 'Pettorali':['Il petto','Spingono il braccio avanti e verso il centro'],
+ 'Tricipite brachiale':['Dietro il braccio','Raddrizza il gomito: lavora in dip, spinte sopra la testa e pushdown'],
+ 'Tricipiti':['Dietro il braccio','Raddrizzano il gomito'],
+ 'Bicipite brachiale':['Davanti al braccio','Piega il gomito e ruota il palmo verso l\u2019alto'],
+ 'Bicipiti':['Davanti al braccio','Piegano il gomito'],
+ 'Brachiale':['Sotto il bicipite, pi\u00f9 profondo','Piega il gomito: spingendo in fuori il bicipite, fa sembrare il braccio pi\u00f9 pieno'],
+ 'Brachioradiale':['Avambraccio, dal gomito al polso','Piega il gomito con il palmo in gi\u00f9 e tiene la presa']
+};
 function exerciseAsset(name){
   const photoMap={"Face Pull":"face-pull.jpg","Cable Rear Delt Pullapart":"upper-generic.svg","Incline Side Raise":"upper-generic.svg","Rope Biceps Curl":"upper-generic.svg","Triceps Cable Pushdown":"triceps-cable-pushdown.jpg","Ski Erg":"power-generic.svg","Mountain Climbers":"mountain-climbers.jpg","Side Plank Crunch":"mobility-generic.svg","Ab Wheel":"ab-wheel.jpg","Power Clean":"power-clean.jpg","Assisted Pistol Squat":"power-generic.svg","Step-Up":"step-up.jpg","Reverse Lunge":"reverse-lunge.jpg","Single-Leg Plate Hop to Skater Jump":"power-generic.svg","Hang Power Clean":"power-generic.svg","Depth Drop + Broad Jump":"power-generic.svg","Pin Squat":"power-generic.svg","Vertical Jump Assisted":"power-generic.svg","Cossack Squat":"power-generic.svg","Single-Leg Hip Thrust":"power-generic.svg","45° Glute-Ham Raise":"power-generic.svg","Wall Walk":"upper-generic.svg","Chest-to-Wall Handstand":"upper-generic.svg","Wall Handstand Toe Taps":"wall-handstand-toe-taps.svg","Handstand Toe Taps":"handstand-toe-taps.svg","Active Hang":"upper-generic.svg","Scapular Pull-up":"scapular-pull-up.jpg","Assisted Pull-up":"assisted-pull-up.jpg","Negative Pull-up":"upper-generic.svg","Strict Pull-up":"upper-generic.svg","Chest-to-Bar Pull-up":"upper-generic.svg","Tuck Support":"upper-generic.svg","Tuck L-Sit":"mobility-generic.svg","Single-Leg L-Sit":"mobility-generic.svg","L-Sit on Parallettes":"mobility-generic.svg","Frog Stand Weight Shift":"frog-stand-weight-shift.svg","Frog Stand Toe Lift":"upper-generic.svg","Hollow Body Hold":"mobility-generic.svg","Hamstring Stretch Compression":"mobility-generic.svg","Single-Leg Lift":"mobility-generic.svg","Pancake Stretch":"mobility-generic.svg","Wrist Prep":"mobility-generic.svg","Wrist Extension Prep":"mobility-generic.svg","Shoulder Flexion Drill":"mobility-generic.svg","Machine Hip Thrust":"machine-hip-thrust.jpg","Barbell / DB RDL":"barbell-db-rdl.jpg","KAS Glute Bridge":"kas-glute-bridge.jpg","Seated Leg Curl":"seated-leg-curl.jpg","Cable Kickback":"cable-kickback.jpg","Hip Abduction Seated":"hip-abduction-seated.jpg","Leg Press piedi alti":"leg-press-piedi-alti.jpg","B-Stance RDL":"b-stance-rdl.jpg","Leg Extension":"leg-extension.jpg","Back Extension Glute Bias":"back-extension-glute-bias.jpg","Machine Shoulder Press":"machine-shoulder-press.jpg","Cable Lateral Raise (1 braccio)":"cable-lateral-raise-1-braccio.jpg","Lat Pulldown presa stretta":"lat-pulldown-presa-stretta.jpg","Chest Supported Row":"chest-supported-row.jpg","Machine Lateral Raise":"machine-lateral-raise.jpg","Bayesian Cable Curl":"bayesian-cable-curl.jpg","Dumbbell Lateral Raise":"dumbbell-lateral-raise.jpg","Machine Chest Press":"machine-chest-press.jpg","Single Arm Row":"single-arm-row.jpg","Reverse Pec Deck (delt post.)":"reverse-pec-deck-delt-post.jpg","Incline Curl":"incline-curl.jpg","Lat Pulldown":"lat-pulldown.jpg","Lat Pulldown presa larga":"lat-pulldown-wide-hd.jpg","Lat Pulldown neutral/reverse":"lat-pulldown.jpg","DB Overhead Press":"dumbbell-overhead-press-hd.jpg","Machine Dip":"machine-dip.jpg","Seated Cable Row":"seated-cable-row.jpg","Single Arm Lat Pulldown":"single-arm-lat-pulldown.jpg","Overhead Triceps Extension":"overhead-triceps-extension.jpg","CORE · Cable Crunch":"core-cable-crunch.jpg","Cable Crunch":"cable-crunch.jpg","CORE · Hanging Knee Raise":"core-hanging-knee-raise.jpg","Hanging Knee Raise":"hanging-knee-raise.jpg","CORE · Vacuum addominale":"core-vacuum-addominale.jpg","Vacuum addominale":"vacuum-addominale.jpg","CORE · Dead Bug":"core-dead-bug.jpg","Dead Bug":"dead-bug.jpg","CORE · Plank":"core-plank.jpg","Pallof Press (anti-rotazione)":"pallof-press-anti-rotazione.jpg","Hip Abduction":"hip-abduction.jpg","Cable Lateral Raise":"cable-lateral-raise.jpg","Glute Bridge":"glute-bridge.jpg","Stacco Sumo con Manubrio":"stacco-sumo-con-manubrio.jpg","Glute Bridge monopodalico":"glute-bridge-monopodalico.jpg","Banded Clamshell":"banded-clamshell.jpg","Clamshell":"clamshell.jpg","Monster Walk":"monster-walk.jpg","Cable Step-Up":"cable-step-up.jpg","Belt Squat Sumo":"belt-squat-sumo.jpg","Reverse Hyperextension":"reverse-hyperextension.jpg","Hip Adduction":"hip-adduction.jpg","Calf Raise":"calf-raise.jpg","Single Leg Leg Press":"single-leg-leg-press.jpg","Cable Pullover":"cable-pullover.jpg","Bulgarian Split Squat":"bulgarian-split-squat.jpg","Hip Thrust monopodalico manubrio":"hip-thrust-monopodalico-manubrio.jpg","Military Press":"military-press.jpg","Clamshell con manubrio":"clamshell-con-manubrio.jpg","Nuoto":"nuoto.jpg","Pull-up":"pull-up-hd.jpg","L-Sit":"l-sit.jpg","Frog Stand":"frog-stand.jpg",
     // Coach-added exercises: existing photo of the same movement
@@ -3401,12 +3511,20 @@ function exerciseHTML(){
     else if(!vd)h+='<a class="vidbtn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent((tech&&tech.q)||e[0])+'">▶ Cerca video guida</a>';
     h+='<div class="exercise-content-card"><h3>Focus</h3><p style="font-size:12px;line-height:1.55;color:var(--dim);font-weight:700">'+esc(getAppLanguage()==='en'?exercisePurposeEN(e[0]):exercisePurpose(e[0],day))+'</p></div>';
   }else if(exerciseTab==='instructions'){
-    h+='<div class="exercise-content-card detail-instruction-card"><h3><span class="detail-leaf">⌁</span>Come eseguirlo</h3><ol class="cues-numbered">'+cuesFinal.slice(0,3).map(function(c,i){return '<li><b>'+(i+1)+'</b><span><strong>'+esc(c.split(' · ')[0])+'</strong><small>'+esc(c.split(' · ').slice(1).join(' · ')||'Mantieni il controllo e respira in modo naturale.')+'</small></span></li>';}).join('')+'</ol><div class="pro-tip"><b>◌ Pro tip</b><span>'+esc(cuesFinal[3]||cuesFinal[0]||(getAppLanguage()==='en'?'Keep the movement controlled.':'Mantieni il movimento controllato.'))+'</span></div></div>';
+    h+='<div class="exercise-content-card detail-instruction-card"><h3><span class="detail-leaf">⌁</span>Come eseguirlo</h3><ol class="cues-numbered">'+cuesFinal.map(function(c,i){const sub=c.split(' · ').slice(1).join(' · ');return '<li><b>'+(i+1)+'</b><span><strong>'+esc(c.split(' · ')[0])+'</strong>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span></li>';}).join('')+'</ol>'+(function(){const mt=exMinimumText(e);
+      return mt?'<div class="ex-min"><b>'+tr('Minimo utile','Useful minimum')+'</b><span>'+esc(mt)+' '
+        +esc(tr('Sotto non \u00e8 una serie allenante: meglio togliere peso e arrivarci.','Below that it isn\u2019t a training set: drop the load and get there instead.'))+'</span></div>':'';})()+(function(){const pt=cuesFinal[3]||cuesFinal[0]||(getAppLanguage()==='en'?'Keep the movement controlled.':'Mantieni il movimento controllato.');
+      return cuesFinal.indexOf(pt)>-1?'':'<div class="pro-tip"><b>◌ Pro tip</b><span>'+esc(pt)+'</span></div>';})()+'</div>';
   }else if(exerciseTab==='muscles'){
     const mlist=musclesForExercise(e[0]), img=muscleImageForExercise(e[0]);
-    h+='<div class="exercise-content-card detail-muscle-card"><h3><span class="detail-leaf">⌁</span>Muscoli coinvolti</h3>'+(img?'<div class="muscle-reference-frame"><img class="muscle-reference-image" src="'+img+'" alt="Riferimento anatomico dei muscoli coinvolti in '+esc(e[0])+'" loading="lazy"></div>':'')+'<div class="muscle-chips">'+mlist.map(function(m){return '<span>'+esc(m)+'</span>';}).join('')+'</div></div>';
+    h+='<div class="exercise-content-card detail-muscle-card"><h3><span class="detail-leaf">⌁</span>Muscoli coinvolti</h3>'+(img?'<div class="muscle-reference-frame"><img class="muscle-reference-image" src="'+img+'" alt="Riferimento anatomico dei muscoli coinvolti in '+esc(e[0])+'" loading="lazy"></div>':'')+'<div class="muscle-chips">'+mlist.map(function(m){return '<span>'+esc(m)+'</span>';}).join('')+'</div>'
+      +(function(){const righe=mlist.filter(function(m){return MUSCLE_WHERE[m];});
+        if(!righe.length)return '';
+        return '<div class="muscle-where">'+righe.map(function(m){const w=MUSCLE_WHERE[m];
+          return '<div><b>'+esc(m)+'</b><i>'+esc(w[0])+'</i><span>'+esc(w[1])+'</span></div>';}).join('')+'</div>';})()+'</div>';
   }else{
-    h+='<div class="exercise-content-card detail-advice-card"><h3><span class="detail-leaf">⌁</span>Consigli del Coach</h3><ul class="cues">'+cues.slice(0,3).map(function(c){return '<li>'+esc(c)+'</li>';}).join('')+'</ul><div class="avoid-box"><b>'+(getAppLanguage()==='en'?'Mistakes to avoid':'Errori da evitare')+'</b><span>'+esc(getAppLanguage()==='en'?'Avoid the common mistake of turning a controlled rep into a compensation.':'Evita di trasformare una ripetizione controllata in una compensazione.')+'</span></div></div>';
+    h+='<div class="exercise-content-card detail-advice-card"><h3><span class="detail-leaf">⌁</span>Consigli del Coach</h3><ul class="cues">'+cues.slice(0,3).map(function(c){return '<li>'+esc(c)+'</li>';}).join('')+'</ul><div class="avoid-box"><b>'+(getAppLanguage()==='en'?'Mistakes to avoid':'Errori da evitare')+'</b><span>'+(function(){const er=EX_ERRORS[e[0]];
+      return er?'<strong>'+esc(er[0])+'</strong> '+esc(er[1]):esc(getAppLanguage()==='en'?'Avoid the common mistake of turning a controlled rep into a compensation.':'Evita di trasformare una ripetizione controllata in una compensazione.');})()+'</span></div></div>';
   }
   h+='<div class="sect">'+(isCardioExercise(e)?tr('Il tuo cardio','Your cardio'):tr('Le tue serie','Your sets'))+'</div><div class="card" style="padding:12px">';
   // Rows = max(planned sets e[2], previous description-based count): only ever adds rows, so every
@@ -5608,7 +5726,145 @@ const APP_EN={
  'Primario':'Primary','Secondari':'Secondary','Il primo muscolo indicato è il focus principale; gli altri sono coinvolti come secondari o stabilizzatori.':'The first muscle listed is the main focus; the others assist or stabilize.',
  'Riscaldamento':'Warm-up','Riscaldamento prima dell’allenamento':'Warm-up before training','Acqua':'Water','Copia backup':'Copy backup','Scarica JSON':'Download JSON','Importa':'Import','Impostazioni personali e app':'Personal and app settings',
  'Glutei':'Glutes','Femorali':'Hamstrings','Adduttori':'Adductors','Quadricipiti':'Quadriceps','Gastrocnemio':'Gastrocnemius','Soleo':'Soleus','Gluteo medio':'Gluteus medius','Gluteo minimo':'Gluteus minimus','Grande pettorale':'Pectoralis major','Pettorali':'Chest','Gran dorsale':'Latissimus dorsi','Grande rotondo':'Teres major','Romboidi':'Rhomboids','Trapezio medio':'Middle trapezius','Deltoide posteriore':'Rear deltoid','Deltoide anteriore':'Anterior deltoid','Deltoide laterale':'Lateral deltoid','Deltoidi':'Deltoids','Tricipiti':'Triceps','Tricipite brachiale':'Triceps','Bicipiti':'Biceps','Bicipite brachiale':'Biceps brachii','Brachiale':'Brachialis','Brachioradiale':'Brachioradialis','Avambracci':'Forearms','Sovraspinato':'Supraspinatus','Retto dell’addome':'Rectus abdominis','Trasverso dell’addome':'Transverse abdominis','Obliqui':'Obliques','Flessori dell’anca':'Hip flexors','Erettori spinali':'Spinal erectors','Core':'Core','Polpacci':'Calves','Stabilizzatori':'Stabilizers','Vasto mediale':'Vastus medialis','Vasto laterale':'Vastus lateralis',
- 'Machine Hip Thrust':'Machine Hip Thrust','Barbell / DB RDL':'Barbell / DB RDL','KAS Glute Bridge':'KAS Glute Bridge','Seated Leg Curl':'Seated Leg Curl','Cable Kickback':'Cable Kickback','Hip Abduction Seated':'Seated Hip Abduction','Leg Press piedi alti':'Leg Press high feet','B-Stance RDL':'B-Stance RDL','Leg Extension':'Leg Extension','Back Extension Glute Bias':'Back Extension glute bias','Machine Shoulder Press':'Machine Shoulder Press','Cable Lateral Raise (1 braccio)':'Cable Lateral Raise (single arm)','Lat Pulldown presa stretta':'Close-Grip Lat Pulldown','Chest Supported Row':'Chest Supported Row','Machine Lateral Raise':'Machine Lateral Raise','Bayesian Cable Curl':'Bayesian Cable Curl','Dumbbell Lateral Raise':'Dumbbell Lateral Raise','Machine Chest Press':'Machine Chest Press','Single Arm Row':'Single-Arm Row','Reverse Pec Deck (delt post.)':'Reverse Pec Deck (rear delt)','Incline Curl':'Incline Curl','Lat Pulldown':'Lat Pulldown','Machine Dip':'Machine Dip','Seated Cable Row':'Seated Cable Row','Single Arm Lat Pulldown':'Single-Arm Lat Pulldown','Overhead Triceps Extension':'Overhead Triceps Extension','CORE · Cable Crunch':'CORE · Cable Crunch','Cable Crunch':'Cable Crunch','CORE · Hanging Knee Raise':'CORE · Hanging Knee Raise','Hanging Knee Raise':'Hanging Knee Raise','CORE · Vacuum addominale':'CORE · Abdominal Vacuum','Vacuum addominale':'Abdominal Vacuum','CORE · Dead Bug':'CORE · Dead Bug','Dead Bug':'Dead Bug','CORE · Plank':'CORE · Plank','Pallof Press (anti-rotazione)':'Pallof Press (anti-rotation)','Hip Abduction':'Hip Abduction','Cable Lateral Raise':'Cable Lateral Raise','Glute Bridge':'Glute Bridge','Stacco Sumo con Manubrio':'Dumbbell Sumo Deadlift','Glute Bridge monopodalico':'Single-Leg Glute Bridge','Banded Clamshell':'Banded Clamshell','Clamshell':'Clamshell','Monster Walk':'Monster Walk','Cable Step-Up':'Cable Step-Up','Belt Squat Sumo':'Belt Squat Sumo','Reverse Hyperextension':'Reverse Hyperextension','Hip Adduction':'Hip Adduction','Calf Raise':'Calf Raise','Single Leg Leg Press':'Single-Leg Leg Press','Cable Pullover':'Cable Pullover','Bulgarian Split Squat':'Bulgarian Split Squat','Hip Thrust monopodalico manubrio':'Single-Leg Dumbbell Hip Thrust','Military Press':'Military Press','Clamshell con manubrio':'Dumbbell Clamshell','Nuoto':'Swimming','Pull-up':'Pull-up','Lat Pulldown presa larga':'Wide-Grip Lat Pulldown','DB Overhead Press':'Dumbbell Overhead Press','Lat Pulldown neutral/reverse':'Neutral/Reverse-Grip Lat Pulldown','L-Sit':'L-Sit','Frog Stand':'Frog Stand'
+ 'Machine Hip Thrust':'Machine Hip Thrust','Barbell / DB RDL':'Barbell / DB RDL','KAS Glute Bridge':'KAS Glute Bridge','Seated Leg Curl':'Seated Leg Curl','Cable Kickback':'Cable Kickback','Hip Abduction Seated':'Seated Hip Abduction','Leg Press piedi alti':'Leg Press high feet','B-Stance RDL':'B-Stance RDL','Leg Extension':'Leg Extension','Back Extension Glute Bias':'Back Extension glute bias','Machine Shoulder Press':'Machine Shoulder Press','Cable Lateral Raise (1 braccio)':'Cable Lateral Raise (single arm)','Lat Pulldown presa stretta':'Close-Grip Lat Pulldown','Chest Supported Row':'Chest Supported Row','Machine Lateral Raise':'Machine Lateral Raise','Bayesian Cable Curl':'Bayesian Cable Curl','Dumbbell Lateral Raise':'Dumbbell Lateral Raise','Machine Chest Press':'Machine Chest Press','Single Arm Row':'Single-Arm Row','Reverse Pec Deck (delt post.)':'Reverse Pec Deck (rear delt)','Incline Curl':'Incline Curl','Lat Pulldown':'Lat Pulldown','Machine Dip':'Machine Dip','Seated Cable Row':'Seated Cable Row','Single Arm Lat Pulldown':'Single-Arm Lat Pulldown','Overhead Triceps Extension':'Overhead Triceps Extension','CORE · Cable Crunch':'CORE · Cable Crunch','Cable Crunch':'Cable Crunch','CORE · Hanging Knee Raise':'CORE · Hanging Knee Raise','Hanging Knee Raise':'Hanging Knee Raise','CORE · Vacuum addominale':'CORE · Abdominal Vacuum','Vacuum addominale':'Abdominal Vacuum','CORE · Dead Bug':'CORE · Dead Bug','Dead Bug':'Dead Bug','CORE · Plank':'CORE · Plank','Pallof Press (anti-rotazione)':'Pallof Press (anti-rotation)','Hip Abduction':'Hip Abduction','Cable Lateral Raise':'Cable Lateral Raise','Glute Bridge':'Glute Bridge','Stacco Sumo con Manubrio':'Dumbbell Sumo Deadlift','Glute Bridge monopodalico':'Single-Leg Glute Bridge','Banded Clamshell':'Banded Clamshell','Clamshell':'Clamshell','Monster Walk':'Monster Walk','Cable Step-Up':'Cable Step-Up','Belt Squat Sumo':'Belt Squat Sumo','Reverse Hyperextension':'Reverse Hyperextension','Hip Adduction':'Hip Adduction','Calf Raise':'Calf Raise','Single Leg Leg Press':'Single-Leg Leg Press','Cable Pullover':'Cable Pullover','Bulgarian Split Squat':'Bulgarian Split Squat','Hip Thrust monopodalico manubrio':'Single-Leg Dumbbell Hip Thrust','Military Press':'Military Press','Clamshell con manubrio':'Dumbbell Clamshell','Nuoto':'Swimming','Pull-up':'Pull-up','Lat Pulldown presa larga':'Wide-Grip Lat Pulldown','DB Overhead Press':'Dumbbell Overhead Press','Lat Pulldown neutral/reverse':'Neutral/Reverse-Grip Lat Pulldown','L-Sit':'L-Sit','Frog Stand':'Frog Stand',
+ 'Natica, il muscolo grande e superficiale':'Glute, the big surface muscle',
+ 'Porta la coscia indietro e apre l’anca: è il motore di thrust, stacchi e ponti':'Takes the thigh back and opens the hip: it’s the engine of thrusts, deadlifts and bridges',
+ 'Lato dell’anca, sopra e fuori rispetto alla natica':'Side of the hip, above and outside the glute',
+ 'Porta la gamba di lato e tiene il bacino dritto: è lui che dà la parte alta e larga della forma':'Takes the leg out to the side and keeps the pelvis level: this is what gives the shape its high, wide part',
+ 'Sotto il medio, più profondo':'Under the medius, deeper',
+ 'Lavora con il medio: stabilizza l’anca quando stai su una gamba sola':'Works with the medius: stabilises the hip when you stand on one leg',
+ 'Dietro la coscia, dall’anca al ginocchio':'Back of the thigh, from hip to knee',
+ 'Piega il ginocchio e porta indietro la coscia: si allunga negli stacchi, si accorcia nel leg curl':'Bends the knee and takes the thigh back: it stretches in deadlifts, shortens in the leg curl',
+ 'Davanti alla coscia':'Front of the thigh',
+ 'Raddrizza il ginocchio: lavora in affondi, squat e leg extension':'Straightens the knee: works in lunges, squats and leg extension',
+ 'Interno coscia, dall’inguine al ginocchio':'Inner thigh, from groin to knee',
+ 'Chiude la gamba verso il centro: lavora forte quando apri le gambe nel sumo':'Closes the leg towards the centre: works hard when you widen your stance in sumo',
+ 'Due colonne di muscolo ai lati della colonna':'Two columns of muscle either side of the spine',
+ 'Tengono la schiena dritta sotto carico: non devono muoversi, devono reggere':'They keep your back straight under load: they shouldn’t move, they should hold',
+ 'Polpaccio, la parte alta e visibile':'Calf, the upper visible part',
+ 'Spinge sulla punta del piede e stabilizza la caviglia':'Pushes off the toes and stabilises the ankle',
+ 'Fascia che gira intorno alla vita, davanti e di lato':'A band around your waist, front and sides',
+ 'Tiene il busto fermo mentre braccia e gambe si muovono':'Keeps the torso still while arms and legs move',
+ 'Davanti alla pancia, dallo sterno al pube':'Front of the belly, from sternum to pubis',
+ 'Avvicina costole e bacino: è il muscolo del crunch':'Brings ribs and pelvis together: it’s the crunch muscle',
+ 'Il più profondo, come una cintura sotto gli altri':'The deepest one, like a belt under the others',
+ 'Stringe la vita dall’interno: è quello che lavori col vacuum':'Pulls the waist in from the inside: it’s what you work with the vacuum',
+ 'Ai lati della vita, in diagonale':'Sides of the waist, running diagonally',
+ 'Ruotano e inclinano il busto, e resistono quando qualcosa prova a ruotarti':'They rotate and side-bend the torso, and resist when something tries to twist you',
+ 'Davanti all’anca, fra bacino e coscia':'Front of the hip, between pelvis and thigh',
+ 'Alzano il ginocchio verso il petto':'They lift the knee towards the chest',
+ 'La schiena larga, dall’ascella fino in basso':'The wide part of the back, from the armpit down',
+ 'Porta il braccio verso il basso e verso il corpo: è il muscolo della trazione, e la larghezza che serve alla clessidra':'Pulls the arm down and in: it’s the pull-up muscle, and the width the hourglass needs',
+ 'Piccolo, sotto l’ascella, sopra il gran dorsale':'Small, under the armpit, above the lat',
+ 'Aiuta il dorsale nella stessa tirata':'Helps the lat in the same pull',
+ 'Fra le scapole, sotto il trapezio':'Between the shoulder blades, under the trapezius',
+ 'Avvicinano le scapole fra loro: tengono le spalle indietro':'They draw the shoulder blades together: they keep the shoulders back',
+ 'Fra le scapole, più superficiale dei romboidi':'Between the shoulder blades, more superficial than the rhomboids',
+ 'Stringe le scapole: postura e spalle aperte':'Squeezes the shoulder blades: posture and open shoulders',
+ 'Sotto le scapole, verso metà schiena':'Below the shoulder blades, towards mid-back',
+ 'Abbassa le scapole: le tiene giù mentre tiri o spingi sopra la testa':'Pulls the shoulder blades down: keeps them down while you pull or press overhead',
+ 'Il lato della spalla, la parte che la fa rotonda':'The side of the shoulder, the part that makes it round',
+ 'Alza il braccio di lato: è il muscolo delle alzate, e quello che allarga le spalle':'Lifts the arm out to the side: it’s the lateral-raise muscle, and the one that widens your shoulders',
+ 'Davanti alla spalla':'Front of the shoulder',
+ 'Alza il braccio in avanti e spinge sopra la testa':'Lifts the arm forward and presses overhead',
+ 'Dietro la spalla':'Back of the shoulder',
+ 'Porta il braccio indietro: lavora nel Face Pull e tiene la spalla in asse':'Takes the arm back: it works in the Face Pull and keeps the shoulder tracking',
+ 'Il cappuccio della spalla, davanti, di lato e dietro':'The cap of the shoulder, front, side and rear',
+ 'Muovono il braccio in tutte le direzioni':'They move the arm in every direction',
+ 'Profondo, sopra la scapola':'Deep, above the shoulder blade',
+ 'Parte della cuffia dei rotatori: avvia l’alzata e tiene la testa dell’omero al suo posto':'Part of the rotator cuff: it starts the raise and keeps the head of the humerus in place',
+ 'Il petto, dallo sterno alla spalla':'The chest, from sternum to shoulder',
+ 'Porta il braccio in avanti e verso il centro':'Brings the arm forward and towards the centre',
+ 'Il petto':'The chest',
+ 'Spingono il braccio avanti e verso il centro':'They push the arm forward and towards the centre',
+ 'Dietro il braccio':'Back of the arm',
+ 'Raddrizza il gomito: lavora in dip, spinte sopra la testa e pushdown':'Straightens the elbow: works in dips, overhead presses and pushdowns',
+ 'Raddrizzano il gomito':'They straighten the elbow',
+ 'Davanti al braccio':'Front of the arm',
+ 'Piega il gomito e ruota il palmo verso l’alto':'Bends the elbow and turns the palm up',
+ 'Piegano il gomito':'They bend the elbow',
+ 'Sotto il bicipite, più profondo':'Under the biceps, deeper',
+ 'Piega il gomito: spingendo in fuori il bicipite, fa sembrare il braccio più pieno':'Bends the elbow: by pushing the biceps up, it makes the arm look fuller',
+ 'Avambraccio, dal gomito al polso':'Forearm, from elbow to wrist',
+ 'Piega il gomito con il palmo in giù e tiene la presa':'Bends the elbow with the palm down and holds the grip',
+ 'Partire a spalle alzate verso le orecchie':'Starting with the shoulders shrugged up towards the ears',
+ 'Così tira il trapezio e il dorsale resta fuori: scendi le scapole prima di piegare i gomiti.':'That pulls with the traps and leaves the lat out: set the shoulder blades down before you bend the elbows.',
+ 'Sdraiarsi indietro per tirare più peso':'Leaning back to pull more weight',
+ 'Oltre i 20-30° diventa un rematore: il carico scende ma il dorsale lavora di più.':'Past 20-30° it becomes a row: the load drops but the lat does more.',
+ 'Staccare il petto dall’appoggio nell’ultimo tratto':'Lifting the chest off the pad on the last bit',
+ 'È il corpo che aiuta il braccio: resta attaccata e fermati prima.':'That’s the body helping the arm: stay down and stop earlier.',
+ 'Usare lo slancio e salire sopra le spalle':'Using momentum and going above shoulder height',
+ 'Sopra la linea delle spalle entra il trapezio: fermati lì, il deltoide ha già finito.':'Above shoulder level the traps take over: stop there, the delt has already finished.',
+ 'Tirare con i bicipiti, gomiti bassi':'Pulling with the biceps, elbows low',
+ 'Gomiti alti e larghi: la corda va verso la faccia, non verso il petto.':'Elbows high and wide: the rope goes towards your face, not your chest.',
+ 'Portare il gomito avanti per chiudere':'Bringing the elbow forward to finish',
+ 'Il gomito resta dietro il corpo: è quello che tiene il bicipite in allungamento.':'The elbow stays behind the body: that’s what keeps the biceps stretched.',
+ 'Appoggiarsi alle maniglie':'Leaning on the handles',
+ 'Appoggiandoti scarichi metà del lavoro: tieni le mani libere e rallenta se serve.':'Leaning takes half the work away: keep your hands free and slow down if you need to.',
+ 'Inarcare la lombare per salire più su':'Arching the lower back to go higher',
+ 'Il movimento finisce quando il bacino è in linea: oltre, lavora la schiena, non il gluteo.':'The movement ends when the hips are in line: past that it’s the back working, not the glute.',
+ 'Piegare le ginocchia e trasformarlo in uno squat':'Bending the knees and turning it into a squat',
+ 'Ginocchia quasi ferme, bacino che va indietro: l’allungamento deve sentirsi dietro la coscia.':'Knees almost still, hips going back: the stretch should be felt behind the thigh.',
+ 'Alzare prima il bacino e poi il petto':'Lifting the hips first and the chest after',
+ 'Così diventa uno stacco di schiena: bacino e petto salgono insieme.':'That turns it into a back lift: hips and chest come up together.',
+ 'Staccare il bacino dal sedile a fine corsa':'Lifting the hips off the seat at the end of the range',
+ 'Tieni il bacino fermo e riduci il range: è il femorale che deve chiudere, non la schiena.':'Keep the hips still and shorten the range: the hamstring should close it, not the back.',
+ 'Stare troppo vicina alla panchina':'Standing too close to the bench',
+ 'Più avanti metti il piede, più lavora il gluteo; vicino lavora solo il quadricipite e tira il ginocchio.':'The further forward the foot, the more the glute works; close in it’s only the quad, and it pulls on the knee.',
+ 'Aprire a strappo e lasciar tornare i pesi di colpo':'Snapping it open and letting the weights drop back',
+ 'La parte che conta è il ritorno lento: è lì che il gluteo medio lavora davvero.':'The part that counts is the slow return: that’s where the gluteus medius really works.',
+ 'Tirare con le braccia invece che con l’addome':'Pulling with the arms instead of the abs',
+ 'Braccia bloccate vicino alla testa: la corda scende perché ti arrotoli, non perché tiri.':'Arms locked near your head: the rope comes down because you curl up, not because you pull.',
+ 'Guardare i piedi':'Looking at your feet',
+ 'La testa in giù ti fa cadere in avanti: guarda un punto davanti alle mani.':'Head down tips you forward: look at a spot in front of your hands.',
+ 'Inarcare la schiena per finire la spinta':'Arching the back to finish the press',
+ 'Costole basse e glutei contratti: se devi inarcarti, il peso è troppo.':'Ribs down and glutes tight: if you have to arch, the weight is too heavy.',
+ 'Scendere oltre il punto in cui la spalla si arrotola':'Going below the point where the shoulder rolls forward',
+ 'Fermati quando il braccio è parallelo: sotto è solo stress sull’articolazione.':'Stop when the arm is parallel: below that it’s just stress on the joint.',
+ 'Ruotare il busto per aiutare il braccio':'Twisting the torso to help the arm',
+ 'Busto fermo: se devi oscillare, togli peso.':'Torso still: if you have to swing, take weight off.',
+ 'Aprire i gomiti verso i lati':'Letting the elbows flare out to the sides',
+ 'Gomiti stretti e puntati avanti: è quello che tiene il carico sul tricipite.':'Elbows close and pointing forward: that’s what keeps the load on the triceps.',
+ 'Dondolare per prendere slancio':'Swinging to get momentum',
+ 'Se oscilli stai usando l’inerzia: parti ferma e sali lento, anche con meno ripetizioni.':'If you swing you’re using momentum: start still and come up slowly, even with fewer reps.',
+ 'Tenere le spalle alte e la schiena curva':'Keeping the shoulders high and the back rounded',
+ 'Spingi in giù sulle mani e allunga il collo: è la posizione che rende il L-Sit allenante.':'Push down into your hands and lengthen your neck: that’s the position that makes the L-Sit train anything.',
+ 'Lasciare cedere le ginocchia verso l’interno':'Letting the knees cave inwards',
+ 'Spingile verso le punte: è quello che tiene il lavoro su glutei e adduttori.':'Push them towards your toes: that’s what keeps the work on glutes and adductors.',
+ 'Arrotondare la schiena per arrivare in basso':'Rounding the back to reach lower',
+ 'Scendi solo fin dove la schiena resta neutra: il range in più non vale la lombare.':'Only go as low as your back stays neutral: the extra range isn’t worth the lower back.',
+ 'Fare un hip thrust completo':'Doing a full hip thrust',
+ 'Il KAS ha un range corto e il bacino resta in retroversione: sono pochi centimetri, apposta.':'The KAS has a short range and the pelvis stays tucked: it’s a few centimetres, on purpose.',
+ 'Inarcare la schiena per portare la gamba più indietro':'Arching the back to take the leg further back',
+ 'Il movimento è dell’anca, non della colonna: fermati quando la schiena vuole muoversi.':'The movement is at the hip, not the spine: stop when the back wants to move.',
+ 'Lasciare cadere un lato del bacino':'Letting one side of the pelvis drop',
+ 'Tieni i fianchi paralleli: se uno scende, il gluteo di quel lato ha già mollato.':'Keep the hips level: if one drops, the glute on that side has already given up.',
+ 'Spingere con le punte dei piedi':'Pushing through the toes',
+ 'Spingi dai talloni: è quello che manda il lavoro sul gluteo invece che sul quadricipite.':'Push through the heels: that’s what sends the work to the glute instead of the quad.',
+ 'Staccare la lombare da terra':'Letting the lower back come off the floor',
+ 'Se la schiena si inarca hai perso il controllo: accorcia il movimento.':'If the back arches you’ve lost control: make the movement smaller.',
+ 'Trattenere il fiato':'Holding your breath',
+ 'Si respira, piano: è il trasverso che tira dentro, non l’apnea.':'You keep breathing, slowly: it’s the transverse pulling in, not the breath-hold.',
+ 'Ruotare il bacino indietro per aprire di più':'Rotating the pelvis back to open further',
+ 'Bacino perpendicolare a terra e fermo: l’apertura è piccola, va bene così.':'Pelvis perpendicular to the floor and still: the opening is small, and that’s fine.',
+ 'Tenere il manubrio con la mano invece che appoggiato':'Holding the dumbbell in your hand instead of resting it',
+ 'Il peso sta sulla coscia: la mano lo accompagna, non lo spinge.':'The weight sits on the thigh: the hand goes along with it, it doesn’t push.',
+ 'Partire forte e finire a pezzi':'Starting hard and falling apart at the end',
+ 'È recupero attivo: il passo giusto è quello in cui potresti parlare.':'This is active recovery: the right pace is the one where you could still talk.',
+ 'Lasciar chiudere le gambe di colpo':'Letting the legs snap closed',
+ 'Il ritorno controllato è metà dell’esercizio.':'The controlled return is half the exercise.',
+ 'Spingere fino a bloccare il ginocchio con forza':'Pushing until the knee locks out hard',
+ 'Estendi fino quasi in fondo e controlla la discesa.':'Extend almost all the way and control the way down.',
+ 'Tirare la sbarra dietro la nuca':'Pulling the bar behind your neck',
+ 'Davanti, verso il petto alto: dietro la nuca non aggiunge niente e stressa la spalla.':'In front, towards the upper chest: behind the neck adds nothing and stresses the shoulder.',
+ 'Stinchi quasi contro il bilanciere, gambe larghe, punte fuori 35-45°':'Shins almost against the bar, wide stance, toes out 35-45°',
+ 'Prendi dentro le gambe, braccia tese come due corde: non tirano, appendono':'Grip inside your legs, arms straight like two ropes: they hang, they don’t pull',
+ 'Petto alto e schiena neutra prima di staccare: togli il gioco dal bilanciere':'Chest up and back neutral before you lift: take the slack out of the bar',
+ 'Spingi il pavimento lontano con i piedi invece di tirare con la schiena':'Push the floor away with your feet instead of pulling with your back',
+ 'In cima stringi i glutei, non buttare il bacino avanti':'At the top squeeze the glutes, don’t throw the hips forward',
+ 'Stacco Sumo con Bilanciere':'Barbell Sumo Deadlift',
+ 'Trapezio inferiore':'Lower trapezius',
+ 'Minimo utile':'Useful minimum'
 };
 // Translation is display-only: text inside user-editable fields (notes, backup JSON) and inside
 // [data-no-i18n] containers is never touched, so stored/exported data is never altered.
