@@ -35,8 +35,8 @@ const DATA_SCHEMA_VERSION = 2;
 const PLAN = {
   "Giorno 1":{t:"Pull + Shoulders + Pull-up",em:"🪽",memo:"Forza + lean mass. Pull-up per prima, poi dorsali, deltoidi laterali/posteriori e bicipiti. Mantieni 1–2 RIR sui fondamentali.",ex:[
     ["Pull-up","3 x 4-6 · RIR 1-2 · 180 sec",3,"skill","giorno-1__pull-up"],
-    ["Lat Pulldown presa larga","3 x 6-8 · RIR 1-2 · 120 sec",3,null,"giorno-1__lat-pulldown-presa-larga"],
-    ["Chest Supported Row","3 x 6-8 · RIR 1-2 · 120 sec",3,null,"giorno-1__chest-supported-row"],
+    ["Lat Pulldown presa larga","4 x 6-8 · RIR 1-2 · 120 sec",4,null,"giorno-1__lat-pulldown-presa-larga"],
+    ["Chest Supported Row","4 x 6-8 · RIR 1-2 · 120 sec",4,null,"giorno-1__chest-supported-row"],
     ["Dumbbell Lateral Raise","3 x 10-15 · RIR 1-2 · 75 sec",3,null,"giorno-1__dumbbell-lateral-raise"],
     ["Face Pull","2 x 15-20 · RIR 1-2 · 60-75 sec",2,null,"giorno-1__face-pull"],
     ["Bayesian Cable Curl","2-3 x 8-12 · RIR 1-2 · 75-90 sec",3,null,"giorno-1__bayesian-cable-curl"],["Tapis roulant inclinato","20-30 min · inclinazione 8-12% · passo in cui riesci a parlare",1,null,"giorno-1__tapis-roulant-inclinato"]]},
@@ -47,7 +47,7 @@ const PLAN = {
     ["Seated Leg Curl","3 x 8-10 · RIR 1-2 · 90 sec",3,null,"giorno-2__seated-leg-curl"],
    ["Bulgarian Split Squat","2 x 8-12/gamba · RIR 2-3 · leggero, chiusura · 90 sec",2,null,"giorno-2__bulgarian-split-squat"],
     
-    ["Hip Abduction Seated","3 x 12-20 · RIR 1-2 · 60 sec",3,null,"giorno-2__hip-abduction-seated"],
+    ["Hip Abduction Seated","4 x 12-20 · RIR 1-2 · 60 sec",4,null,"giorno-2__hip-abduction-seated"],
     ["Cable Crunch","2-3 x 15-20 · controllo · 60 sec",3,null,"giorno-2__cable-crunch"]]},
   "Giorno 3":{t:"Upper + Calisthenics + Core",em:"🤸",memo:"Skill prima della fatica. Frog Stand, poi forza upper e core. Qualità tecnica prima di aggiungere tempo o volume.",ex:[
     ["Frog Stand","3 x 5-20 sec · tecnica · 60-90 sec",3,"skill","giorno-3__frog-stand"],
@@ -62,7 +62,8 @@ const PLAN = {
     ["Squat Sumo con Manubrio","3 x 8-12 · RIR 1-2 · 90 sec",3,null,"giorno-4__squat-sumo-con-manubrio"],
     ["KAS Glute Bridge","3 x 8-12 · RIR 1-2 · 90 sec",3,null,"giorno-4__kas-glute-bridge"],
     ["Cable Kickback","3 x 10-15 · RIR 1-2 · 75 sec",3,null,"giorno-4__cable-kickback"],
-    ["Hip Abduction Seated","3 x 15-25 · RIR 1-2 · 45-60 sec",3,null,"giorno-4__hip-abduction-seated"]]},
+    ["Hip Abduction Seated","4 x 15-25 · RIR 1-2 · 45-60 sec",4,null,"giorno-4__hip-abduction-seated"],
+   ["Hip Adduction","3 x 15-25 · RIR 1-2 · 45-60 sec",3,null,"giorno-4__hip-adduction"]]},
   "Giorno 5":{t:"Leggero — unilaterale",em:"⚡",memo:"La quinta giornata, quella che salti per prima quando la settimana è corta. Unilaterale per sistemare le differenze fra destra e sinistra, più le alzate che tengono le spalle a 9 serie. La variante B è lavoro di potenza: non serve alla clessidra, resta solo se la vuoi.",variant:"A",ex:[
     ["Bulgarian Split Squat","3 x 6-10/gamba · RIR 1-2 · 120 sec",3,null,"giorno-5__bulgarian-split-squat"],
     ["Glute Bridge monopodalico","3 x 10-12/gamba · RIR 0-1 · 75 sec",3,null,"giorno-5__glute-bridge-monopodalico"],
@@ -3397,7 +3398,10 @@ function workoutHTML(){
   p.ex.forEach(function(e,i){const ed=exDone(data,data.day,i), sk=exSkipped(data,data.day,i,e);
     h+='<div class="exrow exrow-v5'+(sk?' skipped':'')+'" data-ex="'+i+'">'+videoEmbedHTML(e[0],'mini-video-thumb')
       +'<div class="num '+(!sk&&ed.n===ed.tot?'done':'')+'">'+(sk?'⊘':(ed.n===ed.tot?'✓':(i+1)))+'</div>'
-      +'<div class="info"><b>'+esc(e[0])+'</b><span>'+esc(e[1])+' · '+(sk?tr('saltato','skipped'):ed.n+'/'+ed.tot+tr(' serie',' sets'))+'</span></div>'
+      +'<div class="info"><b>'+esc(e[0])+'</b><span>'+esc(e[1])+' · '+(sk?tr('saltato','skipped'):ed.n+'/'+ed.tot+tr(' serie',' sets'))+'</span>'
+      /* Il minimo che rende la serie allenante, visibile senza aprire l'esercizio. */
+      +(function(){const m=exMinimum(e);return m?'<i class="exmin-tag">'+tr('min','min')+' '+m.serie+'×'+m.quanti+(m.unita==='rip'?'':' '+m.unita)+(m.perLato?tr('/lato','/side'):'')+'</i>':'';})()
+      +'</div>'
       +'<div class="tarrow">›</div></div>';});
   h+='<button class="btn ghost" data-go="catalog" style="margin-top:4px">\u2795 Aggiungi dal catalogo</button>';
   h+='<button class="see-one" data-seeone="1">▶ Uno alla volta</button>';
@@ -3593,7 +3597,9 @@ function exerciseHTML(){
     h+='<div class="exercise-content-card detail-advice-card"><h3><span class="detail-leaf">⌁</span>Consigli del Coach</h3><ul class="cues">'+cues.slice(0,3).map(function(c){return '<li>'+esc(c)+'</li>';}).join('')+'</ul><div class="avoid-box"><b>'+(getAppLanguage()==='en'?'Mistakes to avoid':'Errori da evitare')+'</b><span>'+(function(){const er=EX_ERRORS[e[0]];
       return er?'<strong>'+esc(er[0])+'</strong> '+esc(er[1]):esc(getAppLanguage()==='en'?'Avoid the common mistake of turning a controlled rep into a compensation.':'Evita di trasformare una ripetizione controllata in una compensazione.');})()+'</span></div></div>';
   }
-  h+='<div class="sect">'+(isCardioExercise(e)?tr('Il tuo cardio','Your cardio'):tr('Le tue serie','Your sets'))+'</div><div class="card" style="padding:12px">';
+  h+='<div class="sect">'+(isCardioExercise(e)?tr('Il tuo cardio','Your cardio'):tr('Le tue serie','Your sets'))
+    +(function(){const m=exMinimum(e);return m?'<i class="exmin-tag">'+tr('min','min')+' '+m.serie+'×'+m.quanti+(m.unita==='rip'?'':' '+m.unita)+(m.perLato?tr('/lato','/side'):'')+'</i>':'';})()
+    +'</div><div class="card" style="padding:12px">';
   // Rows = max(planned sets e[2], previous description-based count): only ever adds rows, so every
   // set counted by completion is shown and no previously visible row (and its data) disappears.
   // Il cardio e' l'eccezione: la sua descrizione comincia con i minuti ("20-30 min"), e leggere

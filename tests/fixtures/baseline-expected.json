@@ -371,23 +371,23 @@
    0,
    {
     "done": 9,
-    "tot": 18
+    "tot": 20
    }
   ],
   [
    "Giorno 1",
    1,
    {
-    "done": 8,
-    "tot": 18
+    "done": 9,
+    "tot": 20
    }
   ],
   [
    "Giorno 1",
    2,
    {
-    "done": 9,
-    "tot": 18
+    "done": 11,
+    "tot": 20
    }
   ],
   [
@@ -443,23 +443,23 @@
    0,
    {
     "done": 10,
-    "tot": 18
+    "tot": 19
    }
   ],
   [
    "Giorno 4",
    1,
    {
-    "done": 9,
-    "tot": 18
+    "done": 10,
+    "tot": 19
    }
   ],
   [
    "Giorno 4",
    2,
    {
-    "done": 8,
-    "tot": 18
+    "done": 9,
+    "tot": 19
    }
   ],
   [

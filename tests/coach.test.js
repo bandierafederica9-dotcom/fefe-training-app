@@ -219,8 +219,8 @@ const OTTO = ['2026-01-02', '2026-01-05', '2026-01-07', '2026-01-09', '2026-01-1
     T('senza serie segnate oggi non inventa un resoconto', /non hai ancora segnato/.test(vuoto), vuoto.replace(/<[^>]*>/g, '').slice(0, 70));
     h.run('(function(){const e=dayPlan("Giorno 1").ex[1];for(var s=1;s<=3;s++)data.sets[setKey("Giorno 1",1,e,s)]={kg:"40",r:"8"};})();');
     const pieno = h.run('coachTodayReply().text');
-    T('con le serie di oggi dice serie e volume', /3\/18/.test(pieno) && /960 kg/.test(pieno), pieno.replace(/<[^>]*>/g, ' ').slice(0, 90));
-    T('e quante ne mancano', /mancano 15/.test(pieno));
+    T('con le serie di oggi dice serie e volume', /3\/20/.test(pieno) && /960 kg/.test(pieno), pieno.replace(/<[^>]*>/g, ' ').slice(0, 90));
+    T('e quante ne mancano', /mancano 17/.test(pieno));
     T('e confronta con l\'ultima volta che hai fatto la stessa giornata', /ultima volta/.test(pieno), pieno.replace(/<[^>]*>/g, ' ').slice(0, 160));
     T('e dice cos\'e\' il volume, per non farlo leggere come un voto', /non a dare un voto/.test(pieno));
     const r = await h.run('coachHandleMessage("Come sono andata oggi")');
