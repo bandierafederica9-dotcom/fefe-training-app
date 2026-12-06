@@ -989,3 +989,13 @@ body{background:linear-gradient(180deg,#fdfbfc 0%,#faf5f7 100%)}
 .progress-memo li>i{font-size:9.5px;font-style:normal;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--dim,#9a8a8f)}
 .progress-memo li>span{font-size:11.5px;line-height:1.45;font-weight:700;color:#645359}
 .progress-memo .pm-more{font-size:10.5px;font-weight:800;color:var(--dim,#9a8a8f)}
+
+/* Scheda "Perché": il ragionamento dietro il piano, leggibile di seguito. */
+.why-plan{padding:4px 14px 14px}
+.why-row{padding:13px 0;border-top:1px solid var(--line,#eedce2)}
+.why-row:first-child{border-top:0}
+.why-row>b{display:block;font-size:12.5px;font-weight:900;color:var(--navy,#3b2b31);margin-bottom:5px}
+.why-row>span{display:block;font-size:11.5px;line-height:1.55;font-weight:700;color:#645359}
+
+/* La ricetta aperta da "Vedi ricetta": si riconosce fra le altre diciassette. */
+.recipe-card.open{border:1.5px solid var(--rose-d,#c97b8e);background:#fff6f8}
