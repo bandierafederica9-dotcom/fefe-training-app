@@ -2905,6 +2905,7 @@ function homeHTML(){
   h+='<div class="sect">Oggi</div><div class="card home-section-card"><div class="home-section-head"><b>'+esc(p.em?p.em+' ':'')+esc(data.day)+'</b><span>'+dc.done+'/'+dc.tot+' serie</span></div><div class="workout-progress-bar"><i style="width:'+(dc.tot?dc.done/dc.tot*100:0)+'%"></i></div><div style="font-size:11px;color:var(--dim);font-weight:700;margin-top:9px">'+esc(p.t||'Recupero')+'</div>'+
     (p.ex&&p.ex.length?'<details class="fold"><summary><span>'+p.ex.length+' esercizi</span></summary><div class="today-preview">'+p.ex.map(function(e,i){const ed=exDone(data,data.day,i);return '<div class="today-row'+(ed.tot&&ed.n===ed.tot?' done':'')+'"><b>'+esc(e[0])+'</b><span>'+esc(String(e[1]||''))+'</span></div>';}).join('')+'</div></details>':'<div class="note" style="margin-top:10px">Giorno di riposo: niente da fare in palestra.</div>')+
     '<button class="btn" data-go="workout" style="margin-top:12px">'+(p.ex&&p.ex.length?'Apri workout':'Cambia giornata')+'</button></div>';
+  h+=backupReminderHTML();
   // I pasti della giornata al posto dei quattro riquadri: le serie stanno gia'
   // nella card dell'allenamento e l'acqua ha la sua sezione qui sotto.
   h+=homeMealsHTML();
@@ -4846,6 +4847,52 @@ function evoHTML(){
 
 // Backup is generated directly from localStorage at export time: raw stored strings, byte-exact,
 // never from translated DOM text or from the textarea.
+/* L'app tiene tutto solo su questo telefono: se non esce un file, non esiste
+   una seconda copia. Nessuno lo ricordava, quindi lo ricorda l'app.
+   markBackupDone() viene chiamata quando un backup esce davvero (copia o
+   file) e quando se ne importa uno. */
+const BACKUP_AT_KEY='fede:lastBackupAt';
+function markBackupDone(){try{localStorage.setItem(BACKUP_AT_KEY,new Date().toISOString());}catch(e){}}
+function backupStatus(){
+  let last=null; try{last=localStorage.getItem(BACKUP_AT_KEY);}catch(e){}
+  const t=last?Date.parse(last):NaN;
+  const valido=last&&!isNaN(t);
+  let sedute=0, totali=0;
+  try{
+    for(let i=0;i<localStorage.length;i++){
+      const k2=localStorage.key(i);
+      if(!/^fede:\d{4}-\d{2}-\d{2}$/.test(k2))continue;
+      let r=null; try{r=JSON.parse(localStorage.getItem(k2));}catch(e){continue;}
+      const pieno=r&&((r.sets&&Object.keys(r.sets).length)||(r.done&&Object.keys(r.done).length));
+      if(!pieno)continue;
+      totali++;
+      const g=Date.parse(k2.slice(5)+'T23:59:59');
+      if(!valido||isNaN(g)||g>t)sedute++;
+    }
+  }catch(e){}
+  const giorni=valido?Math.floor((Date.now()-t)/86400000):null;
+  return {last:valido?last:null,giorni:giorni,sedute:sedute,totali:totali};
+}
+/* Quando vale la pena interrompere: 5 sedute non salvate, oppure due settimane
+   dall'ultimo backup con almeno una seduta nuova. Mai se non c'e' niente da
+   perdere. */
+function backupReminderDue(){
+  const b=backupStatus();
+  if(!b.totali||!b.sedute)return null;
+  if(!b.last)return b.sedute>=3?b:null;
+  if(b.sedute>=5)return b;
+  return (b.giorni!==null&&b.giorni>=14)?b:null;
+}
+function backupReminderHTML(){
+  const b=backupReminderDue(); if(!b)return '';
+  const quando=b.last?(b.giorni===0?tr('oggi','today'):b.giorni===1?tr('ieri','yesterday'):tr('%d giorni fa','%d days ago').replace('%d',b.giorni))
+                     :tr('mai','never');
+  const sed=b.sedute===1?tr('1 seduta non salvata','1 unsaved session'):tr('%d sedute non salvate','%d unsaved sessions').replace('%d',b.sedute);
+  return '<div class="card backup-memo"><b>'+tr('Fai un backup','Make a backup')+'</b>'
+    +'<span>'+tr('Ultimo backup: ','Last backup: ')+quando+' \u00b7 '+sed+'. '
+    +tr('I dati stanno solo su questo telefono: senza un file salvato non esiste una seconda copia.','The data lives only on this phone: without a saved file there is no second copy.')+'</span>'
+    +'<button class="btn" data-go="backup">'+tr('Scarica il backup','Download the backup')+'</button></div>';
+}
 function buildBackupObject(){
   const backup={version:5,format:"fede-training-complete",planVersion:WORKOUT_PLAN_VERSION,exportedAt:new Date().toISOString(),profile:profile||{},userPlan:userPlan||null,goals:goals||{},localStorage:{}};
   try{for(let i=0;i<localStorage.length;i++){const k2=localStorage.key(i);if(k2&&k2.indexOf('fede:')===0)backup.localStorage[k2]=localStorage.getItem(k2);}}catch(e){}
@@ -6359,6 +6406,8 @@ function bind(){
   document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){
     const v=b.dataset.go;
     if(v==='workout'){openDayOneAtATime();return;}
+    // Dal promemoria direttamente alla schermata del backup.
+    if(v==='backup'){evoTab='backup';view='evo';window.scrollTo(0,0);render();return;}
     if(v==='water'){window.scrollTo(0,document.body.scrollHeight/3);return;}
     if(v==='evo'){loadHist(60).then(function(){if(!strengthHist.length)loadStrengthHist(strengthEx).then(function(){go('evo');});else go('evo');});return;}
     if(v==='calendar'){
@@ -6706,9 +6755,10 @@ function bind(){
   const cb=document.getElementById('copybtn'),ib=document.getElementById('impbtn'),ex=document.getElementById('exp'),db=document.getElementById('downloadbtn');
   // Copy/Download always use a fresh export built from storage (never the textarea text).
   if(cb)cb.onclick=function(){const txt=JSON.stringify(buildBackupObject(),null,2);
+    markBackupDone();
     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){cb.textContent="✓ copiato";},function(){ex.value=txt;ex.select();try{document.execCommand('copy');cb.textContent="✓ copiato";}catch(e){cb.textContent="copia a mano";}});}
     else{ex.value=txt;ex.select();try{document.execCommand('copy');cb.textContent="✓ copiato";}catch(e){cb.textContent="copia a mano";}}};
-  if(db)db.onclick=function(){try{const blob=new Blob([JSON.stringify(buildBackupObject(),null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='fede-training-backup.json';a.click();setTimeout(function(){URL.revokeObjectURL(u);},500);}catch(e){alert('Download non disponibile');}};
+  if(db)db.onclick=function(){markBackupDone();try{const blob=new Blob([JSON.stringify(buildBackupObject(),null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='fede-training-backup.json';a.click();setTimeout(function(){URL.revokeObjectURL(u);},500);}catch(e){alert('Download non disponibile');}};
   // Import: analyse first (read-only) -> preview -> explicit confirmation -> snapshot -> merge.
   const impf=document.getElementById('impfile');
   if(impf)impf.onchange=function(){const f=impf.files&&impf.files[0];if(!f||!ex)return;const r=new FileReader();r.onload=function(){ex.value=String(r.result||'');};r.readAsText(f);};
@@ -6726,7 +6776,7 @@ function bind(){
         let out;try{out=applyBackupImport(importAnalysis,{replacePlan:!!(rp&&rp.checked)});}catch(e){out={ok:false,error:'Errore durante l’importazione: '+((e&&e.message)||e)+'. La copia di sicurezza è disponibile.'};}
         importAnalysis=null;
         if(!out.ok){box.innerHTML='<div class="card"><div class="note" style="color:var(--err)">'+esc(out.error||('Verifica non riuscita per: '+(out.unverified||[]).join(', ')))+'</div></div>';return;}
-        load().then(function(){evoTab='backup';view='evo';render();const b2=document.getElementById('imppreview');if(b2)b2.innerHTML='<div class="card"><div class="note">✓ Backup importato ('+out.written+' elementi). Copia di sicurezza: '+esc(out.snapshotKey)+(out.stashKey?'. Valori in conflitto conservati in '+esc(out.stashKey):'')+'.</div></div>';});
+        markBackupDone();load().then(function(){evoTab='backup';view='evo';render();const b2=document.getElementById('imppreview');if(b2)b2.innerHTML='<div class="card"><div class="note">✓ Backup importato ('+out.written+' elementi). Copia di sicurezza: '+esc(out.snapshotKey)+(out.stashKey?'. Valori in conflitto conservati in '+esc(out.stashKey):'')+'.</div></div>';});
       };}
   };
 }
