@@ -40,7 +40,7 @@ const PLAN = {
     ["Dumbbell Lateral Raise","3 x 10-15 · RIR 1-2 · 75 sec",3,null,"giorno-1__dumbbell-lateral-raise"],
     ["Face Pull","2 x 15-20 · RIR 1-2 · 60-75 sec",2,null,"giorno-1__face-pull"],
     ["Bayesian Cable Curl","2-3 x 8-12 · RIR 1-2 · 75-90 sec",3,null,"giorno-1__bayesian-cable-curl"],["Tapis roulant inclinato","20-30 min · inclinazione 8-12% · passo in cui riesci a parlare",1,null,"giorno-1__tapis-roulant-inclinato"]]},
-  "Giorno 2":{t:"Glutei pesanti — tondi",em:"🏋️",memo:"Il giorno che fa i glutei grossi: carico in allungamento. RDL e stacco sumo sono alternativi, una settimana l’uno una l’altra — usa il tasto salta sull’altro. Il core pesante resta in fondo, dopo il lavoro d’anca.",ex:[
+  "Giorno 2":{t:"Glutei pesanti — tondi",em:"🏋️",memo:"Il giorno che fa i glutei grossi: carico in allungamento. RDL e stacco sumo si alternano da soli: fai quello che l’app ti mostra, l’altro resta grigio. Il core pesante resta in fondo, dopo il lavoro d’anca.",ex:[
     ["Machine Hip Thrust","4 x 5-8 · RIR 1-2 · 150-180 sec",4,null,"giorno-2__machine-hip-thrust"],
     ["Barbell / DB RDL","3 x 6-8 · RIR 1-2 · 150 sec · alterna con lo stacco sumo",3,null,"giorno-2__barbell-db-rdl"],
     ["Stacco Sumo con Bilanciere","3 x 6-8 · RIR 1-2 · 150 sec · alterna con l’RDL",3,null,"giorno-2__stacco-sumo-con-bilanciere"],
@@ -57,21 +57,24 @@ const PLAN = {
     ["Face Pull","2 x 15-20 · RIR 1-2 · 60-75 sec",2,null,"giorno-3__face-pull"],
     ["Overhead Triceps Extension","2-3 x 10-15 · RIR 1-2 · 75 sec",3,null,"giorno-3__overhead-triceps-extension"],
     ["Hanging Knee Raise","3 x 8-12 · controllo · 60 sec",3,null,"giorno-3__hanging-knee-raise"],["Tapis roulant inclinato","20-30 min · inclinazione 8-12% · passo in cui riesci a parlare",1,null,"giorno-3__tapis-roulant-inclinato"]]},
-  "Giorno 4":{t:"Glutei alti — forma",em:"🍑",memo:"Il giorno della forma: gluteo medio e fibre alte, quelle dello scalino. Lo squat sumo copre gli adduttori sotto carico, quindi la macchina adduttori non serve più. Skill prima di tutto, come al solito.",ex:[
+  "Giorno 4":{t:"Glutei alti — forma",em:"🍑",memo:"Il giorno della forma: gluteo medio e fibre alte, quelle dello scalino. Squat a gambe larghe e leg press si alternano da soli: fai quello che l’app ti mostra, l’altro è grigio. Skill prima di tutto, come al solito.",ex:[
     ["L-Sit","3 x 10-20 sec · tecnica · 60-90 sec",3,"skill","giorno-4__l-sit"],
-    ["Squat Sumo con Manubrio","3 x 8-12 · RIR 1-2 · 90 sec",3,null,"giorno-4__squat-sumo-con-manubrio"],
+    ["Squat a Gambe Larghe con Manubrio","3 x 8-12 · RIR 1-2 · 90 sec · alterna con la leg press",3,null,"giorno-4__squat-sumo-con-manubrio"],
+    ["Leg Press piedi alti","3 x 8-12 · RIR 1-2 · 90 sec · piedi alti e larghi · alterna con lo squat",3,null,"giorno-4__leg-press-piedi-alti"],
     ["KAS Glute Bridge","3 x 8-12 · RIR 1-2 · 90 sec",3,null,"giorno-4__kas-glute-bridge"],
     ["Cable Kickback","3 x 10-15 · RIR 1-2 · 75 sec",3,null,"giorno-4__cable-kickback"],
     ["Hip Abduction Seated","4 x 15-25 · RIR 1-2 · 45-60 sec",4,null,"giorno-4__hip-abduction-seated"],
    ["Hip Adduction","3 x 15-25 · RIR 1-2 · 45-60 sec",3,null,"giorno-4__hip-adduction"]]},
-  "Giorno 5":{t:"Leggero — unilaterale",em:"⚡",memo:"La quinta giornata, quella che salti per prima quando la settimana è corta. Unilaterale per sistemare le differenze fra destra e sinistra, più le alzate che tengono le spalle a 9 serie. La variante B è lavoro di potenza: non serve alla clessidra, resta solo se la vuoi.",variant:"A",ex:[
+  "Giorno 5":{t:"Leggero — unilaterale",em:"⚡",memo:"La quinta giornata, quella che salti per prima quando la settimana è corta. Unilaterale per le differenze fra destra e sinistra, le alzate che tengono le spalle a 9 serie e il lat pulldown che porta i dorsali a 10: sono loro ad allargare la schiena e a far sembrare la vita più stretta.",variant:"A",ex:[
     ["Bulgarian Split Squat","3 x 6-10/gamba · RIR 1-2 · 120 sec",3,null,"giorno-5__bulgarian-split-squat"],
     ["Glute Bridge monopodalico","3 x 10-12/gamba · RIR 0-1 · 75 sec",3,null,"giorno-5__glute-bridge-monopodalico"],
     ["Dumbbell Lateral Raise","3 x 12-15 · RIR 1-2 · 75 sec",3,null,"giorno-5__dumbbell-lateral-raise"],
+    ["Lat Pulldown presa larga","3 x 8-12 · RIR 1-2 · 90 sec",3,null,"giorno-5__lat-pulldown-presa-larga"],
     ["Tapis roulant inclinato","20-30 min · inclinazione 8-12% · passo in cui riesci a parlare",1,null,"giorno-5__tapis-roulant-inclinato"]],variants:{A:[
     ["Bulgarian Split Squat","3 x 6-10/gamba · RIR 1-2 · 120 sec",3,null,"giorno-5__bulgarian-split-squat"],
     ["Glute Bridge monopodalico","3 x 10-12/gamba · RIR 0-1 · 75 sec",3,null,"giorno-5__glute-bridge-monopodalico"],
     ["Dumbbell Lateral Raise","3 x 12-15 · RIR 1-2 · 75 sec",3,null,"giorno-5__dumbbell-lateral-raise"],
+    ["Lat Pulldown presa larga","3 x 8-12 · RIR 1-2 · 90 sec",3,null,"giorno-5__lat-pulldown-presa-larga"],
     ["Tapis roulant inclinato","20-30 min · inclinazione 8-12% · passo in cui riesci a parlare",1,null,"giorno-5__tapis-roulant-inclinato"]],B:[
     ["Single-Leg Plate Hop to Skater Jump","3-4 x 3/lato · esplosivo · 90 sec",4,"power","giorno-5__single-leg-plate-hop-to-skater-jump"],
     ["Hang Power Clean","3 x 3 · tecnica · 120 sec",3,"power","giorno-5__hang-power-clean"],
@@ -272,6 +275,7 @@ const MUSCLE_DB={
  "Glute Bridge":["Glutei", "Femorali"],
  "Stacco Sumo con Manubrio":["Glutei", "Adduttori", "Femorali", "Quadricipiti"],
  "Squat Sumo con Manubrio":["Glutei", "Adduttori", "Quadricipiti"],
+ "Squat a Gambe Larghe con Manubrio":["Glutei", "Adduttori", "Quadricipiti"],
  "Stacco Sumo con Bilanciere":["Glutei", "Adduttori", "Femorali", "Quadricipiti", "Erettori spinali"],
  "Glute Bridge monopodalico":["Glutei", "Femorali", "Gluteo medio"],
  "Banded Clamshell":["Gluteo medio", "Gluteo minimo"],
@@ -339,7 +343,7 @@ Object.assign(MUSCLE_DB,{
 });
 
 function muscleImageForExercise(name){
-  const MAP={"Machine Hip Thrust": "assets/muscles/machine-hip-thrust.png", "Barbell / DB RDL": "assets/muscles/barbell-db-rdl.png", "KAS Glute Bridge": "assets/muscles/kas-glute-bridge.png", "Seated Leg Curl": "assets/muscles/seated-leg-curl.png", "Cable Kickback": "assets/muscles/cable-kickback.png", "Hip Abduction Seated": "assets/muscles/hip-abduction-seated.png", "Leg Press piedi alti": "assets/muscles/leg-press-piedi-alti.png", "B-Stance RDL": "assets/muscles/b-stance-rdl.png", "Leg Extension": "assets/muscles/leg-extension.png", "Back Extension Glute Bias": "assets/muscles/back-extension-glute-bias.png", "Machine Shoulder Press": "assets/muscles/machine-shoulder-press.png", "Cable Lateral Raise (1 braccio)": "assets/muscles/cable-lateral-raise-1-braccio.png", "Lat Pulldown presa stretta": "assets/muscles/lat-pulldown-presa-stretta.png", "Chest Supported Row": "assets/muscles/chest-supported-row.png", "Machine Lateral Raise": "assets/muscles/machine-lateral-raise.png", "Bayesian Cable Curl": "assets/muscles/bayesian-cable-curl.png", "Dumbbell Lateral Raise": "assets/muscles/dumbbell-lateral-raise.png", "Machine Chest Press": "assets/muscles/machine-chest-press.png", "Single Arm Row": "assets/muscles/single-arm-row.png", "Reverse Pec Deck (delt post.)": "assets/muscles/reverse-pec-deck-delt-post.png", "Incline Curl": "assets/muscles/incline-curl.png", "Lat Pulldown": "assets/muscles/lat-pulldown.png", "Lat Pulldown presa larga": "assets/muscles/lat-pulldown.png", "Lat Pulldown neutral/reverse": "assets/muscles/lat-pulldown.png", "DB Overhead Press": "assets/muscles/military-press.png", "Machine Dip": "assets/muscles/machine-dip.png", "Seated Cable Row": "assets/muscles/seated-cable-row.png", "Single Arm Lat Pulldown": "assets/muscles/single-arm-lat-pulldown.png", "Overhead Triceps Extension": "assets/muscles/overhead-triceps-extension.png", "CORE · Cable Crunch": "assets/muscles/core-cable-crunch.png", "Cable Crunch": "assets/muscles/cable-crunch.png", "CORE · Hanging Knee Raise": "assets/muscles/core-hanging-knee-raise.png", "Hanging Knee Raise": "assets/muscles/hanging-knee-raise.png", "CORE · Vacuum addominale": "assets/muscles/core-vacuum-addominale.png", "Vacuum addominale": "assets/muscles/vacuum-addominale.png", "CORE · Dead Bug": "assets/muscles/core-dead-bug.png", "Dead Bug": "assets/muscles/dead-bug.png", "CORE · Plank": "assets/muscles/core-plank.png", "Pallof Press (anti-rotazione)": "assets/muscles/pallof-press-anti-rotazione.png", "Hip Abduction": "assets/muscles/hip-abduction.png", "Cable Lateral Raise": "assets/muscles/cable-lateral-raise.png", "Glute Bridge": "assets/muscles/glute-bridge.png", "Stacco Sumo con Manubrio": "assets/muscles/stacco-sumo-con-manubrio.png", "Glute Bridge monopodalico": "assets/muscles/glute-bridge-monopodalico.png", "Banded Clamshell": "assets/muscles/banded-clamshell.png", "Clamshell": "assets/muscles/clamshell.png", "Monster Walk": "assets/muscles/monster-walk.png", "Cable Step-Up": "assets/muscles/cable-step-up.png", "Belt Squat Sumo": "assets/muscles/belt-squat-sumo.png", "Squat Sumo con Manubrio": "assets/muscles/belt-squat-sumo.png", "Stacco Sumo con Bilanciere": "assets/muscles/stacco-sumo-con-manubrio.png", "Reverse Hyperextension": "assets/muscles/reverse-hyperextension.png", "Hip Adduction": "assets/muscles/hip-adduction.png", "Calf Raise": "assets/muscles/calf-raise.png", "Single Leg Leg Press": "assets/muscles/single-leg-leg-press.png", "Cable Pullover": "assets/muscles/cable-pullover.png", "Bulgarian Split Squat": "assets/muscles/bulgarian-split-squat.png", "Hip Thrust monopodalico manubrio": "assets/muscles/hip-thrust-monopodalico-manubrio.png", "Military Press": "assets/muscles/military-press.png", "Clamshell con manubrio": "assets/muscles/clamshell-con-manubrio.png", "Nuoto": "assets/muscles/nuoto.png", "Pull-up": "assets/muscles/pull-up.png", "L-Sit": "assets/muscles/l-sit.png", "Frog Stand": "assets/muscles/frog-stand.png",
+  const MAP={"Machine Hip Thrust": "assets/muscles/machine-hip-thrust.png", "Barbell / DB RDL": "assets/muscles/barbell-db-rdl.png", "KAS Glute Bridge": "assets/muscles/kas-glute-bridge.png", "Seated Leg Curl": "assets/muscles/seated-leg-curl.png", "Cable Kickback": "assets/muscles/cable-kickback.png", "Hip Abduction Seated": "assets/muscles/hip-abduction-seated.png", "Leg Press piedi alti": "assets/muscles/leg-press-piedi-alti.png", "B-Stance RDL": "assets/muscles/b-stance-rdl.png", "Leg Extension": "assets/muscles/leg-extension.png", "Back Extension Glute Bias": "assets/muscles/back-extension-glute-bias.png", "Machine Shoulder Press": "assets/muscles/machine-shoulder-press.png", "Cable Lateral Raise (1 braccio)": "assets/muscles/cable-lateral-raise-1-braccio.png", "Lat Pulldown presa stretta": "assets/muscles/lat-pulldown-presa-stretta.png", "Chest Supported Row": "assets/muscles/chest-supported-row.png", "Machine Lateral Raise": "assets/muscles/machine-lateral-raise.png", "Bayesian Cable Curl": "assets/muscles/bayesian-cable-curl.png", "Dumbbell Lateral Raise": "assets/muscles/dumbbell-lateral-raise.png", "Machine Chest Press": "assets/muscles/machine-chest-press.png", "Single Arm Row": "assets/muscles/single-arm-row.png", "Reverse Pec Deck (delt post.)": "assets/muscles/reverse-pec-deck-delt-post.png", "Incline Curl": "assets/muscles/incline-curl.png", "Lat Pulldown": "assets/muscles/lat-pulldown.png", "Lat Pulldown presa larga": "assets/muscles/lat-pulldown.png", "Lat Pulldown neutral/reverse": "assets/muscles/lat-pulldown.png", "DB Overhead Press": "assets/muscles/military-press.png", "Machine Dip": "assets/muscles/machine-dip.png", "Seated Cable Row": "assets/muscles/seated-cable-row.png", "Single Arm Lat Pulldown": "assets/muscles/single-arm-lat-pulldown.png", "Overhead Triceps Extension": "assets/muscles/overhead-triceps-extension.png", "CORE · Cable Crunch": "assets/muscles/core-cable-crunch.png", "Cable Crunch": "assets/muscles/cable-crunch.png", "CORE · Hanging Knee Raise": "assets/muscles/core-hanging-knee-raise.png", "Hanging Knee Raise": "assets/muscles/hanging-knee-raise.png", "CORE · Vacuum addominale": "assets/muscles/core-vacuum-addominale.png", "Vacuum addominale": "assets/muscles/vacuum-addominale.png", "CORE · Dead Bug": "assets/muscles/core-dead-bug.png", "Dead Bug": "assets/muscles/dead-bug.png", "CORE · Plank": "assets/muscles/core-plank.png", "Pallof Press (anti-rotazione)": "assets/muscles/pallof-press-anti-rotazione.png", "Hip Abduction": "assets/muscles/hip-abduction.png", "Cable Lateral Raise": "assets/muscles/cable-lateral-raise.png", "Glute Bridge": "assets/muscles/glute-bridge.png", "Stacco Sumo con Manubrio": "assets/muscles/stacco-sumo-con-manubrio.png", "Glute Bridge monopodalico": "assets/muscles/glute-bridge-monopodalico.png", "Banded Clamshell": "assets/muscles/banded-clamshell.png", "Clamshell": "assets/muscles/clamshell.png", "Monster Walk": "assets/muscles/monster-walk.png", "Cable Step-Up": "assets/muscles/cable-step-up.png", "Belt Squat Sumo": "assets/muscles/belt-squat-sumo.png", "Squat Sumo con Manubrio": "assets/muscles/belt-squat-sumo.png", "Squat a Gambe Larghe con Manubrio": "assets/muscles/belt-squat-sumo.png", "Stacco Sumo con Bilanciere": "assets/muscles/stacco-sumo-con-manubrio.png", "Reverse Hyperextension": "assets/muscles/reverse-hyperextension.png", "Hip Adduction": "assets/muscles/hip-adduction.png", "Calf Raise": "assets/muscles/calf-raise.png", "Single Leg Leg Press": "assets/muscles/single-leg-leg-press.png", "Cable Pullover": "assets/muscles/cable-pullover.png", "Bulgarian Split Squat": "assets/muscles/bulgarian-split-squat.png", "Hip Thrust monopodalico manubrio": "assets/muscles/hip-thrust-monopodalico-manubrio.png", "Military Press": "assets/muscles/military-press.png", "Clamshell con manubrio": "assets/muscles/clamshell-con-manubrio.png", "Nuoto": "assets/muscles/nuoto.png", "Pull-up": "assets/muscles/pull-up.png", "L-Sit": "assets/muscles/l-sit.png", "Frog Stand": "assets/muscles/frog-stand.png",
     // Existing anatomical images whose highlighted muscle is the primary muscle in MUSCLE_DB.
     "Face Pull": "assets/muscles/reverse-pec-deck-delt-post.png", "Single-Leg Hip Thrust": "assets/muscles/hip-thrust-monopodalico-manubrio.png", "Pin Squat": "assets/muscles/belt-squat-sumo.png", "Cossack Squat": "assets/muscles/hip-adduction.png", "45° Glute-Ham Raise": "assets/muscles/barbell-db-rdl.png"};
   // No matching image (e.g. multi-muscle explosive lifts): return null and let the UI hide the frame.
@@ -596,6 +600,12 @@ const EXDB={
    "Petto alto e schiena neutra prima di staccare: togli il gioco dal bilanciere",
    "Spingi il pavimento lontano con i piedi invece di tirare con la schiena",
    "In cima stringi i glutei, non buttare il bacino avanti"]},
+ "Squat a Gambe Larghe con Manubrio":{q:"dumbbell sumo squat form glutes",c:[
+   "Gambe più larghe delle spalle, punte fuori 30-45°",
+   "Manubrio o kettlebell tenuto fra le gambe, braccia solo appese",
+   "Scendi in profondità: è l’allungamento che fa crescere glutei e adduttori",
+   "Ginocchia che seguono le punte, non cedono dentro",
+   "Spingi da tutto il piede, non dalle punte"]},
  "Squat Sumo con Manubrio":{q:"dumbbell sumo squat form glutes",c:[
    "Gambe più larghe delle spalle, punte fuori 30-45°",
    "Manubrio o kettlebell tenuto fra le gambe, braccia solo appese",
@@ -764,6 +774,8 @@ const VID={
  "Glute Bridge monopodalico":{u:"https://www.youtube.com/watch?v=nat5dN0Kuao",t:"Glute Bridge monopodalico · Onnit"},
  "KAS Glute Bridge":{u:"https://www.youtube.com/watch?v=gM8N2SQ4Hfk",t:"KAS Glute Bridge · Colossus Fitness"},
  "Stacco Sumo con Manubrio":{u:"https://www.youtube.com/watch?v=I-5x_YvwPY4",t:"Stacco Sumo con Manubrio · Live Lean TV"},
+ "Squat a Gambe Larghe con Manubrio":{u:"https://www.youtube.com/watch?v=Q0TFZM9UFXw",t:"Goblet Sumo Squat"},
+ "Leg Press piedi alti":{u:"https://www.youtube.com/watch?v=Hn_Zp3COl-U",t:"Leg Press · piedi alti e larghi"},
  "Banded Clamshell":{u:"https://www.youtube.com/watch?v=PU-B5F2rYqI",t:"Banded Clamshell · VTS Performance"},
  "Hip Thrust":{u:"https://www.youtube.com/watch?v=YXVzbJQ3W-A",t:"Hip Thrust · Hammer Fitness"},
  "Reverse Lunge":{u:"https://www.youtube.com/watch?v=Q2k3kYbtOcI",t:"Reverse Lunge · OPEX Fitness"},
@@ -1255,9 +1267,75 @@ function setIsDone(d,day,i,e,s){
    conteggio della giornata e' l'unico modo perche' la giornata possa chiudersi.
    Si appoggia all'id permanente, cosi' resta giusto anche se cambia l'ordine. */
 function exSkipKey(day,i,e){try{return exerciseId(day,i,e);}catch(err){return day+'|'+i;}}
+/* Esercizi che si alternano. Nella giornata ci sono tutti e due, ma se ne fa
+   uno per volta: l'app guarda l'ultima seduta in cui ne hai fatto uno e
+   propone l'altro. Quello che non tocca resta grigio come un esercizio
+   saltato, quindi non entra nel conto delle serie e la giornata puo' chiudersi.
+   Niente da ricordare e niente da impostare: se registri una serie su quello
+   grigio, diventa quello di oggi e l'altro si spegne. */
+const EX_ALTERNATE=[
+  ['giorno-2__barbell-db-rdl','giorno-2__stacco-sumo-con-bilanciere'],
+  ['giorno-4__squat-sumo-con-manubrio','giorno-4__leg-press-piedi-alti']
+];
+function altPairFor(id){
+  const c=canonicalExerciseId(id);
+  for(let i=0;i<EX_ALTERNATE.length;i++){
+    const pr=EX_ALTERNATE[i];
+    if(canonicalExerciseId(pr[0])===c||canonicalExerciseId(pr[1])===c)return pr;
+  }
+  return null;
+}
+/* Una seduta "usa" un esercizio se ci sono valori registrati, anche senza
+   spunta: il peso scritto basta a dire quale dei due hai fatto. */
+function altRecordUses(rec,day,id){
+  if(!rec||!rec.sets)return false;
+  const ex=(dayPlan(day).ex||[]), c=canonicalExerciseId(id);
+  for(let i=0;i<ex.length;i++){
+    if(canonicalExerciseId(exerciseId(day,i,ex[i]))!==c)continue;
+    for(let st=1;st<=(+ex[i][2]||3);st++){
+      if(getSetValue(rec,day,i,ex[i],st))return true;
+      if(isUnilateralExercise(ex[i])&&(getSideSetValue(rec,day,i,ex[i],st,'right')||getSideSetValue(rec,day,i,ex[i],st,'left')))return true;
+    }
+    break;
+  }
+  return false;
+}
+let __altCache={};
+/* Quale dei due tocca, quando la seduta di oggi e' ancora vuota: l'opposto di
+   quello usato nell'ultima seduta di quella giornata. Mai fatti ne' l'uno ne'
+   l'altro -> il primo della coppia. */
+function altDueFromHistory(day,pair){
+  const ck=day+'|'+pair[0]+'|';
+  let n=0; try{n=localStorage.length;}catch(e){}
+  if(__altCache[ck+n])return __altCache[ck+n];
+  let dates=[];
+  try{for(let i=0;i<localStorage.length;i++){const k2=localStorage.key(i);if(k2&&/^fede:\d{4}-\d{2}-\d{2}$/.test(k2))dates.push(k2.slice(5));}}catch(e){}
+  dates.sort(); dates.reverse();
+  let due=pair[0];
+  for(let i=0;i<dates.length;i++){
+    let v=null; try{v=JSON.parse(localStorage.getItem('fede:'+dates[i]));}catch(e){continue;}
+    if(!v||!v.sets)continue;
+    if(!sameWorkoutDay(readWorkoutDay(v.day),day))continue;
+    const a=altRecordUses(v,day,pair[0]), b=altRecordUses(v,day,pair[1]);
+    if(a&&!b){due=pair[1];break;}
+    if(b&&!a){due=pair[0];break;}
+  }
+  __altCache={}; __altCache[ck+n]=due;
+  return due;
+}
+/* true = oggi questo esercizio dell'alternanza non tocca. */
+function altOff(d,day,i,e){
+  const pair=altPairFor(exerciseId(day,i,e)); if(!pair)return false;
+  const me=canonicalExerciseId(exerciseId(day,i,e));
+  const other=canonicalExerciseId(pair[0])===me?pair[1]:pair[0];
+  if(altRecordUses(d,day,me))return false;
+  if(altRecordUses(d,day,other))return true;
+  return canonicalExerciseId(altDueFromHistory(day,pair))!==me;
+}
 function exSkipped(d,day,i,e){
   const ex=e||(dayPlan(day).ex||[])[i]; if(!ex)return false;
-  return !!(d&&d.exSkip&&d.exSkip[exSkipKey(day,i,ex)]);
+  if(d&&d.exSkip&&d.exSkip[exSkipKey(day,i,ex)])return true;
+  return altOff(d,day,i,ex);
 }
 function toggleExSkip(day,i,e){
   if(!data)return false;
@@ -3116,6 +3194,8 @@ const EX_ERRORS={
  'Hanging Knee Raise':['Dondolare per prendere slancio','Se oscilli stai usando l’inerzia: parti ferma e sali lento, anche con meno ripetizioni.'],
  'L-Sit':['Tenere le spalle alte e la schiena curva','Spingi in giù sulle mani e allunga il collo: è la posizione che rende il L-Sit allenante.'],
  'Squat Sumo con Manubrio':['Lasciare cedere le ginocchia verso l’interno','Spingile verso le punte: è quello che tiene il lavoro su glutei e adduttori.'],
+ 'Squat a Gambe Larghe con Manubrio':['Lasciare cedere le ginocchia verso l’interno','Spingile verso le punte: è quello che tiene il lavoro su glutei e adduttori.'],
+ 'Leg Press piedi alti':['Scendere finché il bacino si stacca dallo schienale','Fermati prima: è lì che la lombare si arrotonda e il lavoro esce dai glutei.'],
  'Stacco Sumo con Manubrio':['Arrotondare la schiena per arrivare in basso','Scendi solo fin dove la schiena resta neutra: il range in più non vale la lombare.'],
  'KAS Glute Bridge':['Fare un hip thrust completo','Il KAS ha un range corto e il bacino resta in retroversione: sono pochi centimetri, apposta.'],
  'Cable Kickback':['Inarcare la schiena per portare la gamba più indietro','Il movimento è dell’anca, non della colonna: fermati quando la schiena vuole muoversi.'],
@@ -3155,6 +3235,8 @@ const EX_FUNCTION={
  'Hanging Knee Raise':'Appesa, i flessori dell’anca alzano le ginocchia e il retto dell’addome arrotola il bacino alla fine: è quel pezzo finale che allena l’addome basso. Le mani che reggono il peso allenano anche la presa.',
  'L-Sit':'Tieni le gambe tese davanti a te: addome e flessori dell’anca lavorano in isometria, mentre spalle e trapezio inferiore ti tengono sollevata. È forza di controllo, non di movimento: si misura in secondi.',
  'Squat Sumo con Manubrio':'Gambe larghe e punte fuori: gli adduttori partono allungati e i glutei lavorano in profondità, dove sono più carichi. È il tuo squat senza bilanciere sulla schiena: carica le gambe senza caricare la colonna.',
+ 'Squat a Gambe Larghe con Manubrio':'Gambe larghe e punte fuori: gli adduttori partono allungati e i glutei lavorano in profondità, dove sono più carichi. È il tuo squat senza bilanciere sulla schiena: carica le gambe senza caricare la colonna.',
+ 'Leg Press piedi alti':'Piedi alti e larghi spostano il lavoro dall’anca in su: il ginocchio si piega meno, l’anca di più, e spingono i glutei invece dei quadricipiti. Serve a caricare pesante senza dover reggere il manubrio in mano: è lì che lo squat a gambe larghe si ferma.',
  'Stacco Sumo con Manubrio':'Versione leggera dello stacco sumo: stessa posizione larga, stesso lavoro di glutei e adduttori, ma il manubrio limita il carico. Va bene per imparare il movimento, poi serve il bilanciere per progredire.',
  'KAS Glute Bridge':'Range corto apposta: il bacino resta in retroversione e il gluteo non molla mai la tensione, nemmeno in cima. Toglie di mezzo schiena e femorali e lascia lavorare solo il gluteo. Pochi centimetri, tanta tensione.',
  'Cable Kickback':'Una gamba alla volta, movimento solo d’anca: il gluteo grande porta la coscia indietro e il medio tiene il bacino fermo. Carico leggero e tensione costante: serve a finire il gluteo dopo il lavoro pesante, non a sostituirlo.',
@@ -3231,7 +3313,7 @@ const MUSCLE_WHERE={
  'Brachioradiale':['Avambraccio, dal gomito al polso','Piega il gomito con il palmo in gi\u00f9 e tiene la presa']
 };
 function exerciseAsset(name){
-  const photoMap={"Face Pull":"face-pull.jpg","Cable Rear Delt Pullapart":"upper-generic.svg","Incline Side Raise":"upper-generic.svg","Rope Biceps Curl":"upper-generic.svg","Triceps Cable Pushdown":"triceps-cable-pushdown.jpg","Ski Erg":"power-generic.svg","Mountain Climbers":"mountain-climbers.jpg","Side Plank Crunch":"mobility-generic.svg","Ab Wheel":"ab-wheel.jpg","Power Clean":"power-clean.jpg","Assisted Pistol Squat":"power-generic.svg","Step-Up":"step-up.jpg","Reverse Lunge":"reverse-lunge.jpg","Single-Leg Plate Hop to Skater Jump":"power-generic.svg","Hang Power Clean":"power-generic.svg","Depth Drop + Broad Jump":"power-generic.svg","Pin Squat":"power-generic.svg","Vertical Jump Assisted":"power-generic.svg","Cossack Squat":"power-generic.svg","Single-Leg Hip Thrust":"power-generic.svg","45° Glute-Ham Raise":"power-generic.svg","Wall Walk":"upper-generic.svg","Chest-to-Wall Handstand":"upper-generic.svg","Wall Handstand Toe Taps":"wall-handstand-toe-taps.svg","Handstand Toe Taps":"handstand-toe-taps.svg","Active Hang":"upper-generic.svg","Scapular Pull-up":"scapular-pull-up.jpg","Assisted Pull-up":"assisted-pull-up.jpg","Negative Pull-up":"upper-generic.svg","Strict Pull-up":"upper-generic.svg","Chest-to-Bar Pull-up":"upper-generic.svg","Tuck Support":"upper-generic.svg","Tuck L-Sit":"mobility-generic.svg","Single-Leg L-Sit":"mobility-generic.svg","L-Sit on Parallettes":"mobility-generic.svg","Frog Stand Weight Shift":"frog-stand-weight-shift.svg","Frog Stand Toe Lift":"upper-generic.svg","Hollow Body Hold":"mobility-generic.svg","Hamstring Stretch Compression":"mobility-generic.svg","Single-Leg Lift":"mobility-generic.svg","Pancake Stretch":"mobility-generic.svg","Wrist Prep":"mobility-generic.svg","Wrist Extension Prep":"mobility-generic.svg","Shoulder Flexion Drill":"mobility-generic.svg","Machine Hip Thrust":"machine-hip-thrust.jpg","Barbell / DB RDL":"barbell-db-rdl.jpg","KAS Glute Bridge":"kas-glute-bridge.jpg","Seated Leg Curl":"seated-leg-curl.jpg","Cable Kickback":"cable-kickback.jpg","Hip Abduction Seated":"hip-abduction-seated.jpg","Leg Press piedi alti":"leg-press-piedi-alti.jpg","B-Stance RDL":"b-stance-rdl.jpg","Leg Extension":"leg-extension.jpg","Back Extension Glute Bias":"back-extension-glute-bias.jpg","Machine Shoulder Press":"machine-shoulder-press.jpg","Cable Lateral Raise (1 braccio)":"cable-lateral-raise-1-braccio.jpg","Lat Pulldown presa stretta":"lat-pulldown-presa-stretta.jpg","Chest Supported Row":"chest-supported-row.jpg","Machine Lateral Raise":"machine-lateral-raise.jpg","Bayesian Cable Curl":"bayesian-cable-curl.jpg","Dumbbell Lateral Raise":"dumbbell-lateral-raise.jpg","Machine Chest Press":"machine-chest-press.jpg","Single Arm Row":"single-arm-row.jpg","Reverse Pec Deck (delt post.)":"reverse-pec-deck-delt-post.jpg","Incline Curl":"incline-curl.jpg","Lat Pulldown":"lat-pulldown.jpg","Lat Pulldown presa larga":"lat-pulldown-wide-hd.jpg","Lat Pulldown neutral/reverse":"lat-pulldown.jpg","DB Overhead Press":"dumbbell-overhead-press-hd.jpg","Machine Dip":"machine-dip.jpg","Seated Cable Row":"seated-cable-row.jpg","Single Arm Lat Pulldown":"single-arm-lat-pulldown.jpg","Overhead Triceps Extension":"overhead-triceps-extension.jpg","CORE · Cable Crunch":"core-cable-crunch.jpg","Cable Crunch":"cable-crunch.jpg","CORE · Hanging Knee Raise":"core-hanging-knee-raise.jpg","Hanging Knee Raise":"hanging-knee-raise.jpg","CORE · Vacuum addominale":"core-vacuum-addominale.jpg","Vacuum addominale":"vacuum-addominale.jpg","CORE · Dead Bug":"core-dead-bug.jpg","Dead Bug":"dead-bug.jpg","CORE · Plank":"core-plank.jpg","Pallof Press (anti-rotazione)":"pallof-press-anti-rotazione.jpg","Hip Abduction":"hip-abduction.jpg","Cable Lateral Raise":"cable-lateral-raise.jpg","Glute Bridge":"glute-bridge.jpg","Stacco Sumo con Manubrio":"stacco-sumo-con-manubrio.jpg","Glute Bridge monopodalico":"glute-bridge-monopodalico.jpg","Banded Clamshell":"banded-clamshell.jpg","Clamshell":"clamshell.jpg","Monster Walk":"monster-walk.jpg","Cable Step-Up":"cable-step-up.jpg","Belt Squat Sumo":"belt-squat-sumo.jpg","Reverse Hyperextension":"reverse-hyperextension.jpg","Hip Adduction":"hip-adduction.jpg","Calf Raise":"calf-raise.jpg","Single Leg Leg Press":"single-leg-leg-press.jpg","Cable Pullover":"cable-pullover.jpg","Bulgarian Split Squat":"bulgarian-split-squat.jpg","Hip Thrust monopodalico manubrio":"hip-thrust-monopodalico-manubrio.jpg","Military Press":"military-press.jpg","Clamshell con manubrio":"clamshell-con-manubrio.jpg","Nuoto":"nuoto.jpg","Pull-up":"pull-up-hd.jpg","L-Sit":"l-sit.jpg","Frog Stand":"frog-stand.jpg",
+  const photoMap={"Face Pull":"face-pull.jpg","Cable Rear Delt Pullapart":"upper-generic.svg","Incline Side Raise":"upper-generic.svg","Rope Biceps Curl":"upper-generic.svg","Triceps Cable Pushdown":"triceps-cable-pushdown.jpg","Ski Erg":"power-generic.svg","Mountain Climbers":"mountain-climbers.jpg","Side Plank Crunch":"mobility-generic.svg","Ab Wheel":"ab-wheel.jpg","Power Clean":"power-clean.jpg","Assisted Pistol Squat":"power-generic.svg","Step-Up":"step-up.jpg","Reverse Lunge":"reverse-lunge.jpg","Single-Leg Plate Hop to Skater Jump":"power-generic.svg","Hang Power Clean":"power-generic.svg","Depth Drop + Broad Jump":"power-generic.svg","Pin Squat":"power-generic.svg","Vertical Jump Assisted":"power-generic.svg","Cossack Squat":"power-generic.svg","Single-Leg Hip Thrust":"power-generic.svg","45° Glute-Ham Raise":"power-generic.svg","Wall Walk":"upper-generic.svg","Chest-to-Wall Handstand":"upper-generic.svg","Wall Handstand Toe Taps":"wall-handstand-toe-taps.svg","Handstand Toe Taps":"handstand-toe-taps.svg","Active Hang":"upper-generic.svg","Scapular Pull-up":"scapular-pull-up.jpg","Assisted Pull-up":"assisted-pull-up.jpg","Negative Pull-up":"upper-generic.svg","Strict Pull-up":"upper-generic.svg","Chest-to-Bar Pull-up":"upper-generic.svg","Tuck Support":"upper-generic.svg","Tuck L-Sit":"mobility-generic.svg","Single-Leg L-Sit":"mobility-generic.svg","L-Sit on Parallettes":"mobility-generic.svg","Frog Stand Weight Shift":"frog-stand-weight-shift.svg","Frog Stand Toe Lift":"upper-generic.svg","Hollow Body Hold":"mobility-generic.svg","Hamstring Stretch Compression":"mobility-generic.svg","Single-Leg Lift":"mobility-generic.svg","Pancake Stretch":"mobility-generic.svg","Wrist Prep":"mobility-generic.svg","Wrist Extension Prep":"mobility-generic.svg","Shoulder Flexion Drill":"mobility-generic.svg","Machine Hip Thrust":"machine-hip-thrust.jpg","Barbell / DB RDL":"barbell-db-rdl.jpg","KAS Glute Bridge":"kas-glute-bridge.jpg","Seated Leg Curl":"seated-leg-curl.jpg","Cable Kickback":"cable-kickback.jpg","Hip Abduction Seated":"hip-abduction-seated.jpg","Leg Press piedi alti":"leg-press-piedi-alti.jpg","B-Stance RDL":"b-stance-rdl.jpg","Leg Extension":"leg-extension.jpg","Back Extension Glute Bias":"back-extension-glute-bias.jpg","Machine Shoulder Press":"machine-shoulder-press.jpg","Cable Lateral Raise (1 braccio)":"cable-lateral-raise-1-braccio.jpg","Lat Pulldown presa stretta":"lat-pulldown-presa-stretta.jpg","Chest Supported Row":"chest-supported-row.jpg","Machine Lateral Raise":"machine-lateral-raise.jpg","Bayesian Cable Curl":"bayesian-cable-curl.jpg","Dumbbell Lateral Raise":"dumbbell-lateral-raise.jpg","Machine Chest Press":"machine-chest-press.jpg","Single Arm Row":"single-arm-row.jpg","Reverse Pec Deck (delt post.)":"reverse-pec-deck-delt-post.jpg","Incline Curl":"incline-curl.jpg","Lat Pulldown":"lat-pulldown.jpg","Lat Pulldown presa larga":"lat-pulldown-wide-hd.jpg","Lat Pulldown neutral/reverse":"lat-pulldown.jpg","DB Overhead Press":"dumbbell-overhead-press-hd.jpg","Machine Dip":"machine-dip.jpg","Seated Cable Row":"seated-cable-row.jpg","Single Arm Lat Pulldown":"single-arm-lat-pulldown.jpg","Overhead Triceps Extension":"overhead-triceps-extension.jpg","CORE · Cable Crunch":"core-cable-crunch.jpg","Cable Crunch":"cable-crunch.jpg","CORE · Hanging Knee Raise":"core-hanging-knee-raise.jpg","Hanging Knee Raise":"hanging-knee-raise.jpg","CORE · Vacuum addominale":"core-vacuum-addominale.jpg","Vacuum addominale":"vacuum-addominale.jpg","CORE · Dead Bug":"core-dead-bug.jpg","Dead Bug":"dead-bug.jpg","CORE · Plank":"core-plank.jpg","Pallof Press (anti-rotazione)":"pallof-press-anti-rotazione.jpg","Hip Abduction":"hip-abduction.jpg","Cable Lateral Raise":"cable-lateral-raise.jpg","Glute Bridge":"glute-bridge.jpg","Stacco Sumo con Manubrio":"stacco-sumo-con-manubrio.jpg","Glute Bridge monopodalico":"glute-bridge-monopodalico.jpg","Banded Clamshell":"banded-clamshell.jpg","Clamshell":"clamshell.jpg","Monster Walk":"monster-walk.jpg","Cable Step-Up":"cable-step-up.jpg","Belt Squat Sumo":"belt-squat-sumo.jpg","Squat a Gambe Larghe con Manubrio":"belt-squat-sumo.jpg","Reverse Hyperextension":"reverse-hyperextension.jpg","Hip Adduction":"hip-adduction.jpg","Calf Raise":"calf-raise.jpg","Single Leg Leg Press":"single-leg-leg-press.jpg","Cable Pullover":"cable-pullover.jpg","Bulgarian Split Squat":"bulgarian-split-squat.jpg","Hip Thrust monopodalico manubrio":"hip-thrust-monopodalico-manubrio.jpg","Military Press":"military-press.jpg","Clamshell con manubrio":"clamshell-con-manubrio.jpg","Nuoto":"nuoto.jpg","Pull-up":"pull-up-hd.jpg","L-Sit":"l-sit.jpg","Frog Stand":"frog-stand.jpg",
     // Coach-added exercises: existing photo of the same movement
     "Cable Row":"seated-cable-row.jpg","Romanian Deadlift":"barbell-db-rdl.jpg","Leg Curl Machine":"seated-leg-curl.jpg",
     // Reviewed media pass: high-res images (sources/licences in Profile → Photo credits)
@@ -3412,7 +3494,7 @@ function workoutHTML(){
   p.ex.forEach(function(e,i){const ed=exDone(data,data.day,i), sk=exSkipped(data,data.day,i,e);
     h+='<div class="exrow exrow-v5'+(sk?' skipped':'')+'" data-ex="'+i+'">'+videoEmbedHTML(e[0],'mini-video-thumb')
       +'<div class="num '+(!sk&&ed.n===ed.tot?'done':'')+'">'+(sk?'⊘':(ed.n===ed.tot?'✓':(i+1)))+'</div>'
-      +'<div class="info"><b>'+esc(e[0])+'</b><span>'+esc(e[1])+' · '+(sk?tr('saltato','skipped'):ed.n+'/'+ed.tot+tr(' serie',' sets'))+'</span>'
+      +'<div class="info"><b>'+esc(e[0])+'</b><span>'+esc(e[1])+' · '+(sk?(altOff(data,data.day,i,e)?tr('questa volta tocca all\u2019altro','the other one is up this time'):tr('saltato','skipped')):ed.n+'/'+ed.tot+tr(' serie',' sets'))+'</span>'
       /* Il minimo che rende la serie allenante, visibile senza aprire l'esercizio. */
       +(function(){const m=exMinimum(e);return m?'<i class="exmin-tag">'+tr('min','min')+' '+m.serie+'×'+m.quanti+(m.unita==='rip'?'':' '+m.unita)+(m.perLato?tr('/lato','/side'):'')+'</i>':'';})()
       +'</div>'
@@ -5186,7 +5268,11 @@ const APP_EN={
  'La quinta giornata, quella che salti per prima quando la settimana è corta. Unilaterale per sistemare le differenze fra destra e sinistra, più le alzate che tengono le spalle a 9 serie. La variante B è lavoro di potenza: non serve alla clessidra, resta solo se la vuoi.':'The fifth day, the first one you drop when the week is short. Single-sided work to even out right and left, plus the raises that keep shoulders at 9 sets. Variant B is power work: it does nothing for the hourglass, it stays only if you want it.',
  '3 x 6-8 · RIR 1-2 · 150 sec · alterna con lo stacco sumo':'3 x 6-8 · RIR 1-2 · 150 sec · alternate with the sumo deadlift',
  '3 x 6-8 · RIR 1-2 · 150 sec · alterna con l’RDL':'3 x 6-8 · RIR 1-2 · 150 sec · alternate with the RDL',
+ '3 x 8-12 · RIR 1-2 · 90 sec · alterna con la leg press':'3 x 8-12 · RIR 1-2 · 90 sec · alternate with the leg press',
+ '3 x 8-12 · RIR 1-2 · 90 sec · piedi alti e larghi · alterna con lo squat':'3 x 8-12 · RIR 1-2 · 90 sec · feet high and wide · alternate with the squat',
+ 'Leg Press piedi alti':'Leg Press feet high',
  'Squat Sumo con Manubrio':'Dumbbell Sumo Squat',
+ 'Squat a Gambe Larghe con Manubrio':'Wide-Stance Dumbbell Squat',
  'Gambe più larghe delle spalle, punte fuori 30-45°':'Feet wider than your shoulders, toes out 30-45°',
  'Manubrio o kettlebell tenuto fra le gambe, braccia solo appese':'Dumbbell or kettlebell held between your legs, arms just hanging',
  'Scendi in profondità: è l’allungamento che fa crescere glutei e adduttori':'Go deep: it’s the stretch that grows glutes and adductors',

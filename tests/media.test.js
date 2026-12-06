@@ -36,7 +36,7 @@ T('Needs-Review / kept photos unchanged', J(['Chest Supported Row', 'Bayesian Ca
 T('No-good-asset exercises keep placeholders', ['Wall Handstand Toe Taps', 'Handstand Toe Taps', 'Frog Stand Weight Shift', 'L-Sit on Parallettes', 'Cossack Squat', 'Ski Erg'].every(n => /\.svg$/.test(h.run(`localThumbnail(${J(n)})`))));
 
 // ---------- 2) Service Worker ----------
-T('SW cache version is fede-tracker-v68', /const CACHE = "fede-tracker-v68";/.test(sw));
+T('SW cache version is fede-tracker-v69', /const CACHE = "fede-tracker-v69";/.test(sw));
 T('every precached file exists', (sw.match(/"\.\/[^"]+"/g) || []).every(f => fs.existsSync(path.join(REPO, f.slice(3, -1)))));
 
 // ---------- 3) Approved videos ----------
@@ -64,7 +64,9 @@ const VIDEOS = {
   'Tuck Support': YT('VJy6E4DPu8Q'), 'Hollow Body Hold': YT('MY6_stJuy7M'), 'Single-Leg Lift': YT('IcTApCXeUxA'), 'Hamstring Stretch Compression': YT('OkvvlAxtQX4'),
   'Negative Pull-up': YT('bn76WhQQMlI'), 'Chest-to-Bar Pull-up': YT('LKLV8-P-WrM'), 'Scapular Pull-up': YT('1I9JZz8iNFA'), 'Assisted Pull-up': YT('4yE-XGDWJPg'),
   'Active Hang': YT('WUY-S2jaghc'), 'Wall Walk': YT('47rNQtnuQMg'), 'Chest-to-Wall Handstand': YT('fj6lKSg5bSM'), 'Wall Handstand Weight Shift': YT('fdqa_UWyCGg'),
-  'Wrist Prep': YT('q2R16anKOnA'), 'Wrist Extension Prep': YT('yKvvmWuunM8'), 'Shoulder Flexion Drill': YT('QiyEbAgq0Dk'), 'Pancake Stretch': YT('CHRUb43S6RM')
+  'Wrist Prep': YT('q2R16anKOnA'), 'Wrist Extension Prep': YT('yKvvmWuunM8'), 'Shoulder Flexion Drill': YT('QiyEbAgq0Dk'), 'Pancake Stretch': YT('CHRUb43S6RM'),
+  // coppia che si alterna al Giorno 4: trovati per ricerca, non apribili da qui per verifica
+  'Squat a Gambe Larghe con Manubrio': YT('Q0TFZM9UFXw'), 'Leg Press piedi alti': YT('Hn_Zp3COl-U')
 };
 const KEPT = { // existing links intentionally left as they were
   'Machine Hip Thrust': 'https://www.tiktok.com/@mireiafiguerass/video/7486569223574015254',
@@ -73,7 +75,7 @@ const KEPT = { // existing links intentionally left as they were
   'Hip Thrust monopodalico manubrio': 'https://www.tiktok.com/@mireiafiguerass/video/7469496044137483542'
 };
 const vid = JSON.parse(h.run('JSON.stringify(VID)'));
-T('77 approved video mappings', Object.keys(VIDEOS).length === 77);
+T('79 approved video mappings', Object.keys(VIDEOS).length === 79);
 const wrong = Object.keys(VIDEOS).filter(n => !vid[n] || vid[n].u !== VIDEOS[n]);
 T('every approved video URL is mapped to its exercise', wrong.length === 0, wrong.join());
 T('kept links unchanged', Object.keys(KEPT).every(n => vid[n] && vid[n].u === KEPT[n]));
