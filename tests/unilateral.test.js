@@ -66,7 +66,9 @@ const ex = (rec, d, i) => JSON.parse(h.run(`JSON.stringify(exDone(${J(rec)},${J(
 });
 { const old = 'Giorno 2|giorno-2__bulgarian-split-squat__3-x-8-10-gamba-rir-1-2', rec = { done: {} };
   for (let s = 1; s <= 3; s++) { rec.done[old + '|' + s + '|right'] = true; rec.done[old + '|' + s + '|left'] = true; }
-  T('legacy-ID both sides -> complete (Bulgarian D2)', ex(rec, 'Giorno 2', 4).n === 3); }
+  // Il Bulgarian del Giorno 2 e' sceso a 2 serie (chiusura leggera, 2026-12):
+  // quello che conta qui resta che l'ID vecchio si risolva, non quante serie sono.
+  T('legacy-ID both sides -> complete (Bulgarian D2)', ex(rec, 'Giorno 2', 4).n === 2); }
 { const rec = { done: {} }; JSON.parse(h.run('JSON.stringify(PLAN["Giorno 1"].ex)')).forEach((e, i) => { for (let s = 1; s <= e[2]; s++) { const k = 'Giorno 1|' + e[4] + '|' + s; if (h.run(`isUnilateralExercise(${J(e)})`)) { rec.done[k + '|right'] = true; rec.done[k + '|left'] = true; } else rec.done[k] = true; } });
   const dc = JSON.parse(h.run(`JSON.stringify(doneCount(${J(rec)},"Giorno 1"))`)); // (old-app count was never asserted; message documents it)
   T('full Giorno 1 with right/left ticks reaches 100%', dc.done === dc.tot, dc.done + '/' + dc.tot + ' (main never could: unilateral sides not counted)'); }
