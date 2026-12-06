@@ -3517,11 +3517,10 @@ function exerciseHTML(){
       return cuesFinal.indexOf(pt)>-1?'':'<div class="pro-tip"><b>◌ Pro tip</b><span>'+esc(pt)+'</span></div>';})()+'</div>';
   }else if(exerciseTab==='muscles'){
     const mlist=musclesForExercise(e[0]), img=muscleImageForExercise(e[0]);
-    h+='<div class="exercise-content-card detail-muscle-card"><h3><span class="detail-leaf">⌁</span>Muscoli coinvolti</h3>'+(img?'<div class="muscle-reference-frame"><img class="muscle-reference-image" src="'+img+'" alt="Riferimento anatomico dei muscoli coinvolti in '+esc(e[0])+'" loading="lazy"></div>':'')+'<div class="muscle-chips">'+mlist.map(function(m){return '<span>'+esc(m)+'</span>';}).join('')+'</div>'
-      +(function(){const righe=mlist.filter(function(m){return MUSCLE_WHERE[m];});
-        if(!righe.length)return '';
-        return '<div class="muscle-where">'+righe.map(function(m){const w=MUSCLE_WHERE[m];
-          return '<div><b>'+esc(m)+'</b><i>'+esc(w[0])+'</i><span>'+esc(w[1])+'</span></div>';}).join('')+'</div>';})()+'</div>';
+    h+='<div class="exercise-content-card detail-muscle-card"><h3><span class="detail-leaf">⌁</span>Muscoli coinvolti</h3>'+(img?'<div class="muscle-reference-frame"><img class="muscle-reference-image" src="'+img+'" alt="Riferimento anatomico dei muscoli coinvolti in '+esc(e[0])+'" loading="lazy"></div>':'')+'<div class="muscle-chips">'+mlist.map(function(m){const w=MUSCLE_WHERE[m];
+        // Con spiegazione: la chip si apre su se stessa (tap sul nome). Senza: resta una chip semplice.
+        return w?'<details class="muscle-chip"><summary>'+esc(m)+'</summary><i>'+esc(w[0])+'</i><span>'+esc(w[1])+'</span></details>'
+                :'<span>'+esc(m)+'</span>';}).join('')+'</div></div>';
   }else{
     h+='<div class="exercise-content-card detail-advice-card"><h3><span class="detail-leaf">⌁</span>Consigli del Coach</h3><ul class="cues">'+cues.slice(0,3).map(function(c){return '<li>'+esc(c)+'</li>';}).join('')+'</ul><div class="avoid-box"><b>'+(getAppLanguage()==='en'?'Mistakes to avoid':'Errori da evitare')+'</b><span>'+(function(){const er=EX_ERRORS[e[0]];
       return er?'<strong>'+esc(er[0])+'</strong> '+esc(er[1]):esc(getAppLanguage()==='en'?'Avoid the common mistake of turning a controlled rep into a compensation.':'Evita di trasformare una ripetizione controllata in una compensazione.');})()+'</span></div></div>';

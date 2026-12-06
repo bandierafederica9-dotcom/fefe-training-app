@@ -919,6 +919,15 @@ body{background:linear-gradient(180deg,#fdfbfc 0%,#faf5f7 100%)}
 @media (prefers-reduced-motion:reduce){.daypick-btn{transition:none}.daypick-btn:active{transform:none}}
 
 /* Dove sta ogni muscolo e cosa fa: i nomi da soli non insegnavano niente. */
+/* Chip del muscolo: tocchi il nome e si apre la spiegazione sotto, dentro la chip stessa. */
+.muscle-chip{padding:7px 11px;border-radius:15px;background:#f0e7ea;color:#694350;font-size:11px;font-weight:800}
+.muscle-chip>summary{list-style:none;cursor:pointer;font-weight:800}
+.muscle-chip>summary::-webkit-details-marker{display:none}
+.muscle-chip>summary:after{content:'\203a';display:inline-block;margin-left:6px;opacity:.6}
+.muscle-chip[open]{flex:1 0 100%;border-radius:15px;padding:10px 12px}
+.muscle-chip[open]>summary:after{content:'\2039'}
+.muscle-chips .muscle-chip>i{display:block;font-style:normal;font-size:11px;font-weight:700;color:var(--rose-d);margin-top:6px}
+.muscle-chips .muscle-chip>span{display:block;background:none;padding:0;border-radius:0;font-size:11.5px;line-height:1.5;color:var(--dim);font-weight:600;margin-top:3px}
 .muscle-where{display:grid;gap:9px;margin-top:11px}
 .muscle-where div{border-left:2px solid var(--rose-b);padding-left:9px}
 .muscle-where b{display:block;font-size:12px;font-weight:800;color:var(--ink)}
