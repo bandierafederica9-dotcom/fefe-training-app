@@ -979,3 +979,13 @@ body{background:linear-gradient(180deg,#fdfbfc 0%,#faf5f7 100%)}
 .ex-min{border:1.5px solid var(--rose-b);background:var(--rose-l);border-radius:12px;padding:9px 11px;margin-top:11px}
 .ex-min b{display:block;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.3px;color:var(--rose-d)}
 .ex-min span{display:block;font-size:12px;line-height:1.5;font-weight:700;color:var(--ink);margin-top:3px}
+
+/* Memo "sali di peso": stessa forma del memo backup, lista di esercizi pronti. */
+.progress-memo{padding:14px;display:flex;flex-direction:column;gap:9px;border:1.5px solid var(--rose-d,#c97b8e);background:#fff6f8}
+.progress-memo>b{font-size:12.5px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:var(--rose-d,#c97b8e)}
+.progress-memo ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.progress-memo li{display:flex;flex-direction:column;gap:2px}
+.progress-memo li>b{font-size:12.5px;font-weight:900}
+.progress-memo li>i{font-size:9.5px;font-style:normal;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--dim,#9a8a8f)}
+.progress-memo li>span{font-size:11.5px;line-height:1.45;font-weight:700;color:#645359}
+.progress-memo .pm-more{font-size:10.5px;font-weight:800;color:var(--dim,#9a8a8f)}

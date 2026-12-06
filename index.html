@@ -2906,6 +2906,7 @@ function homeHTML(){
     (p.ex&&p.ex.length?'<details class="fold"><summary><span>'+p.ex.length+' esercizi</span></summary><div class="today-preview">'+p.ex.map(function(e,i){const ed=exDone(data,data.day,i);return '<div class="today-row'+(ed.tot&&ed.n===ed.tot?' done':'')+'"><b>'+esc(e[0])+'</b><span>'+esc(String(e[1]||''))+'</span></div>';}).join('')+'</div></details>':'<div class="note" style="margin-top:10px">Giorno di riposo: niente da fare in palestra.</div>')+
     '<button class="btn" data-go="workout" style="margin-top:12px">'+(p.ex&&p.ex.length?'Apri workout':'Cambia giornata')+'</button></div>';
   h+=backupReminderHTML();
+  h+=progressionReminderHTML();
   // I pasti della giornata al posto dei quattro riquadri: le serie stanno gia'
   // nella card dell'allenamento e l'acqua ha la sua sezione qui sotto.
   h+=homeMealsHTML();
@@ -4851,6 +4852,82 @@ function evoHTML(){
    una seconda copia. Nessuno lo ricordava, quindi lo ricorda l'app.
    markBackupDone() viene chiamata quando un backup esce davvero (copia o
    file) e quando se ne importa uno. */
+/* Memo "sali di peso". Non un timer a settimane fisse: un peso fermo non vuol
+   dire sempre che e' ora di aumentarlo, e aumentarlo a calendario mentre il
+   range di ripetizioni non e' chiuso porta solo a serie sporche. La regola e'
+   la doppia progressione, gia' usata dal target di ogni esercizio: quando hai
+   chiuso il limite alto del range con quel carico, il peso sale. In piu' un
+   secondo caso, piu' vicino a "dopo tot settimane": se un carico resta identico
+   per 6 sedute, lo segnalo comunque come fermo. Calcolato per esercizio ma
+   mostrato una volta sola, in home, non ripetuto su ogni scheda. */
+const PROGRESS_STUCK_SESSIONS=6;
+function progressionSessionsFor(day,i,e){
+  const out=[], rr=repRangeForExercise(e[1]);
+  if(!rr)return out;
+  const uni=isUnilateralExercise(e), sets=+e[2]||3;
+  let dates=[];
+  try{for(let n=0;n<localStorage.length;n++){const k2=localStorage.key(n);if(k2&&/^fede:\d{4}-\d{2}-\d{2}$/.test(k2))dates.push(k2.slice(5));}}catch(err){return out;}
+  dates.sort();
+  for(let n=0;n<dates.length;n++){
+    let v=null; try{v=JSON.parse(localStorage.getItem('fede:'+dates[n]));}catch(err){continue;}
+    if(!v||!v.sets)continue;
+    if(!sameWorkoutDay(readWorkoutDay(v.day),day))continue;
+    let maxKg=0, reps=[];
+    for(let st=1;st<=sets;st++){
+      const recs=[getSetValue(v,day,i,e,st)];
+      if(uni)recs.push(getSideSetValue(v,day,i,e,st,'right'),getSideSetValue(v,day,i,e,st,'left'));
+      recs.forEach(function(rec){
+        if(!rec)return;
+        const kg=parseFloat(rec.kg)||0, r=parseFloat(rec.r)||0;
+        if(kg>maxKg)maxKg=kg;
+        if(r>0&&r<=60)reps.push(r);
+      });
+    }
+    if(maxKg>0&&reps.length)out.push({date:dates[n],kg:maxKg,minR:Math.min.apply(null,reps),n:reps.length});
+  }
+  return out;
+}
+/* Un esercizio entra nel memo solo con almeno 3 sedute registrate e il carico
+   fermo nelle ultime 3. "pronta": ultima seduta chiusa al limite alto del
+   range su tutte le serie. "ferma": stesso carico da PROGRESS_STUCK_SESSIONS
+   sedute, qualunque sia il numero di ripetizioni. */
+function progressionCandidates(){
+  const out=[];
+  allDayKeys().forEach(function(day){
+    const pl=dayPlan(day); if(!pl||!pl.ex)return;
+    pl.ex.forEach(function(e,i){
+      if(isTimedExercise(e))return;
+      const rr=repRangeForExercise(e[1]); if(!rr)return;
+      const ss=progressionSessionsFor(day,i,e);
+      if(ss.length<3)return;
+      const kg=ss[ss.length-1].kg;
+      if(!ss.slice(-3).every(function(x){return x.kg===kg;}))return;
+      let fermo=0; for(let n=ss.length-1;n>=0&&ss[n].kg===kg;n--)fermo++;
+      const last=ss[ss.length-1];
+      const pronta=last.n>=(+e[2]||3)&&last.minR>=rr.max;
+      if(!pronta&&fermo<PROGRESS_STUCK_SESSIONS)return;
+      out.push({nome:e[0],giorno:day,kg:kg,next:kg+(kg<20?1.25:2.5),fermo:fermo,pronta:pronta,range:rr});
+    });
+  });
+  /* Prima chi ha chiuso il range, poi chi e' fermo da piu' tempo. */
+  out.sort(function(a,b){return (b.pronta?1:0)-(a.pronta?1:0)||b.fermo-a.fermo;});
+  return out;
+}
+function progressionReminderHTML(){
+  const c=progressionCandidates(); if(!c.length)return '';
+  const mostra=c.slice(0,3), altri=c.length-mostra.length;
+  const kgtxt=function(x){return String(x).replace(/\.0+$/,'').replace('.',',');};
+  return '<div class="card progress-memo"><b>'+tr('Sali di peso','Time to add weight')+'</b>'
+    +'<ul>'+mostra.map(function(x){
+      return '<li><b>'+esc(x.nome)+'</b> <i>'+esc(x.giorno)+'</i><span>'
+        +(x.pronta?tr('Hai chiuso %r ripetizioni a %k kg: prova %n kg.','You hit %r reps at %k kg: try %n kg.')
+                   .replace('%r',x.range.max).replace('%k',kgtxt(x.kg)).replace('%n',kgtxt(x.next))
+                 :tr('Fermo a %k kg da %f sedute: se le serie sono pulite, prova %n kg.','Stuck at %k kg for %f sessions: if the sets feel clean, try %n kg.')
+                   .replace('%k',kgtxt(x.kg)).replace('%f',x.fermo).replace('%n',kgtxt(x.next)))
+        +'</span></li>';}).join('')+'</ul>'
+    +(altri>0?'<span class="pm-more">'+tr('e altri %d esercizi','and %d more exercises').replace('%d',altri)+'</span>':'')
+    +'</div>';
+}
 const BACKUP_AT_KEY='fede:lastBackupAt';
 function markBackupDone(){try{localStorage.setItem(BACKUP_AT_KEY,new Date().toISOString());}catch(e){}}
 function backupStatus(){
