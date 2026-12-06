@@ -1,4 +1,4 @@
-const CACHE = "fede-tracker-v66";
+const CACHE = "fede-tracker-v67";
 const FILES = [
   "./assets/css/app.css",
   "./assets/exercises/upper-generic.svg",
@@ -138,6 +138,15 @@ self.addEventListener("fetch", function(e){
     // Pages: network first, cached copy (or index.html) when offline.
     e.respondWith(fetch(e.request).then(function(res){ if(res&&res.ok)caches.open(CACHE).then(function(c){c.put(e.request,res.clone())}).catch(function(){}); return res; })
       .catch(function(){ return caches.match(e.request).then(function(r){ return r||caches.match('./index.html'); }); }));
+    return;
+  }
+  /* Il foglio di stile cambia a ogni restyle ma il suo indirizzo no: in
+     cache-first restava quello vecchio finche' non cambiava il nome della
+     cache, e la pagina nuova veniva disegnata con il CSS vecchio. Come le
+     pagine: rete prima, cache solo offline. */
+  if(/\.css(\?|$)/.test(e.request.url.split('#')[0])){
+    e.respondWith(fetch(e.request).then(function(res){ if(res&&res.ok)caches.open(CACHE).then(function(c){c.put(e.request,res.clone())}).catch(function(){}); return res; })
+      .catch(function(){ return caches.match(e.request).then(function(r){ return r||new Response('',{status:503}); }); }));
     return;
   }
   // Assets: cache first, then network (cached for next time).
