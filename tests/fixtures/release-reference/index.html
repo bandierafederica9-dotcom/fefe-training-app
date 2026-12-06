@@ -1314,12 +1314,15 @@ const WEEK_PRESETS={
     sched:{1:'Giorno 2',2:'Giorno 1',3:'Giorno 4',4:'Riposo',5:'Giorno 3',6:'Giorno 5',0:'Riposo'}},
   clessidra4:{label:'⌛ Clessidra 4 giorni',sub:'2 lower · 2 upper · weekend libero',calisthenics:true,
     sched:{1:'Giorno 2',2:'Giorno 1',3:'Riposo',4:'Giorno 4',5:'Giorno 3',6:'Riposo',0:'Riposo'}},
-  weekend:{label:'🗓️ 5 giorni, weekend libero',sub:'lunedì-venerdì, lower lunedì, mercoledì e venerdì',calisthenics:true,
-    sched:{1:'Giorno 2',2:'Giorno 1',3:'Giorno 4',4:'Giorno 3',5:'Giorno 5',6:'Riposo',0:'Riposo'}}};
+};
 /* I vecchi nomi restano leggibili: chi aveva scelto uno schema prima non si
    ritrova senza preset selezionato. Non tocco goals.calisthenics, che e' una
    sua scelta e non una conseguenza del nome del preset. */
-const WEEK_PRESET_ALIAS={clessidra:'clessidra5',calisthenics:'clessidra5'};
+const WEEK_PRESET_ALIAS={clessidra:'clessidra5',calisthenics:'clessidra5',weekend:'clessidra5'};
+/* Schemi tolti dalla scelta: chi li aveva attivi passa una volta sola a
+   clessidra5, altrimenti resterebbe con la settimana vecchia mentre in alto
+   risulta attivo lo schema nuovo. */
+const RETIRED_WEEK_PRESETS=['weekend'];
 /* Se non e' mai stato scelto uno schema, riconosce quello in uso dalla
    settimana impostata: altrimenti in cima al Piano non risulta attivo nulla. */
 function weekPresetId(){const id=goals&&goals.weekPreset;const known=WEEK_PRESET_ALIAS[id]||id;
@@ -2623,6 +2626,15 @@ async function load(){
     if(next!==gg&&createSafetySnapshot('schedule-reconcile'))localStorage.setItem("fede:goals",next);
   }}catch(e){}
   goals.sched=canonicalSchedule(goals.sched);
+  /* Schemi ritirati: la settimana passa a quello nuovo invece di restare
+     quella vecchia mentre in alto risulta attivo lo schema nuovo. Non
+     sovrascrive una scelta sua: cambiare una giornata a mano azzera
+     goals.weekPreset, quindi qui ci finisce solo chi ha ancora un preset
+     ritirato salvato (dati vecchi o un backup importato). */
+  try{
+    if(RETIRED_WEEK_PRESETS.indexOf(goals.weekPreset)>=0&&createSafetySnapshot('week-preset-retired'))
+      applyWeekPreset(WEEK_PRESET_ALIAS[goals.weekPreset]||'clessidra5');
+  }catch(e){}
   // scheduleVersion is now only an informational marker; it never triggers a reset.
   if(localStorage.getItem("fede:scheduleVersion")!==String(WORKOUT_PLAN_VERSION)){try{localStorage.setItem("fede:scheduleVersion",String(WORKOUT_PLAN_VERSION));}catch(e){}}
   const stored=await get(cur);

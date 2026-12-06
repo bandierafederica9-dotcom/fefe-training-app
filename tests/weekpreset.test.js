@@ -65,7 +65,7 @@ const prof = J({ name: 'Test', goal: 'Forma a clessidra', days: 5, duration: '',
   // cambiando schema cambia anche dove cade il menu ricco, senza toccare altro
   h2.run('applyWeekPreset("clessidra5");');
   const prima = [0, 1, 2, 3, 4, 5, 6].map(kcalDi).join(',');
-  h2.run('applyWeekPreset("weekend");');
+  h2.run('applyWeekPreset("clessidra4");');
   const dopo = [0, 1, 2, 3, 4, 5, 6].map(kcalDi).join(',');
   T('cambiato lo schema, i menu si ridispongono', prima !== dopo, prima + ' -> ' + dopo);
   T('ma restano sempre gli stessi sette', (() => {
@@ -121,4 +121,28 @@ const prof = J({ name: 'Test', goal: 'Forma a clessidra', days: 5, duration: '',
   T('controllare la settimana non scrive niente', J(h5.store) === prima);
 }
 
-process.exit(fail ? 1 : 0);
+(async () => {
+// Lo schema "5 giorni, weekend libero" e' stato ritirato: chi ce l'aveva
+// salvato passa a clessidra5, settimana compresa, senza restare a meta'.
+{
+  const h6 = H('.');
+  T('lo schema "weekend" non e piu scegliibile', !h6.run('!!WEEK_PRESETS.weekend'));
+  T('ma resta leggibile come clessidra5', h6.run('WEEK_PRESET_ALIAS.weekend') === 'clessidra5');
+  h6.run('localStorage.setItem("fede:goals",JSON.stringify({weekPreset:"weekend",sched:{1:"Giorno 2",2:"Giorno 1",3:"Giorno 4",4:"Giorno 3",5:"Giorno 5",6:"Riposo",0:"Riposo"}}))');
+  await h6.run('load()');
+  const atteso = h6.run('JSON.stringify(WEEK_PRESETS.clessidra5.sched)');
+  T('chi aveva "weekend" passa a clessidra5', h6.run('goals.weekPreset') === 'clessidra5');
+  T('e si porta dietro la settimana nuova',
+    [0,1,2,3,4,5,6].every(w => h6.run('goals.sched[' + w + ']') === JSON.parse(atteso)[w]),
+    h6.run('JSON.stringify(goals.sched)'));
+  h6.run('flushSave()');  // il salvataggio e' ritardato come nel resto dell'app
+  T('la scelta e salvata, non solo in memoria',
+    h6.run('JSON.parse(localStorage.getItem("fede:goals")).weekPreset') === 'clessidra5');
+  // una settimana scelta a mano (weekPreset vuoto) non viene toccata
+  const h7 = H('.');
+  h7.run('localStorage.setItem("fede:goals",JSON.stringify({weekPreset:"",sched:{1:"Giorno 5",2:"Riposo",3:"Giorno 1",4:"Riposo",5:"Giorno 2",6:"Riposo",0:"Riposo"}}))');
+  await h7.run('load()');
+  T('una settimana messa a mano resta com-e', h7.run('goals.sched[1]') === 'Giorno 5', h7.run('JSON.stringify(goals.sched)'));
+}
+  process.exit(fail ? 1 : 0);
+})();
