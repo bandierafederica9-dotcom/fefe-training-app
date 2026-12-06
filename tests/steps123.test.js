@@ -23,7 +23,10 @@ T('S3 exact false wins', h.run('getDoneValue({done:{"Giorno 1|giorno-1__pull-up_
 // Expected original-app outputs (tests/fixtures/baseline-expected.json) replace `git show 0cd063f`.
 const BASE = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'fixtures', 'baseline-expected.json'), 'utf8'));
 let mism = 0, n = 0, saltati = [];
-/* Le giornate riscritte con lo schema clessidra (2026-12) non si confrontano
+/* Pull-up 4->3 serie e Frog Stand 5->3 (2026-12, richiesta di Federica): le
+   righe di Giorno 1 e Giorno 3 nel baseline sono state rigenerate apposta,
+   solo quelle. Le altre giornate restano confrontate con l'app originale.
+   Le giornate riscritte con lo schema clessidra (2026-12) non si confrontano
    con l'app originale: il piano e' diverso di proposito, e il baseline
    contiene i conteggi del piano vecchio. Le altre devono restare identiche. */
 const RISCRITTE = { 'Giorno 2': 1, 'Giorno 4': 1, 'Giorno 5': 1 };
