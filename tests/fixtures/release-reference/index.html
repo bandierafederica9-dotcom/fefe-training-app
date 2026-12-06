@@ -1318,7 +1318,14 @@ const WEEK_PRESETS={
    ritrova senza preset selezionato. Non tocco goals.calisthenics, che e' una
    sua scelta e non una conseguenza del nome del preset. */
 const WEEK_PRESET_ALIAS={clessidra:'clessidra5',calisthenics:'clessidra5'};
-function weekPresetId(){const id=goals&&goals.weekPreset;return WEEK_PRESET_ALIAS[id]||id;}
+/* Se non e' mai stato scelto uno schema, riconosce quello in uso dalla
+   settimana impostata: altrimenti in cima al Piano non risulta attivo nulla. */
+function weekPresetId(){const id=goals&&goals.weekPreset;const known=WEEK_PRESET_ALIAS[id]||id;
+  if(known&&WEEK_PRESETS[known])return known;
+  const sc=(goals&&goals.sched)||{};
+  const match=Object.keys(WEEK_PRESETS).filter(function(k2){
+    return [0,1,2,3,4,5,6].every(function(w){return (WEEK_PRESETS[k2].sched[w]||'Riposo')===(sc[w]||'Riposo');});});
+  return match.length===1?match[0]:known;}
 /* Perche' le giornate sono fatte cosi'. Testo, non regole: nessun numero qui
    dentro guida il codice, serve a lei per sapere cosa sta scegliendo. */
 const PLAN_NOTES=[
@@ -2981,6 +2988,14 @@ function agendaHTML(){
     ['sett','mese'].map(function(t){
       return '<button data-agview="'+t+'" class="'+(agView===t?'on':'')+'">'+(t==='sett'?'Settimana':'Mese')+'</button>';}).join('')+
     '</div>';
+  /* La scelta del piano (4 o 5 giorni) era in fondo, dopo tutta la settimana,
+     dentro un muro di testo con sette tendine aperte. E' la prima decisione
+     della schermata, quindi sta in cima; le tendine per giorno restano, ma
+     chiuse: servono solo quando si sposta un singolo giorno. */
+  h+='<div class="card planpick"><div class="daypick-head">'+tr('Il tuo piano','Your plan')+'</div>'
+    +'<div class="planpick-row">'+Object.keys(WEEK_PRESETS).map(function(id){
+      const pr=WEEK_PRESETS[id], on=weekPresetId()===id;
+      return '<button class="planpick-btn'+(on?' on':'')+'" data-preset="'+esc(id)+'"><b>'+esc(pr.label)+'</b><span>'+esc(pr.sub)+'</span></button>';}).join('')+'</div></div>';
   /* La giornata da fare era in fondo, sotto tutta la settimana e sotto la
      pianificazione: per cambiarla bisognava scorrere ogni volta. E' la cosa
      che si tocca piu' spesso in questa schermata, quindi sta in cima. I
@@ -3013,22 +3028,18 @@ function agendaHTML(){
       '<div class="tarrow">'+(skip?'⊘':(done?'✓':'›'))+'</div></div>';
   });
 
-  h+='<div class="sect">Pianificazione settimanale</div>'+schedIssueHTML()+'<div class="card">'+
-    '<div class="note" style="margin-bottom:12px">Scegli quanti giorni riesci a fare questa settimana, poi aggiusta i singoli giorni se serve. Lower = glutei e gambe (Giorno 2, 4, 5), upper = dorso e spalle (Giorno 1, 3). Cambiare schema non cancella niente: lo storico resta attaccato agli esercizi.</div>'+
-    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">'+Object.keys(WEEK_PRESETS).map(function(id){
-      const pr=WEEK_PRESETS[id], on=weekPresetId()===id;
-      return '<button class="btn'+(on?'':' ghost')+'" data-preset="'+id+'" style="text-align:left;padding:10px 12px"><b style="display:block;font-size:12.5px">'+pr.label+'</b><span style="font-size:10.5px;font-weight:700;opacity:.85">'+pr.sub+'</span></button>';}).join('')+'</div>';
+  h+=schedIssueHTML()+'<details class="fold"><summary>'+tr('Sposta un singolo giorno','Move a single day')+'</summary>';
   [1,2,3,4,5,6,0].forEach(function(wd){
     h+='<div style="margin-bottom:10px"><label style="font-size:11px;color:var(--dim);font-weight:700;display:block;margin-bottom:5px">'+DN[wd]+'</label>'+
       '<select data-sched="'+wd+'">'+schedDayKeys().map(function(d){
         return '<option value="'+d+'"'+(d===goals.sched[wd]?' selected':'')+'>'+dayPlan(d).em+' '+d+'</option>';}).join('')+
       '</select></div>';
   });
-  h+='</div>';
-  h+='<div class="sect">'+tr('Perch\u00e9 \u00e8 fatto cos\u00ec','Why it\u2019s built this way')+'</div><div class="card plan-notes">'
+  h+='<div class="note">'+tr('Cambiare schema non cancella niente: lo storico resta attaccato agli esercizi.','Changing the layout deletes nothing: your history stays attached to the exercises.')+'</div></details>';
+  h+='<details class="fold plan-notes"><summary>'+tr('Perch\u00e9 \u00e8 fatto cos\u00ec','Why it\u2019s built this way')+'</summary>'
     +PLAN_NOTES.map(function(x){return '<div class="plan-note"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>';}).join('')
     +'<div class="note" style="margin-top:4px">'+tr('Obiettivo: glutei tondi e alti, forma a clessidra. Le due leve vere restano il carico che sale e la costanza \u2014 lo schema serve a non sprecare le sedute che fai.',
-      'Goal: round, high glutes and an hourglass shape. The two real levers are load going up and consistency \u2014 the layout is there so the sessions you do aren\u2019t wasted.')+'</div></div>';
+      'Goal: round, high glutes and an hourglass shape. The two real levers are load going up and consistency \u2014 the layout is there so the sessions you do aren\u2019t wasted.')+'</div></details>';
   h+='</div>';
   return h;
 }

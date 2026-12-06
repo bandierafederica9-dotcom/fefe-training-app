@@ -918,6 +918,23 @@ body{background:linear-gradient(180deg,#fdfbfc 0%,#faf5f7 100%)}
 .daypick-btn:active{transform:scale(.97)}
 @media (prefers-reduced-motion:reduce){.daypick-btn{transition:none}.daypick-btn:active{transform:none}}
 
+/* Quale piano (4 o 5 giorni): la prima scelta della schermata, in cima. */
+.planpick{margin-bottom:10px}
+.planpick-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.planpick-btn{text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px 11px;cursor:pointer;font-family:inherit}
+.planpick-btn b{display:block;font-size:12.5px;font-weight:800;color:var(--ink)}
+.planpick-btn span{display:block;font-size:10.5px;font-weight:700;color:var(--dim);line-height:1.35;margin-top:2px}
+.planpick-btn.on{border-color:var(--rose);background:var(--rose-l)}
+.planpick-btn.on b{color:var(--rose-d)}
+
+/* Tendine e spiegazioni: aperte riempivano mezza schermata, ora si aprono a richiesta. */
+.fold{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px 14px;margin-bottom:12px}
+.fold>summary{list-style:none;cursor:pointer;font-size:12px;font-weight:800;color:var(--ink)}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary:after{content:'\203a';float:right;opacity:.55}
+.fold[open]>summary{margin-bottom:12px}
+.fold[open]>summary:after{content:'\2039'}
+
 /* Dove sta ogni muscolo e cosa fa: i nomi da soli non insegnavano niente. */
 .ex-function{display:flex;flex-direction:column;gap:4px;border-radius:15px;padding:12px 13px;background:#f6e8ed;color:#6e565e;margin-top:12px;font-size:11.5px;line-height:1.55;font-weight:600}
 .ex-function b{color:#623a47;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
