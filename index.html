@@ -845,6 +845,14 @@ const WARM={
  d3:[
   {n:"Wrist / Shoulder Warm-up",d:"3-5 min · mobilità polsi e spalle, scapular push-ups e preparazione progressiva al carico",u:""}
  ],
+ /* Attivazione, non allenamento. La mobilita' apre l'anca ma non accende il
+    gluteo: senza questi due minuti le prime serie di hip thrust le fai con
+    lombare e femorali. Vanno dopo la mobilita' e prima del primo esercizio,
+    e sono leggeri apposta — se stancano, non servono piu' a niente. */
+ glutei:[
+  {n:"Glute Bridge a corpo libero",d:"15 lente · 2 secondi di contrazione in alto, bacino in linea, niente arco lombare",u:""},
+  {n:"Monster Walk con elastico",d:"15 passi per lato · elastico sopra le ginocchia, mezzo squat, ginocchia che spingono fuori",u:""}
+ ],
  /* Attivazione core, non core. Costa due minuti e non toglie carico a quello
     che viene dopo: il core sotto carico (Cable Crunch, Hanging Knee Raise)
     resta in fondo alla seduta, dove non ruba niente all'anca. */
@@ -858,7 +866,9 @@ function warmFor(day){
   // vuole la stessa attivazione glutei degli altri giorni con lavoro sulle gambe.
   if(day==="Giorno 5")return WARM.upper.concat(WARM.lower,WARM.core);
   if(day==="Giorno 1")return WARM.upper;
-  if(["Giorno 2","Giorno 4","Casa"].indexOf(day)>-1)return WARM.lower.concat(WARM.core);
+  /* Attivazione glutei solo dove segue carico pesante sull'anca: Giorno 2 e
+     Giorno 4. Il Giorno 5 e' gia' leggero e unilaterale, non ne ha bisogno. */
+  if(["Giorno 2","Giorno 4","Casa"].indexOf(day)>-1)return WARM.lower.concat(WARM.glutei,WARM.core);
   return [];
 }
 const MEALS=[["Colazione","🥣"],["Pranzo","🥗"],["Cena","🍲"],["Snack","🍎"]];
@@ -5364,6 +5374,9 @@ const APP_EN={
  '3 x 8-12 · RIR 1-2 · 90 sec · alterna con la leg press':'3 x 8-12 · RIR 1-2 · 90 sec · alternate with the leg press',
  '3 x 8-12 · RIR 1-2 · 90 sec · piedi alti e larghi · alterna con lo squat':'3 x 8-12 · RIR 1-2 · 90 sec · feet high and wide · alternate with the squat',
  'Leg Press piedi alti':'Leg Press feet high',
+ 'Glute Bridge a corpo libero':'Bodyweight Glute Bridge','Monster Walk con elastico':'Banded Monster Walk',
+ '15 lente \u00b7 2 secondi di contrazione in alto, bacino in linea, niente arco lombare':'15 slow \u00b7 2-second squeeze at the top, hips in line, no lower-back arch',
+ '15 passi per lato \u00b7 elastico sopra le ginocchia, mezzo squat, ginocchia che spingono fuori':'15 steps per side \u00b7 band above the knees, half squat, knees pushing out',
  'Affondi laterali':'Lateral lunges','Affondi dalle ginocchia':'Kneeling lunges','Aperture d\u2019anca':'Hip openers',
  'Squat con tocco del ginocchio':'Squat with knee touch','Clamshell':'Clamshell','Ponte monopodalico':'Single-leg bridge',
  '10 totali \u00b7 scendi di lato tenendo l\u2019altra gamba tesa, punte avanti':'10 total \u00b7 step out to the side keeping the other leg straight, toes forward',

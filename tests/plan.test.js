@@ -193,22 +193,33 @@ const customPlan = {
     const h = H(REPO);
     const lower = JSON.parse(h.run('JSON.stringify(warmFor("Giorno 2"))'));
     const MOB = ['Affondi laterali', 'Affondi dalle ginocchia', 'Aperture d\u2019anca', 'Squat con tocco del ginocchio', 'Clamshell', 'Ponte monopodalico'];
-    T('i giorni gambe hanno la mobilita\' anca piu\' l\'attivazione core',
-      J(lower.map(x => x.n)) === J(MOB.concat(['Attivazione core'])), J(lower.map(x => x.n)));
+    // Attivazione glutei reintrodotta su richiesta di Federica (6 dic): la mobilita'
+    // apre l'anca ma non accende il gluteo, e sotto l'hip thrust pesante serve.
+    const ATT = ['Glute Bridge a corpo libero', 'Monster Walk con elastico'];
+    const GAMBE = MOB.concat(ATT, ['Attivazione core']);
+    T('i giorni gambe hanno mobilita\' anca, attivazione glutei e attivazione core',
+      J(lower.map(x => x.n)) === J(GAMBE), J(lower.map(x => x.n)));
     T('l\'attivazione core costa poco e sta nel riscaldamento, non fra gli esercizi',
-      /2 min/.test(lower[6].d) && /Dead Bug/.test(lower[6].d), lower[6].d);
+      /2 min/.test(lower[8].d) && /Dead Bug/.test(lower[8].d), lower[8].d);
+    T('l\'attivazione glutei sta dopo la mobilita\' e prima del primo esercizio',
+      lower[6].n === ATT[0] && lower[7].n === ATT[1], J(lower.map(x => x.n)));
+    T('l\'attivazione glutei e\' leggera: niente carico, solo corpo libero ed elastico',
+      /corpo libero/.test(lower[6].n) && /elastico/i.test(lower[7].n + lower[7].d));
     // Uno per riga invece di sei in una riga sola: ognuno ha la sua spunta.
-    T('ogni esercizio della mobilita\' e\' una riga a se', lower.length === 7, String(lower.length));
+    T('ogni esercizio della mobilita\' e\' una riga a se', lower.length === 9, String(lower.length));
     T('ogni esercizio dice quante ripetizioni',
       MOB.every((n, i2) => /\b10\b/.test(lower[i2].d)), J(lower.slice(0, 6).map(x => x.d)));
     T('ogni esercizio dice anche come si fa', MOB.every((n, i2) => lower[i2].d.length > 40));
-    T('il vecchio blocco di attivazione non c\'e\' piu\'', !/Monster Walk|Glute activation/.test(J(lower)), J(lower.map(x => x.n)));
+    T('l\'attivazione non torna a essere un blocco unico', !/Glute activation/.test(J(lower)), J(lower.map(x => x.n)));
     T('il clamshell compare una volta sola', lower.filter(x => /Clamshell/i.test(x.n)).length === 1);
     T('il video di riferimento resta allegato a ogni esercizio',
       lower.slice(0, 6).every(x => /tiktok\.com/.test(x.u)));
     T('anche il Giorno 4 e la giornata Casa hanno la stessa routine',
-      J(JSON.parse(h.run('JSON.stringify(warmFor("Giorno 4").map(function(w){return w.n;}))'))) === J(MOB.concat(['Attivazione core'])) &&
-      J(JSON.parse(h.run('JSON.stringify(warmFor("Casa").map(function(w){return w.n;}))'))) === J(MOB.concat(['Attivazione core'])));
+      J(JSON.parse(h.run('JSON.stringify(warmFor("Giorno 4").map(function(w){return w.n;}))'))) === J(GAMBE) &&
+      J(JSON.parse(h.run('JSON.stringify(warmFor("Casa").map(function(w){return w.n;}))'))) === J(GAMBE));
+    // Il Giorno 5 e' leggero e unilaterale: la mobilita' si', l'attivazione no.
+    T('il Giorno 5 non prende l\'attivazione glutei',
+      JSON.parse(h.run('JSON.stringify(warmFor("Giorno 5").map(function(w){return w.n;}))')).every(n => ATT.indexOf(n) < 0));
     T('il Giorno 5 ha la parte alta piu\' la mobilita\' anca, perche\' ha lavoro monopodalico sulle gambe',
       J(JSON.parse(h.run('JSON.stringify(warmFor("Giorno 5").map(function(w){return w.n;}))'))) === J(['Upper Body Warm-up', 'Scapole + deltoidi'].concat(MOB, ['Attivazione core'])));
     T('i giorni upper puri restano senza mobilita\' anca',
