@@ -363,6 +363,27 @@ const OTTO = ['2026-01-02', '2026-01-05', '2026-01-07', '2026-01-09', '2026-01-1
     T('il coach non fa nessuna chiamata di rete', !/fetch\(|XMLHttpRequest|api\.|https?:\/\//.test(blocco));
   }
 
+  /* I giorni della settimana devono venire dalla settimana vera, non da una
+     tabella fissa: con clessidra5 lunedi' e' Giorno 2 e sabato e' Giorno 5. */
+  {
+    const h9 = H(REPO);
+    h9.run('goals={sched:WEEK_PRESETS.clessidra5.sched};');
+    const giorno = w => h9.run('coachResolveDay(' + JSON.stringify('sostituisci Hip Thrust ' + w) + ')');
+    [['lunedì', 'Giorno 2'], ['martedi', 'Giorno 1'], ['mercoledì', 'Giorno 4'],
+     ['venerdì', 'Giorno 3'], ['sabato', 'Giorno 5']].forEach(c => {
+      T('clessidra5: ' + c[0] + ' -> ' + c[1], giorno(c[0]) === c[1], giorno(c[0]));
+    });
+    T('giovedì e domenica sono riposo: nessun giorno indovinato', giorno('giovedì') === null && giorno('domenica') === null);
+    T('"giorno 4" resta esplicito', giorno('giorno 4') === 'Giorno 4');
+    h9.run('goals={sched:WEEK_PRESETS.clessidra4.sched};');
+    T('un altro schema sposta il giorno: mercoledì diventa riposo', giorno('mercoledì') === null);
+    T('clessidra4: giovedì -> Giorno 4', giorno('giovedì') === 'Giorno 4');
+    T('nessuna settimana impostata: non inventa un giorno', (function () {
+      const h10 = H(REPO); h10.run('goals={};');
+      return h10.run('coachResolveDay("sostituisci Hip Thrust lunedì")') === null;
+    })());
+  }
+
   console.log(fail ? '\n' + fail + ' FAIL' : '\nall pass');
   process.exit(fail ? 1 : 0);
 })();

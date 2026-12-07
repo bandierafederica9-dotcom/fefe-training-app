@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Fede">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="./assets/css/app.css?v=8.2.0">
+<link rel="stylesheet" href="./assets/css/app.css?v=8.3.0">
 </head>
 <body>
 
@@ -70,11 +70,13 @@ const PLAN = {
     ["Glute Bridge monopodalico","3 x 10-12/gamba · RIR 0-1 · 75 sec",3,null,"giorno-5__glute-bridge-monopodalico"],
     ["Dumbbell Lateral Raise","3 x 12-15 · RIR 1-2 · 75 sec",3,null,"giorno-5__dumbbell-lateral-raise"],
     ["Lat Pulldown presa larga","3 x 8-12 · RIR 1-2 · 90 sec",3,null,"giorno-5__lat-pulldown-presa-larga"],
+    ["Iperestensioni per glutei","3 x 12-15 · 3 sec di squeeze in alto · RIR 1-2 · 75 sec",3,null,"giorno-5__iperestensioni-per-glutei"],
     ["Tapis roulant inclinato","20-30 min · inclinazione 8-12% · passo in cui riesci a parlare",1,null,"giorno-5__tapis-roulant-inclinato"]],variants:{A:[
     ["Bulgarian Split Squat","3 x 6-10/gamba · RIR 1-2 · 120 sec",3,null,"giorno-5__bulgarian-split-squat"],
     ["Glute Bridge monopodalico","3 x 10-12/gamba · RIR 0-1 · 75 sec",3,null,"giorno-5__glute-bridge-monopodalico"],
     ["Dumbbell Lateral Raise","3 x 12-15 · RIR 1-2 · 75 sec",3,null,"giorno-5__dumbbell-lateral-raise"],
     ["Lat Pulldown presa larga","3 x 8-12 · RIR 1-2 · 90 sec",3,null,"giorno-5__lat-pulldown-presa-larga"],
+    ["Iperestensioni per glutei","3 x 12-15 · 3 sec di squeeze in alto · RIR 1-2 · 75 sec",3,null,"giorno-5__iperestensioni-per-glutei"],
     ["Tapis roulant inclinato","20-30 min · inclinazione 8-12% · passo in cui riesci a parlare",1,null,"giorno-5__tapis-roulant-inclinato"]],B:[
     ["Single-Leg Plate Hop to Skater Jump","3-4 x 3/lato · esplosivo · 90 sec",4,"power","giorno-5__single-leg-plate-hop-to-skater-jump"],
     ["Hang Power Clean","3 x 3 · tecnica · 120 sec",3,"power","giorno-5__hang-power-clean"],
@@ -1381,10 +1383,111 @@ function saveProfile(){localStorage.setItem("fede:profile",JSON.stringify(profil
 function planForUser(){return userPlan||PLAN;}
 // Safe accessor: never assume a PLAN day (e.g. Core, Nuoto, Casa) exists in the personalised plan.
 // Falls back to the default PLAN day, then to an empty day. Read-only.
-function dayPlan(day){
+/* Il piano del giorno PRIMA delle sostituzioni di oggi. Serve per leggere
+   l'esercizio originale a un dato indice: dayPlan() a quel punto mostrerebbe
+   gia' il sostituto, e gli indici non coincidono con dayPlanRaw() quando le
+   skill sono nascoste. */
+function dayPlanBase(day){
   if(isLabDay(day))return LAB_CALISTHENICS_PLAN;
   const dp=skillOfDay(day)?withSkillRung(day,dayPlanRaw(day)):dayPlanRaw(day);
   return withoutSkills(dp);
+}
+function dayPlan(day){
+  if(isLabDay(day))return LAB_CALISTHENICS_PLAN;
+  return withSwaps(day,dayPlanBase(day));
+}
+/* ---------- Sostituzione per oggi (solo visuale, nessuna modifica al piano) ----------
+   data.exSwap sta nel record della giornata, quindi vive solo per quella data:
+   domani la scheda torna com'era da sola. La sostituzione passa da dayPlan(),
+   l'unico punto da cui tutti leggono il piano, cosi' schermate, conteggi,
+   progressi e storico seguono senza altre modifiche.
+   L'esercizio sostituto tiene il PROPRIO id permanente: i carichi non si
+   mescolano con quelli dell'esercizio che ha preso il posto. */
+/* L'id del sostituto e' sempre legato al giorno in cui entra, mai quello che
+   l'esercizio ha nel suo giorno d'origine: un "Glute Bridge" messo al Giorno 2
+   non deve finire nello storico della giornata Casa, ne' rischiare di
+   sovrascriverlo. */
+function swapIdFor(day,name){
+  return slugify(canonicalWorkoutDay(day))+'__'+slugify(name);
+}
+function swapExerciseFor(day,name){
+  const e=makeExercise(name);
+  if(e){const c=e.slice();c[4]=swapIdFor(day,name);return c;}
+  return [name,'3 x 8-12 · sostituzione di oggi',3,null,swapIdFor(day,name)];
+}
+/* Le tre proposte mostrate sotto "Esercizio saltato". Usano lo stesso motore
+   del Coach (coachCandidates), quindi le alternative sono gia' coerenti con il
+   muscolo e con il giorno; qui il motivo e' sempre "attrezzatura o preferenza",
+   perche' il gesto nasce davanti al macchinario occupato. */
+/* Le alternative per la sostituzione di oggi.
+   coachCandidates() non va bene qui: senza un motivo esplicito ordina quasi
+   solo per "non e' gia' in questa giornata", e proponeva Nuoto al posto di un
+   Pull-up. Qui il criterio e' il muscolo: stesso distretto dell'esercizio che
+   stai saltando, e piu' muscoli in comune = piu' in alto. Cardio, lavoro a
+   tempo e skill restano fuori: non sostituiscono una serie con un carico. */
+function swapCandidates(day,e){
+  const vecchio=e&&e[0]; if(!vecchio)return [];
+  const target=coachTargetFor(vecchio);
+  const miei=musclesForExercise(vecchio)||[];
+  const inGiornata={}; ((dayPlanBase(day).ex)||[]).forEach(function(x){if(x&&x[0])inGiornata[x[0]]=1;});
+  const punteggio=function(c){
+    if(coachTargetFor(c[0])!==target)return -1;
+    const suoi=musclesForExercise(c[0])||[];
+    let s=suoi.filter(function(m){return miei.indexOf(m)>-1;}).length*3;
+    if(suoi[0]&&miei[0]&&suoi[0]===miei[0])s+=4; // stesso muscolo principale
+    if(inGiornata[c[0]])s-=5;                    // non duplicare la giornata
+    return s;
+  };
+  let pool=[];
+  try{pool=coachExerciseList()||[];}catch(err){pool=[];}
+  return pool
+    .filter(function(c){return c&&c[0]&&c[0]!==vecchio&&String(c[3])!=='skill'
+      &&!isTimedExercise(c)&&!isCardioExercise(c);})
+    .map(function(c){return [c,punteggio(c)];})
+    .filter(function(x){return x[1]>0;})
+    .sort(function(a,b){return b[1]-a[1];})
+    .map(function(x){return x[0];})
+    .slice(0,3);
+}
+function swapChoicesHTML(day,i,e){
+  let cs=[];
+  try{cs=swapCandidates(day,e)||[];}catch(err){cs=[];}
+  if(!cs.length)return '';
+  return '<div class="swap-box"><div class="swap-kicker">'+tr('Oppure sostituiscilo, solo per oggi','Or swap it, just for today')+'</div>'
+    +cs.map(function(c){
+      return '<button class="btn ghost swap-pick" data-swapto="'+esc(c[0])+'" data-swapidx="'+i+'">'
+        +'<b>'+esc(c[0])+'</b><small>'+esc(String(c[1]||'').split('\u00b7')[0].trim())+'</small></button>';
+    }).join('')
+    +'<div class="note" style="margin-top:7px">'+tr('Vale solo per la seduta di oggi. Per cambiarlo nel piano usa il Coach.','Today\u2019s session only. To change the plan itself, use the Coach.')+'</div></div>';
+}
+function withSwaps(day,dp){
+  const map=(data&&sameWorkoutDay(data.day,day)&&data.exSwap)||null;
+  if(!map||!dp||!Array.isArray(dp.ex))return dp;
+  let touched=false;
+  const ex=dp.ex.map(function(e,i){
+    const to=map[canonicalExerciseId(exerciseId(day,i,e))];
+    if(!to)return e;
+    touched=true;
+    return swapExerciseFor(day,to);
+  });
+  if(!touched)return dp;
+  const out={};Object.keys(dp).forEach(function(k){out[k]=dp[k];});
+  out.ex=ex;return out;
+}
+/* Scrive o toglie la sostituzione di oggi. Non tocca mai il piano salvato. */
+function setExSwap(day,i,toName){
+  const e=(dayPlanBase(day).ex||[])[i]; if(!e)return false;
+  const key=canonicalExerciseId(exerciseId(day,i,e));
+  if(!data)return false;
+  if(!toName){ if(data.exSwap){delete data.exSwap[key]; if(!Object.keys(data.exSwap).length)delete data.exSwap;} }
+  else { if(!data.exSwap)data.exSwap={}; data.exSwap[key]=toName; }
+  save(); return true;
+}
+/* Il nome originale, per poter dire "al posto di ..." e per tornare indietro. */
+function exSwapOriginal(day,i){
+  const map=(data&&data.exSwap)||null; if(!map)return null;
+  const e=(dayPlanBase(day).ex||[])[i]; if(!e)return null;
+  return map[canonicalExerciseId(exerciseId(day,i,e))]?e[0]:null;
 }
 // Preset «Clessidra» (goals.calisthenics===false): the skill slots (Pull-up, Frog Stand, L-Sit)
 // are hidden from the day. Set ids are permanent per exercise, so nothing stored is touched
@@ -1758,8 +1861,21 @@ function coachResolveDay(text){
   const l=(text||'').toLowerCase();
   if(/oggi|questo workout|questo allenamento/.test(l)&&data&&data.day)return data.day;
   const m=l.match(/(?:giorno|day)\s*([1-5])/); if(m)return 'Giorno '+m[1];
-  const map={lunedi:'Giorno 1',lunedì:'Giorno 1',martedi:'Giorno 2',martedì:'Giorno 2',mercoledi:'Giorno 3',mercoledì:'Giorno 3',giovedi:'Giorno 4',giovedì:'Giorno 4',venerdi:'Giorno 5',venerdì:'Giorno 5'};
-  for(const k in map)if(l.indexOf(k)>-1)return map[k];
+  /* I giorni della settimana vanno letti dalla settimana REALE di Federica
+     (goals.sched), non da una tabella fissa: con lo schema clessidra5 il
+     lunedi' e' Giorno 2, non Giorno 1, e il sabato e' Giorno 5. Prima erano
+     mappati in ordine e il Coach cercava l'esercizio nel giorno sbagliato;
+     sabato e domenica non erano proprio riconosciuti. */
+  const WD={domenica:0,domenic:0,sunday:0,lunedi:1,'lunedì':1,monday:1,martedi:2,'martedì':2,tuesday:2,
+    mercoledi:3,'mercoledì':3,wednesday:3,giovedi:4,'giovedì':4,thursday:4,venerdi:5,'venerdì':5,friday:5,
+    sabato:6,saturday:6};
+  for(const k in WD){
+    if(l.indexOf(k)<0)continue;
+    const sc=(typeof goals==='object'&&goals&&goals.sched)||{};
+    const d=sc[WD[k]];
+    if(d&&d!=='Riposo')return d;
+    return null; // giorno nominato ma di riposo: meglio nessun giorno che quello sbagliato
+  }
   if(coachContext.day)return coachContext.day;
   return null;
 }
@@ -3292,6 +3408,7 @@ const EX_FUNCTION={
  'Leg Press piedi alti':'Piedi alti e larghi spostano il lavoro dall’anca in su: il ginocchio si piega meno, l’anca di più, e spingono i glutei invece dei quadricipiti. Serve a caricare pesante senza dover reggere il manubrio in mano: è lì che lo squat a gambe larghe si ferma.',
  'Stacco Sumo con Manubrio':'Versione leggera dello stacco sumo: stessa posizione larga, stesso lavoro di glutei e adduttori, ma il manubrio limita il carico. Va bene per imparare il movimento, poi serve il bilanciere per progredire.',
  'KAS Glute Bridge':'Range corto apposta: il bacino resta in retroversione e il gluteo non molla mai la tensione, nemmeno in cima. Toglie di mezzo schiena e femorali e lascia lavorare solo il gluteo. Pochi centimetri, tanta tensione.',
+ 'Iperestensioni per glutei':'Sulla panca a 45° o sulla romana: il movimento è solo d’anca, la schiena resta ferma e neutra. Porta il bacino in leggera retroversione e sali spingendo coi glutei, non inarcando la zona lombare. Tre secondi di contrazione in alto. Se lo senti sui lombari alleggerisci: è il segno che stai usando la schiena al posto del gluteo.',
  'Cable Kickback':'Una gamba alla volta, movimento solo d’anca: il gluteo grande porta la coscia indietro e il medio tiene il bacino fermo. Carico leggero e tensione costante: serve a finire il gluteo dopo il lavoro pesante, non a sostituirlo.',
  'Glute Bridge monopodalico':'Su una gamba il gluteo deve spingere e insieme tenere i fianchi paralleli: lavorano grande e medio nello stesso momento. Senza peso serve controllo, e mostra subito quale lato è più debole.',
  'Glute Bridge':'Lo stesso movimento dell’hip thrust ma a terra e senza carico: serve a svegliare il gluteo prima di allenarlo. Due minuti qui e nell’esercizio pesante senti il gluteo invece della schiena.',
@@ -3815,11 +3932,16 @@ function exerciseHTML(){
     if(saltato){
       h+='<div class="card skip-card on"><b>'+tr('Esercizio saltato','Exercise skipped')+'</b>'
         +'<div class="note" style="margin-top:5px">'+tr('Non conta nel totale della giornata.','It doesn\u2019t count towards the day\u2019s total.')+'</div>'
-        +'<button class="btn ghost" data-skipex="'+exIdx+'" style="margin-top:10px">'+tr('Lo faccio','I\u2019ll do it')+'</button></div>';
+        +'<button class="btn ghost" data-skipex="'+exIdx+'" style="margin-top:10px">'+tr('Lo faccio','I\u2019ll do it')+'</button>'
+        +swapChoicesHTML(exDay(),exIdx,e)+'</div>';
     }else if(fatto){
       h+='<div class="card skip-card"><div class="note">'+tr('Hai gi\u00e0 segnato delle serie qui, quindi non pu\u00f2 essere saltato.','You have already logged sets here, so it can\u2019t be skipped.')+'</div></div>';
     }else{
-      h+='<div class="card skip-card"><button class="btn ghost" data-skipex="'+exIdx+'">'+tr('Salto questo esercizio','Skip this exercise')+'</button></div>';
+      const orig=exSwapOriginal(exDay(),exIdx);
+      h+='<div class="card skip-card">'
+        +(orig?'<div class="note" style="margin-bottom:9px">'+tr('Oggi al posto di ','Today instead of ')+'<b>'+esc(orig)+'</b>. '+tr('Domani torna come prima.','Tomorrow it goes back.')+'</div>'
+               +'<button class="btn ghost" data-unswap="'+exIdx+'" style="margin-bottom:8px">'+tr('Rimetti ','Restore ')+esc(orig)+'</button>':'')
+        +'<button class="btn ghost" data-skipex="'+exIdx+'">'+tr('Salto questo esercizio','Skip this exercise')+'</button></div>';
     }
   }
   h+='<button class="see-all" data-seeall="1">☰ Tutta la giornata</button>';
@@ -6135,7 +6257,7 @@ const APP_EN={
  'Primario':'Primary','Secondari':'Secondary','Il primo muscolo indicato è il focus principale; gli altri sono coinvolti come secondari o stabilizzatori.':'The first muscle listed is the main focus; the others assist or stabilize.',
  'Riscaldamento':'Warm-up','Riscaldamento prima dell’allenamento':'Warm-up before training','Acqua':'Water','Copia backup':'Copy backup','Scarica JSON':'Download JSON','Importa':'Import','Impostazioni personali e app':'Personal and app settings',
  'Glutei':'Glutes','Femorali':'Hamstrings','Adduttori':'Adductors','Quadricipiti':'Quadriceps','Gastrocnemio':'Gastrocnemius','Soleo':'Soleus','Gluteo medio':'Gluteus medius','Gluteo minimo':'Gluteus minimus','Grande pettorale':'Pectoralis major','Pettorali':'Chest','Gran dorsale':'Latissimus dorsi','Grande rotondo':'Teres major','Romboidi':'Rhomboids','Trapezio medio':'Middle trapezius','Deltoide posteriore':'Rear deltoid','Deltoide anteriore':'Anterior deltoid','Deltoide laterale':'Lateral deltoid','Deltoidi':'Deltoids','Tricipiti':'Triceps','Tricipite brachiale':'Triceps','Bicipiti':'Biceps','Bicipite brachiale':'Biceps brachii','Brachiale':'Brachialis','Brachioradiale':'Brachioradialis','Avambracci':'Forearms','Sovraspinato':'Supraspinatus','Retto dell’addome':'Rectus abdominis','Trasverso dell’addome':'Transverse abdominis','Obliqui':'Obliques','Flessori dell’anca':'Hip flexors','Erettori spinali':'Spinal erectors','Core':'Core','Polpacci':'Calves','Stabilizzatori':'Stabilizers','Vasto mediale':'Vastus medialis','Vasto laterale':'Vastus lateralis',
- 'Machine Hip Thrust':'Machine Hip Thrust','Barbell / DB RDL':'Barbell / DB RDL','KAS Glute Bridge':'KAS Glute Bridge','Seated Leg Curl':'Seated Leg Curl','Cable Kickback':'Cable Kickback','Hip Abduction Seated':'Seated Hip Abduction','Leg Press piedi alti':'Leg Press high feet','B-Stance RDL':'B-Stance RDL','Leg Extension':'Leg Extension','Back Extension Glute Bias':'Back Extension glute bias','Machine Shoulder Press':'Machine Shoulder Press','Cable Lateral Raise (1 braccio)':'Cable Lateral Raise (single arm)','Lat Pulldown presa stretta':'Close-Grip Lat Pulldown','Chest Supported Row':'Chest Supported Row','Machine Lateral Raise':'Machine Lateral Raise','Bayesian Cable Curl':'Bayesian Cable Curl','Dumbbell Lateral Raise':'Dumbbell Lateral Raise','Machine Chest Press':'Machine Chest Press','Single Arm Row':'Single-Arm Row','Reverse Pec Deck (delt post.)':'Reverse Pec Deck (rear delt)','Incline Curl':'Incline Curl','Lat Pulldown':'Lat Pulldown','Machine Dip':'Machine Dip','Seated Cable Row':'Seated Cable Row','Single Arm Lat Pulldown':'Single-Arm Lat Pulldown','Overhead Triceps Extension':'Overhead Triceps Extension','CORE · Cable Crunch':'CORE · Cable Crunch','Cable Crunch':'Cable Crunch','CORE · Hanging Knee Raise':'CORE · Hanging Knee Raise','Hanging Knee Raise':'Hanging Knee Raise','CORE · Vacuum addominale':'CORE · Abdominal Vacuum','Vacuum addominale':'Abdominal Vacuum','CORE · Dead Bug':'CORE · Dead Bug','Dead Bug':'Dead Bug','CORE · Plank':'CORE · Plank','Pallof Press (anti-rotazione)':'Pallof Press (anti-rotation)','Hip Abduction':'Hip Abduction','Cable Lateral Raise':'Cable Lateral Raise','Glute Bridge':'Glute Bridge','Stacco Sumo con Manubrio':'Dumbbell Sumo Deadlift','Glute Bridge monopodalico':'Single-Leg Glute Bridge','Banded Clamshell':'Banded Clamshell','Clamshell':'Clamshell','Monster Walk':'Monster Walk','Cable Step-Up':'Cable Step-Up','Belt Squat Sumo':'Belt Squat Sumo','Reverse Hyperextension':'Reverse Hyperextension','Hip Adduction':'Hip Adduction','Calf Raise':'Calf Raise','Single Leg Leg Press':'Single-Leg Leg Press','Cable Pullover':'Cable Pullover','Bulgarian Split Squat':'Bulgarian Split Squat','Hip Thrust monopodalico manubrio':'Single-Leg Dumbbell Hip Thrust','Military Press':'Military Press','Clamshell con manubrio':'Dumbbell Clamshell','Nuoto':'Swimming','Pull-up':'Pull-up','Lat Pulldown presa larga':'Wide-Grip Lat Pulldown','DB Overhead Press':'Dumbbell Overhead Press','Lat Pulldown neutral/reverse':'Neutral/Reverse-Grip Lat Pulldown','L-Sit':'L-Sit','Frog Stand':'Frog Stand',
+ 'Machine Hip Thrust':'Machine Hip Thrust','Barbell / DB RDL':'Barbell / DB RDL','KAS Glute Bridge':'KAS Glute Bridge','Seated Leg Curl':'Seated Leg Curl','Cable Kickback':'Cable Kickback','Hip Abduction Seated':'Seated Hip Abduction','Leg Press piedi alti':'Leg Press high feet','B-Stance RDL':'B-Stance RDL','Leg Extension':'Leg Extension','Back Extension Glute Bias':'Back Extension glute bias','Machine Shoulder Press':'Machine Shoulder Press','Cable Lateral Raise (1 braccio)':'Cable Lateral Raise (single arm)','Lat Pulldown presa stretta':'Close-Grip Lat Pulldown','Chest Supported Row':'Chest Supported Row','Machine Lateral Raise':'Machine Lateral Raise','Bayesian Cable Curl':'Bayesian Cable Curl','Dumbbell Lateral Raise':'Dumbbell Lateral Raise','Machine Chest Press':'Machine Chest Press','Single Arm Row':'Single-Arm Row','Reverse Pec Deck (delt post.)':'Reverse Pec Deck (rear delt)','Incline Curl':'Incline Curl','Lat Pulldown':'Lat Pulldown','Machine Dip':'Machine Dip','Seated Cable Row':'Seated Cable Row','Single Arm Lat Pulldown':'Single-Arm Lat Pulldown','Overhead Triceps Extension':'Overhead Triceps Extension','CORE · Cable Crunch':'CORE · Cable Crunch','Cable Crunch':'Cable Crunch','CORE · Hanging Knee Raise':'CORE · Hanging Knee Raise','Hanging Knee Raise':'Hanging Knee Raise','CORE · Vacuum addominale':'CORE · Abdominal Vacuum','Vacuum addominale':'Abdominal Vacuum','CORE · Dead Bug':'CORE · Dead Bug','Dead Bug':'Dead Bug','CORE · Plank':'CORE · Plank','Pallof Press (anti-rotazione)':'Pallof Press (anti-rotation)','Hip Abduction':'Hip Abduction','Cable Lateral Raise':'Cable Lateral Raise','Glute Bridge':'Glute Bridge','Stacco Sumo con Manubrio':'Dumbbell Sumo Deadlift','Glute Bridge monopodalico':'Single-Leg Glute Bridge','Banded Clamshell':'Banded Clamshell','Clamshell':'Clamshell','Monster Walk':'Monster Walk','Cable Step-Up':'Cable Step-Up','Belt Squat Sumo':'Belt Squat Sumo','Reverse Hyperextension':'Reverse Hyperextension','Iperestensioni per glutei':'Glute-Focused Back Extension','Hip Adduction':'Hip Adduction','Calf Raise':'Calf Raise','Single Leg Leg Press':'Single-Leg Leg Press','Cable Pullover':'Cable Pullover','Bulgarian Split Squat':'Bulgarian Split Squat','Hip Thrust monopodalico manubrio':'Single-Leg Dumbbell Hip Thrust','Military Press':'Military Press','Clamshell con manubrio':'Dumbbell Clamshell','Nuoto':'Swimming','Pull-up':'Pull-up','Lat Pulldown presa larga':'Wide-Grip Lat Pulldown','DB Overhead Press':'Dumbbell Overhead Press','Lat Pulldown neutral/reverse':'Neutral/Reverse-Grip Lat Pulldown','L-Sit':'L-Sit','Frog Stand':'Frog Stand',
  'Il dorsale porta il braccio dall’alto verso il fianco: è lui che tira su il corpo, e nel farlo diventa più largo sotto l’ascella. Le scapole scendono per prime (trapezio inferiore), i bicipiti chiudono il gomito, il core tiene il corpo fermo. È l’esercizio che costruisce la V della parte alta.':'The lat takes the arm from overhead down to the hip: it’s what pulls the body up, and it widens under the armpit doing it. The shoulder blades drop first (lower traps), the biceps close the elbow, the core keeps the body still. This is the exercise that builds the V of the upper body.',
  'Stesso movimento del pull-up ma con carico scelto da te: la presa larga sposta il lavoro sulla parte alta e esterna del dorsale, quella che allarga la schiena. Il gran rotondo aiuta, i romboidi e il trapezio medio chiudono le scapole a fine tirata.':'The same movement as the pull-up but with a load you choose: the wide grip shifts the work to the upper, outer lat, the part that widens the back. The teres major assists, rhomboids and mid traps close the shoulder blades at the end of the pull.',
  'Il petto appoggiato toglie di mezzo la schiena bassa: resta solo la tirata. Dorsale e gran rotondo portano il gomito indietro, romboidi e trapezio medio stringono le scapole. È l’esercizio della postura: tira indietro le spalle invece di lasciarle cadere avanti.':'The chest support takes the lower back out of it: only the pull is left. Lat and teres major take the elbow back, rhomboids and mid traps squeeze the shoulder blades. This is the posture exercise: it pulls the shoulders back instead of letting them fall forward.',
@@ -6877,6 +6999,13 @@ function bind(){
 
   document.querySelectorAll('[data-skipex]').forEach(function(b){b.onclick=function(){
     toggleExSkip(exDay(),+b.dataset.skipex); render();};});
+  document.querySelectorAll('[data-swapto]').forEach(function(b){b.onclick=function(){
+    const i=+b.dataset.swapidx;
+    if(!setExSwap(exDay(),i,b.dataset.swapto))return;
+    if(exSkipped(data,exDay(),i))toggleExSkip(exDay(),i); // sostituito = da fare, non piu' saltato
+    render();};});
+  document.querySelectorAll('[data-unswap]').forEach(function(b){b.onclick=function(){
+    setExSwap(exDay(),+b.dataset.unswap,null); render();};});
   document.querySelectorAll('[data-skipday]').forEach(function(b){b.onclick=function(){
     toggleDaySkipped(); render();};});
   const n=document.getElementById('note');if(n)n.oninput=function(){data.note=n.value;save();};

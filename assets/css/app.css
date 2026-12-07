@@ -437,6 +437,16 @@ body{background:radial-gradient(circle at 50% -10%,#fef9fb 0,#f8e7ed 45%,#f4dde5
   .video-library-card-art,.library-video-thumb{width:92px;height:84px;flex-basis:92px}
 }
 
+/* ===== Sostituzione di oggi: le tre proposte sotto "Esercizio saltato" ===== */
+.swap-box{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.swap-kicker{font-size:9.5px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;
+  color:var(--dim);margin-bottom:9px}
+.btn.swap-pick{display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+  text-align:left;padding:11px 13px;margin-bottom:7px;border-radius:14px}
+.btn.swap-pick b{font-size:13.5px;font-weight:800;line-height:1.25}
+.btn.swap-pick small{font-size:10.5px;font-weight:700;color:var(--dim)}
+.btn.swap-pick:last-of-type{margin-bottom:0}
+
 /* ================= MOTION · P0 =================
    Subtle, fast, premium. Only transform/opacity are animated.
    Inputs, timer digits, calendar, lists and data screens are deliberately NOT animated. */
