@@ -381,6 +381,62 @@ body{background:radial-gradient(circle at 50% -10%,#fef9fb 0,#f8e7ed 45%,#f4dde5
 .recipe-card{overflow:hidden}.recipe-card details summary{cursor:pointer;font-weight:800;font-size:12px;color:var(--navy)}
 @media(min-width:700px){.progress-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.nutri-meals-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 
+/* ================= LAYOUT V9 · EDITORIALE + IMMAGINI GRANDI =================
+   Direzione scelta da Federica (2026-12-07): Substack per la tipografia e il
+   respiro, Instagram per le immagini. Solo stile: nessun cambio di markup,
+   nessuna regola di movimento (quelle vivono nel blocco MOTION piu' sotto). */
+
+/* --- 1. Titoli: serif, piu' grandi, con aria intorno --- */
+.pagehd h2,
+.home-hero h1,
+.video-library-intro h3,
+.exercise-title h1,
+.home-section-head b{
+  font-family:'Playfair Display',Georgia,serif;
+  font-weight:600;
+  letter-spacing:-.2px;
+  line-height:1.18;
+}
+/* Le intestazioni di sezione ("OGGI", "ADESSO") sono gia' maiuscole nel testo:
+   in serif grande diventavano pesanti. Restano etichette, ma piu' fini e
+   distanziate - l'occhiello editoriale, non un titolo. */
+.sect{font-size:11px;font-weight:800;letter-spacing:1.6px;color:var(--dim);
+  margin:28px 0 11px}
+.pagehd h2{font-size:20px}
+.home-hero h1{font-size:26px}
+.video-library-intro h3{font-size:22px}
+.home-section-head b{font-size:17px}
+.planrow h2{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:21px;letter-spacing:-.2px}
+
+/* --- 2. Micro-etichette maiuscole: meno urlate --- */
+.pagehd .sm,.home-hero .home-kicker,.progress-tile small,.target-box .target-kicker{
+  font-family:'Manrope',-apple-system,sans-serif;font-weight:700;letter-spacing:.9px;font-size:9.5px;opacity:.9}
+
+/* --- 3. Respiro: schede piu' morbide, bordi leggeri invece di ombre marcate --- */
+.card{padding:17px;margin-bottom:13px;border-radius:20px;
+  box-shadow:0 10px 26px -22px rgba(36,27,32,.45);border:1px solid #f4ecee}
+.wrap{padding:0 18px}
+.pagehd{padding:18px 18px 14px}
+
+/* --- 4. Immagini piu' grandi e senza velature --- */
+.home-hero{min-height:226px}
+.home-hero .hero-art{width:52%}
+/* Il bordo netto fra testo e foto era la cosa piu' "incollata" della home:
+   ora la foto sfuma nel fondo invece di tagliare. */
+.home-hero .hero-art img{-webkit-mask-image:linear-gradient(to right,rgba(0,0,0,0) 0%,rgba(0,0,0,.65) 13%,#000 34%);
+  mask-image:linear-gradient(to right,rgba(0,0,0,0) 0%,rgba(0,0,0,.65) 13%,#000 34%)}
+.video-library-card-art,.library-video-thumb{width:104px;height:92px;flex-basis:104px;border-radius:16px}
+.cat-row img{width:56px;height:56px;border-radius:14px}
+/* La velatura "multiply" sporcava di rosa le illustrazioni: tolta, i colori
+   tornano quelli veri. */
+.illustration-art img,.video-library-card-art img{mix-blend-mode:normal}
+.illustration-art{background:#f7eef1!important}
+
+@media(max-width:430px){
+  .home-hero h1{font-size:24px}
+  .video-library-card-art,.library-video-thumb{width:92px;height:84px;flex-basis:92px}
+}
+
 /* ================= MOTION · P0 =================
    Subtle, fast, premium. Only transform/opacity are animated.
    Inputs, timer digits, calendar, lists and data screens are deliberately NOT animated. */
