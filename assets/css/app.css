@@ -999,3 +999,61 @@ body{background:linear-gradient(180deg,#fdfbfc 0%,#faf5f7 100%)}
 
 /* La ricetta aperta da "Vedi ricetta": si riconosce fra le altre diciassette. */
 .recipe-card.open{border:1.5px solid var(--rose-d,#c97b8e);background:#fff6f8}
+
+/* ================= MOTION · P2 · SPLASH & IMMAGINI =================
+   Entrata a dissolvenza con logo + immagini meno statiche.
+   Riferimenti estetici indicati da Federica (2026-12-07): Substack (tipografia
+   editoriale, respiro), Instagram (immagini a pieno campo, cornice leggera). */
+
+/* --- Splash: copre tutto all'avvio, poi si dissolve da sola.
+   L'animazione CSS e' la rete di sicurezza: anche se il JS non parte mai,
+   la schermata sparisce comunque e non blocca i tocchi. --- */
+#splash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
+  pointer-events:none;
+  background:radial-gradient(520px 420px at 50% 38%, #f7d3e0 0%, #f3dde4 46%, #fcfbfb 100%);
+  animation:fedeSplashOut 420ms var(--ease-out) 1150ms both}
+#splash.gone{display:none}
+#splash .splash-mark{font-family:'Playfair Display',serif;font-size:30px;letter-spacing:7px;font-weight:600;
+  color:#341a23;text-align:center;animation:fedeSplashIn 620ms var(--ease-out) both}
+#splash .splash-mark small{display:block;font-family:'Manrope',-apple-system,sans-serif;font-size:9px;
+  letter-spacing:5.5px;font-weight:700;color:#a0868f;margin-top:4px}
+#splash .splash-rule{display:block;width:34px;height:2px;border-radius:2px;background:#c9557f;
+  margin:13px auto 0;transform-origin:center;animation:fedeSplashRule 620ms var(--ease-out) 220ms both}
+@keyframes fedeSplashIn{from{opacity:0;transform:translateY(7px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes fedeSplashRule{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:scaleX(1)}}
+@keyframes fedeSplashOut{to{opacity:0}}
+
+/* --- Immagini: comparsa morbida invece dello scatto secco.
+   .img-soft e' messa dal JS e tolta (.is-loaded) quando la foto e' caricata.
+   Senza JS la classe non arriva mai e le immagini restano normali. --- */
+.img-soft{opacity:.001;transform:scale(1.03);
+  transition:opacity var(--d-slow) var(--ease-out),transform 480ms var(--ease-out)}
+.img-soft.is-loaded{opacity:1;transform:none}
+
+/* --- Hero della home: lentissimo avvicinamento, continuo ma quasi impercettibile --- */
+.home-hero .hero-art img{animation:fedeKenBurns 26s ease-in-out infinite alternate;will-change:transform}
+@keyframes fedeKenBurns{from{transform:scale(1)}to{transform:scale(1.07) translate(-1.5%,-1%)}}
+
+/* --- Schede: entrano sfalsate, una dopo l'altra, solo al cambio schermata.
+   Lo sfalsamento si SOMMA a --enter-delay, che renderCore() usa (anche negativo)
+   per non far ripartire l'entrata su un re-render della stessa schermata. --- */
+#page[data-enter]>*{animation-delay:calc(var(--enter-delay,0ms) + var(--stagger,0ms))}
+#page[data-enter]>*:nth-child(1){--stagger:0ms}
+#page[data-enter]>*:nth-child(2){--stagger:40ms}
+#page[data-enter]>*:nth-child(3){--stagger:80ms}
+#page[data-enter]>*:nth-child(4){--stagger:120ms}
+#page[data-enter]>*:nth-child(5){--stagger:160ms}
+#page[data-enter]>*:nth-child(n+6){--stagger:190ms}
+
+/* --- Tocco sulle miniature: si abbassano appena, come le schede --- */
+.local-thumb,.illustration-thumb,.video-library-card-art,.library-video-thumb,.mini-video-thumb{
+  transition:transform var(--d-press) var(--ease-out)}
+.local-thumb:active,.illustration-thumb:active{transform:scale(.97)}
+
+/* --- Riduci movimento: tutto fermo, niente sfocature, splash via subito --- */
+@media (prefers-reduced-motion: reduce){
+  #splash{animation:none!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+  #splash .splash-mark,#splash .splash-rule,.home-hero .hero-art img{animation:none!important}
+  .img-soft{opacity:1!important;transform:none!important;transition:none !important}
+  #page[data-enter]>*{--stagger:0ms!important}
+}

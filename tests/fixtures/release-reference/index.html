@@ -10,11 +10,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Fede">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="./assets/css/app.css?v=8.0.0">
+<link rel="stylesheet" href="./assets/css/app.css?v=8.1.0">
 </head>
 <body>
 
-
+<div id="splash" aria-hidden="true"><div class="splash-mark">FEDE<small>TRAINING</small><i class="splash-rule"></i></div></div>
 <div id="app">
   <div id="page"></div>
   <div class="status" id="status"></div>
@@ -6687,7 +6687,38 @@ function restTimerReset(initial){
   if(restTimer.id)clearInterval(restTimer.id);
   restTimer.id=null; restTimer.endAt=0; restTimer.remaining=initial; restPaint();
 }
+/* ---------- Motion P2: la splash si toglie da sola ----------
+   L'animazione CSS la nasconde comunque dopo ~1.6s anche se questo codice non
+   gira mai; qui la togliamo dal DOM. Niente attesa aggiunta all'avvio. */
+(function(){try{
+  var el=document.getElementById('splash'); if(!el)return;
+  var off=function(){try{el.classList.add('gone');}catch(e){}};
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){off();return;}
+  el.addEventListener('animationend',function(ev){if(ev.animationName==='fedeSplashOut')off();});
+  setTimeout(off,2600);
+}catch(e){}})();
+
+/* ---------- Motion P2: comparsa morbida delle immagini (solo estetica) ----------
+   La classe .img-soft viene messa qui dal JS, mai nell'HTML: se questo codice
+   non gira, le immagini restano normali e visibili. Un timer di sicurezza le
+   mostra comunque se un caricamento non finisce mai. */
+function softenImages(){
+  try{
+    if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const imgs=document.querySelectorAll('#page img:not([data-soft])');
+    imgs.forEach(function(im){
+      im.setAttribute('data-soft','1');
+      const show=function(){im.classList.add('is-loaded');};
+      if(im.complete&&im.naturalWidth>0){im.classList.add('img-soft');requestAnimationFrame(show);return;}
+      im.classList.add('img-soft');
+      im.addEventListener('load',show,{once:true});
+      im.addEventListener('error',show,{once:true});
+      setTimeout(show,1800);
+    });
+  }catch(e){}
+}
 function bind(){
+  try{softenImages();}catch(e){}
   document.querySelectorAll('[data-nav]').forEach(function(b){b.onclick=function(){
     const v=b.dataset.nav;
     if(v==='evo'){loadHist(60).then(function(){if(!strengthHist.length)loadStrengthHist(strengthEx).then(function(){go('evo');});else go('evo');});return;}
