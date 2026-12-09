@@ -233,7 +233,7 @@ const J = JSON.stringify;
   h.run('cur=new Date("2026-11-19T12:00:00");window.__dietSection="today";');   // giovedi
   const oggi = h.run('nutriHTML()');
   T('il titolo e il giorno vero della settimana', /Giovedì/.test(oggi), oggi.replace(/<[^>]*>/g, ' ').slice(0, 90));
-  T('e dichiara da quale menu della PT viene', /menù del .* nel piano della PT/.test(oggi));
+  T('e dichiara da quale menu della PT viene', /menù di .* nel piano della PT/.test(oggi));
 
   // gli allergeni seguono il menu, non il nome del giorno
   T('gli allergeni sono quelli del menu servito quel giorno',

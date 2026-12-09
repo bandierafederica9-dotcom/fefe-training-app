@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Fede">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="./assets/css/app.css?v=8.3.0">
+<link rel="stylesheet" href="./assets/css/app.css?v=8.3.1">
 </head>
 <body>
 
@@ -4209,6 +4209,13 @@ function dietMapping(){
   return map;
 }
 function dietMenuForWeekday(w){return dietDayByKey(dietMapping()[w]);}
+/* L'ordine in cui si leggono i giorni: lunedi' per primo, domenica in fondo. */
+const DIET_WEEK_ORDER=[1,2,3,4,5,6,0];
+/* La data di un giorno della settimana nella settimana di 'da'. */
+function dietDateOfWeekday(da,w){
+  const mon=new Date(da); mon.setDate(mon.getDate()-((mon.getDay()+6)%7)); mon.setHours(12,0,0,0);
+  return new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+((w+6)%7),12,0,0,0);
+}
 // Il nome del giorno e' quello vero del calendario, non quello del menu'.
 const WEEKDAY_IT=['Domenica','Luned\u00ec','Marted\u00ec','Mercoled\u00ec','Gioved\u00ec','Venerd\u00ec','Sabato'];
 const WEEKDAY_EN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -4734,26 +4741,37 @@ function nutriHTML(){
   const dayNutri=dietDayNutrition(d);
   let h=hdr(getAppLanguage()==='en'?'Nutrition plan':'Piano nutrizionale',(getAppLanguage()==='en'?'Official 7-day plan':'Piano ufficiale 7 giorni')+' · 11 marzo 2025');
   h+='<div class="wrap">';
-  h+='<div class="nutri-hero"><div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div><div style="font-size:10px;color:var(--rose-d);font-weight:900;text-transform:uppercase;letter-spacing:.06em">'+(getAppLanguage()==='en'?'Today':'Oggi')+'</div><h2 style="margin:3px 0 0">'+esc(weekdayName(cur.getDay()))+'</h2><div class="note" style="margin-top:5px">'+sum.done+'/'+sum.total+' '+(getAppLanguage()==='en'?'meals completed':'pasti completati')+((d.pt||d.n)!==weekdayName(cur.getDay())?' \u00b7 '+tr('men\u00f9 del ','menu from ')+esc(String(d.pt||d.n).toLowerCase())+tr(' nel piano della PT',' in the PT\u2019s plan'):'')+'</div><div class="nutri-totals">'+dayNutri.kcal+' kcal \u00b7 '+dayNutri.prot+' g '+(getAppLanguage()==='en'?'protein':'proteine')+'<span>'+dietGapLabel(dayNutri)+'</span></div></div><div style="font-size:28px;font-weight:900">'+pct+'%</div></div>'+dietProgressBar(pct)+'</div>';
+  h+='<div class="nutri-hero"><div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div><div style="font-size:10px;color:var(--rose-d);font-weight:900;text-transform:uppercase;letter-spacing:.06em">'+(getAppLanguage()==='en'?'Today':'Oggi')+'</div><h2 style="margin:3px 0 0">'+esc(weekdayName(cur.getDay()))+'</h2><div class="note" style="margin-top:5px">'+sum.done+'/'+sum.total+' '+(getAppLanguage()==='en'?'meals completed':'pasti completati')+((getAppLanguage()==='en'?d.en:(d.pt||d.n))!==weekdayName(cur.getDay())?' \u00b7 '+tr('men\u00f9 di ','menu from ')+esc(String(getAppLanguage()==='en'?d.en:(d.pt||d.n)).toLowerCase())+tr(' nel piano della PT',' in the PT\u2019s plan'):'')+'</div><div class="nutri-totals">'+dayNutri.kcal+' kcal \u00b7 '+dayNutri.prot+' g '+(getAppLanguage()==='en'?'protein':'proteine')+'<span>'+dietGapLabel(dayNutri)+'</span></div></div><div style="font-size:28px;font-weight:900">'+pct+'%</div></div>'+dietProgressBar(pct)+'</div>';
   h+='<div class="diet-section-tabs">'+[['today',getAppLanguage()==='en'?'Today':'Oggi'],['week',getAppLanguage()==='en'?'Week':'Settimana'],['recipes',getAppLanguage()==='en'?'Recipes':'Ricette'],['shopping',getAppLanguage()==='en'?'Shopping':'Spesa'],['allergens',getAppLanguage()==='en'?'Allergens':'Allergeni'],['build',getAppLanguage()==='en'?'Build dinner':'Costruisci'],['diary',getAppLanguage()==='en'?'Diary':'Diario']].map(function(x){return '<button data-diet-section="'+x[0]+'" class="'+(section===x[0]?'on':'')+'">'+x[1]+'</button>';}).join('')+'</div>';
   if(section==='today'){
     // Sette giorni in sette colonne: a 390px il nome intero non ci sta ("Mercoled\u00ec" da solo
     // misura quanto la colonna), quindi tre lettere e nessuno scorrimento laterale.
-    h+='<div class="nutri-daybar">'+DIET_DAYS.map(function(x){const active=x.k===d.k;const nome=getAppLanguage()==='en'?x.en:x.n;return '<button class="'+(active?'on':'')+'" data-diet-day="'+x.k+'" aria-label="'+esc(nome)+'"'+(active?' aria-current="true"':'')+'>'+esc(nome.slice(0,3))+'</button>';}).join('')+'</div>';
+    /* I bottoni sono GIORNI DI CALENDARIO, non menu'. Prima mostravano
+       DIET_DAYS, cioe' i menu' (che portano il nome del giorno che avevano nel
+       piano della PT), mentre il tocco portava al giorno della settimana e il
+       riquadro acceso seguiva il menu' assegnato: si toccava "Mar" e si
+       finiva su un altro giorno con un altro menu'. Il menu' assegnato resta
+       scritto sotto il titolo ("menu' del giovedi' nel piano della PT"). */
+    h+='<div class="nutri-daybar">'+DIET_WEEK_ORDER.map(function(w){const active=w===cur.getDay();const nome=weekdayName(w);return '<button class="'+(active?'on':'')+'" data-diet-day="'+w+'" aria-label="'+esc(nome)+'"'+(active?' aria-current="true"':'')+'>'+esc(nome.slice(0,3))+'</button>';}).join('')+'</div>';
     h+='<div class="nutri-meals-grid">';
     d.meals.forEach(function(m){const on=isDietDone(cur,m.slot);h+='<div class="nutri-meal"><div class="nutri-meal-head"><b>'+esc(dietMealLabel(m))+'</b><span>'+esc(m.time)+' '+dietNutriChip(dietMealNutrition(m))+'</span></div><div class="diet-item"><div class="diet-row"><div class="diet-main"><div class="diet-time">'+(getAppLanguage()==='en'?'PLANNED':'PIANO')+'</div><h4>'+esc(m.title)+'</h4><div class="diet-ingredients">'+esc(m.ingredients||'')+'</div></div><button class="diet-check '+(on?'on':'')+'" data-diet-done="'+esc(m.slot)+'">'+(on?'✓':'')+'</button></div>'+(m.recipe?'<div class="diet-actions"><button data-recipe="'+esc(m.title)+'">'+(getAppLanguage()==='en'?'View recipe':'Vedi ricetta')+'</button></div>':'')+'</div></div>';});
     h+='</div>';
     h+='<div class="card" style="margin-top:12px"><div class="note"><b>'+(getAppLanguage()==='en'?'Allergens today':'Allergeni oggi')+':</b> '+esc(DIET_ALLERGENS[d.k])+'</div></div>';
     h+='<div class="card nutri-source" style="margin-top:10px"><div class="note"><b>'+(getAppLanguage()==='en'?'Where these numbers come from':'Da dove vengono questi numeri')+'</b><br>'+(getAppLanguage()==='en'?'Target: 2000 kcal and at least 110 g of protein per day (PT guidance). The plan shown here is the official 7-day plan dated 11 marzo 2025 \u2014 it was not written to those numbers, and the gap is shown above rather than hidden.':'Target: 2000 kcal e almeno 110 g di proteine al giorno (indicazione della PT). Il piano qui sopra \u00e8 il piano ufficiale 7 giorni del 11 marzo 2025 \u2014 non \u00e8 stato scritto su quei numeri, e la differenza \u00e8 mostrata invece che nascosta.')+'<br><br>'+(getAppLanguage()==='en'?'This plan was realigned on 18 November 2026 to the PDF from the nutritionist dated 11 March 2025: seven days, four meals each. The version the app held before differed in several dishes and listed ham and white wine, which that PDF never contained - a transcription error, not a prescription.':'Questo piano \u00e8 stato riallineato il 18 novembre 2026 al PDF della nutrizionista dell\u201911 marzo 2025: sette giorni, quattro pasti ciascuno. La versione che l\u2019app aveva prima differiva in diversi piatti e conteneva prosciutto e vino bianco, che in quel PDF non ci sono mai stati: un errore di trascrizione, non una prescrizione.')+'<br><br>'+(getAppLanguage()==='en'?'Calories and protein are calculated from the listed grams using standard food tables (CREA/USDA), not the labels of the specific products. Treat them as an estimate with a margin of about 15%.':'Calorie e proteine sono calcolate dai grammi indicati con tabelle standard per alimento (CREA/USDA), non dalle etichette dei prodotti specifici. Sono una stima con un margine indicativo del 15%.')+'</div></div>';
   } else if(section==='week'){
-    DIET_DAYS.forEach(function(x){const mon=new Date(cur);mon.setDate(mon.getDate()-((mon.getDay()+6)%7));mon.setHours(12,0,0,0);const ss=dietSummaryForDate(new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+((x.k+6)%7)));h+='<div class="card" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center"><b>'+esc(getAppLanguage()==='en'?x.en:x.n)+'</b><span class="note">'+ss.done+'/'+ss.total+'</span></div><div class="nutri-week-n">'+dietDayNutrition(x).kcal+' kcal \u00b7 '+dietDayNutrition(x).prot+' g</div><div class="note" style="margin-top:6px">'+x.meals.map(function(m){return (isDietDone(new Date(cur),m.slot)?'✓ ':'')+dietMealLabel(m);}).join(' · ')+'</div><button class="btn ghost" style="margin-top:8px" data-diet-day="'+x.k+'">'+(getAppLanguage()==='en'?'Open day':'Apri giornata')+'</button></div>';});
+    /* Stessa correzione: la settimana elenca i sette giorni veri, ognuno con
+       il menu' che gli tocca. Le spunte sono quelle della SUA data, non di
+       oggi: prima ogni riga mostrava i pasti spuntati della giornata corrente. */
+    DIET_WEEK_ORDER.forEach(function(w){const giorno=dietDateOfWeekday(cur,w),x=dietMenuForWeekday(w),ss=dietSummaryForDate(giorno),nome=weekdayName(w),daPT=String(getAppLanguage()==='en'?x.en:(x.pt||x.n));h+='<div class="card" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center"><b>'+esc(nome)+'</b><span class="note">'+ss.done+'/'+ss.total+'</span></div><div class="nutri-week-n">'+dietDayNutrition(x).kcal+' kcal \u00b7 '+dietDayNutrition(x).prot+' g</div>'+(daPT!==nome?'<div class="note" style="margin-top:3px">'+tr('men\u00f9 di ','menu from ')+esc(daPT.toLowerCase())+'</div>':'')+'<div class="note" style="margin-top:6px">'+x.meals.map(function(m){return (isDietDone(giorno,m.slot)?'✓ ':'')+dietMealLabel(m);}).join(' · ')+'</div><button class="btn ghost" style="margin-top:8px" data-diet-day="'+w+'">'+(getAppLanguage()==='en'?'Open day':'Apri giornata')+'</button></div>';});
   } else if(section==='recipes'){
     const cercata=window.__dietRecipeOpen||'';
     dietRecipes().forEach(function(r){const apri=cercata&&r.title===cercata;h+='<div class="card recipe-card'+(apri?' open':'')+'"'+(apri?' data-recipe-target="1"':'')+' style="margin-bottom:10px"><h3 style="margin:0 0 5px">'+esc(getAppLanguage()==='en'?dietEnglishText(r.title):r.title)+'</h3><div class="note">'+esc(getAppLanguage()==='en'?r.day.en:r.day.n)+'</div><details style="margin-top:10px"'+(apri?' open':'')+'><summary>'+(getAppLanguage()==='en'?'Ingredients & preparation':'Ingredienti e preparazione')+'</summary><div class="diet-ingredients" style="margin-top:8px">'+esc(r.ingredients)+'</div><div class="diet-recipe" style="margin-top:8px">'+esc(r.recipe)+'</div></details></div>';});
   } else if(section==='shopping'){
     h+='<div class="card"><div class="note">'+(getAppLanguage()==='en'?'Weekly quantities taken directly from the diet plan.':'Quantità settimanali prese direttamente dal piano dietetico.')+'</div>';Object.keys(DIET_SHOPPING).forEach(function(cat){h+='<div class="shop-cat">'+esc(dietEnglishText(cat))+'</div>'+DIET_SHOPPING[cat].map(function(item){const key='fede:shop:'+item;const on=localStorage.getItem(key)==='1';return '<label class="shop-item"><input type="checkbox" data-shop="'+esc(item)+'" '+(on?'checked':'')+'><span>'+esc(item)+'</span></label>';}).join('');});h+='</div>';
   } else if(section==='allergens'){
-    DIET_DAYS.forEach(function(x){h+='<div class="card" style="margin-bottom:8px"><b>'+esc(getAppLanguage()==='en'?x.en:x.n)+'</b><div class="note" style="margin-top:6px">'+esc(DIET_ALLERGENS[x.k])+'</div></div>';});
+    /* Anche qui i giorni sono quelli di calendario: gli allergeni seguono il
+       menu' davvero assegnato a quel giorno. */
+    DIET_WEEK_ORDER.forEach(function(w){const x=dietMenuForWeekday(w);h+='<div class="card" style="margin-bottom:8px"><b>'+esc(weekdayName(w))+'</b><div class="note" style="margin-top:6px">'+esc(DIET_ALLERGENS[x.k])+'</div></div>';});
   } else if(section==='build'){
     h+=buildHTML();
   } else if(section==='diary'){
