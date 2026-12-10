@@ -447,6 +447,32 @@ body{background:radial-gradient(circle at 50% -10%,#fef9fb 0,#f8e7ed 45%,#f4dde5
 .btn.swap-pick small{font-size:10.5px;font-weight:700;color:var(--dim)}
 .btn.swap-pick:last-of-type{margin-bottom:0}
 
+/* ===== Feedback di fine sessione ===== */
+.feel-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.feel-btn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px;
+  border:1px solid var(--line);background:#fff;border-radius:15px;cursor:pointer;
+  font-family:inherit;color:var(--dim);-webkit-appearance:none;appearance:none}
+.feel-btn .feel-emoji{font-size:23px;line-height:1}
+.feel-btn small{font-size:8.5px;font-weight:800;letter-spacing:.1px;line-height:1.15;text-align:center}
+.feel-btn.on{background:var(--rose-l);border-color:var(--rose-b);color:var(--rose-d)}
+.feel-recap{margin-top:12px;font-size:13px;font-weight:800;color:var(--ink)}
+.feel-why-kicker{margin-top:11px;font-size:9.5px;font-weight:700;letter-spacing:.9px;
+  text-transform:uppercase;color:var(--dim)}
+.feel-why{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.feel-chip{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;
+  padding:8px 11px;font-size:11px;font-weight:800;font-family:inherit;cursor:pointer;
+  -webkit-appearance:none;appearance:none}
+.feel-chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+/* ===== Riepilogo feedback (Progressi) ===== */
+.feel-avg{display:flex;align-items:baseline;gap:8px;font-size:26px;font-weight:700;margin:2px 0 4px}
+.feel-avg em{font-style:normal;font-size:12px;font-weight:600;opacity:.62;letter-spacing:.01em}
+.feel-days{display:flex;flex-direction:column;gap:6px}
+.feel-day{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.035)}
+.feel-day span{flex:1;font-weight:650;font-size:13px}
+.feel-day b{font-size:14px;font-weight:700}
+.feel-day small{opacity:.55;font-size:11px;min-width:24px;text-align:right}
+
 /* ================= MOTION · P0 =================
    Subtle, fast, premium. Only transform/opacity are animated.
    Inputs, timer digits, calendar, lists and data screens are deliberately NOT animated. */

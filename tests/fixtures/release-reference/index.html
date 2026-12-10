@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Fede">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="./assets/css/app.css?v=8.3.1">
+<link rel="stylesheet" href="./assets/css/app.css?v=8.4.0">
 </head>
 <body>
 
@@ -3672,6 +3672,7 @@ function workoutHTML(){
   h+='<button class="btn ghost" data-go="catalog" style="margin-top:4px">\u2795 Aggiungi dal catalogo</button>';
   h+='<button class="see-one" data-seeone="1">▶ Uno alla volta</button>';
   h+=addPanelHTML(data.day);
+  h+=feelCardHTML();
   h+='<div class="sect">Note della sessione</div><div class="card" style="padding:14px"><textarea id="note" style="min-height:70px" placeholder="Sensazioni, PR, energia...">'+esc(data.note)+'</textarea></div>';
   h+=walkCardHTML();
   // Segnare la giornata come saltata: possibile finche' non hai registrato niente.
@@ -3697,6 +3698,71 @@ function walkHasData(w){return !!(w&&(w.minutes||w.distance||w.steps||w.calories
 /* La camminata si registra nella giornata, non in una schermata a parte: nei
    giorni in cui la palestra salta e' l'unica cosa che hai fatto, e l'app deve
    saperlo. Passi compresi: li legge il telefono, non l'app. */
+/* ================= FEEDBACK DI FINE SESSIONE =================
+   Chiesto da Federica il 10 dicembre, dopo una giornata chiusa a 4 esercizi
+   su 6 perche' era distrutta: senza una nota, quel giorno nello storico
+   sembra solo "incompleta", e non si sa se e' stata la fatica, il tempo o
+   altro. Due tocchi: come stavi e, se non e' andata bene, perche'.
+   Vive nel record della giornata (data.feel), come tutto il resto. */
+const FEEL_SCALE=[
+  {v:1,e:'\ud83d\ude2b',it:'Distrutta',en:'Wrecked'},
+  {v:2,e:'\ud83d\ude13',it:'Faticosa',en:'Hard'},
+  {v:3,e:'\ud83d\ude42',it:'Normale',en:'OK'},
+  {v:4,e:'\ud83d\ude03',it:'Bene',en:'Good'},
+  {v:5,e:'\ud83d\udd25',it:'Fortissima',en:'On fire'}
+];
+/* I motivi compaiono solo sotto il 3: a sessione andata bene non serve
+   giustificarsi, e una domanda in piu' e' una domanda che si smette di
+   leggere. */
+const FEEL_REASONS=[
+  {k:'stanca',it:'Ero stanca',en:'Tired'},
+  {k:'tempo',it:'Poco tempo',en:'Short on time'},
+  {k:'dolore',it:'Dolore o fastidio',en:'Pain or niggle'},
+  {k:'ciclo',it:'Ciclo',en:'Period'},
+  {k:'palestra',it:'Palestra piena',en:'Gym was busy'},
+  {k:'testa',it:'Non ero in giornata',en:'Not feeling it'}
+];
+function feelOf(rec){const f=rec&&rec.feel; return f&&f.v?f:null;}
+function feelLabel(v){const x=FEEL_SCALE.find(function(f){return f.v===v;}); return x?tr(x.it,x.en):'';}
+function feelEmoji(v){const x=FEEL_SCALE.find(function(f){return f.v===v;}); return x?x.e:'';}
+function setFeel(v){
+  if(!data)return false;
+  if(data.feel&&data.feel.v===v){delete data.feel;}            // ri-tocco = tolgo
+  else{
+    const prima=(data.feel&&data.feel.why)||[];
+    data.feel={v:v,at:new Date().toISOString(),why:v<3?prima:[]};  // sopra il 3 i motivi non hanno senso
+  }
+  save(); return true;
+}
+function toggleFeelReason(k){
+  if(!data||!data.feel||!data.feel.v)return false;
+  const why=data.feel.why||[], i=why.indexOf(k);
+  if(i>-1)why.splice(i,1); else why.push(k);
+  data.feel.why=why; save(); return true;
+}
+function feelCardHTML(){
+  const f=feelOf(data), dc=doneCount(data,data.day);
+  const fatto=dc.tot?Math.round(dc.done/dc.tot*100):0;
+  let h='<div class="sect">'+tr('Com\u2019\u00e8 andata','How did it go')+'</div><div class="card feel-card">';
+  h+='<div class="note" style="margin-bottom:11px">'+tr('Un tocco. Serve a capire, fra qualche settimana, quali giornate ti svuotano davvero.',
+      'One tap. In a few weeks it shows which sessions actually drain you.')+'</div>';
+  h+='<div class="feel-row">'+FEEL_SCALE.map(function(x){
+    const on=f&&f.v===x.v;
+    return '<button class="feel-btn'+(on?' on':'')+'" data-feel="'+x.v+'" aria-pressed="'+(on?'true':'false')+'" aria-label="'+esc(tr(x.it,x.en))+'">'
+      +'<span class="feel-emoji">'+x.e+'</span><small>'+esc(tr(x.it,x.en))+'</small></button>';}).join('')+'</div>';
+  if(f){
+    h+='<div class="feel-recap">'+feelEmoji(f.v)+' '+esc(feelLabel(f.v))
+      +(dc.tot?' \u00b7 '+dc.done+'/'+dc.tot+tr(' serie',' sets')+' ('+fatto+'%)':'')+'</div>';
+    if(f.v<3){
+      h+='<div class="feel-why-kicker">'+tr('Cosa ha pesato?','What weighed on it?')+'</div><div class="feel-why">'
+        +FEEL_REASONS.map(function(r){
+          const on=(f.why||[]).indexOf(r.k)>-1;
+          return '<button class="feel-chip'+(on?' on':'')+'" data-feelwhy="'+r.k+'" aria-pressed="'+(on?'true':'false')+'">'+esc(tr(r.it,r.en))+'</button>';
+        }).join('')+'</div>';
+    }
+  }
+  return h+'</div>';
+}
 function walkCardHTML(){
   const w=readExtraLog().walk||{};
   const campi=[['walkMinutes','minutes',tr('Minuti','Minutes'),'20'],
@@ -5032,7 +5098,7 @@ function trendHTML(){
   // Il confronto fra mesi ha una finestra sua: non dipende da quanto storico stai guardando.
   const confronto=weeklySessions(recs,9,cur);
   if(!sess.length){
-    return '<div class="card"><div class="note">Qui compare l\u2019andamento appena registri la prima seduta: quante volte ti alleni ogni settimana e come cresce il volume. Non invento numeri che non hai ancora.</div></div>';
+    return '<div class="card"><div class="note">Qui compare l\u2019andamento appena registri la prima seduta: quante volte ti alleni ogni settimana e come cresce il volume. Non invento numeri che non hai ancora.</div></div>'+feelReportHTML();
   }
   const thisWeek=weeks[weeks.length-1], d=trendDelta(confronto);
   const settimanaCorrente=confronto[confronto.length-1];
@@ -5045,9 +5111,78 @@ function trendHTML(){
   else h+='<div class="note" style="margin-top:10px">Il confronto fra mesi compare dopo otto settimane piene di storico.</div>';
   h+='</div>';
   if(trendSel.kind==='sess')h+=trendSessionDetail(trendSel.id);
+  h+=feelReportHTML();
   const vol2=sessionVolumeHTML(sess);
   if(vol2)h+='<div class="sect">Volume per seduta</div><div class="card">'+vol2+'<div class="note" style="margin-top:8px">Somma di kg \u00d7 ripetizioni delle serie segnate, Lab escluso. Serve a vedere il verso, non a confrontare giornate diverse fra loro.</div></div>';
   return h;
+}
+
+function feelReport(records){
+  const out={n:0,sum:0,avg:0,byDay:{},reasons:{},byFeel:{},last:null};
+  (records||[]).forEach(function(r){
+    const f=r&&r.feel&&r.feel.v?r.feel:null; if(!f)return;
+    const v=Math.max(1,Math.min(5,parseInt(f.v,10)||0)); if(!v)return;
+    out.n++; out.sum+=v;
+    if(!out.last)out.last={v:v,date:r._date||'',day:r.day||''};
+    const g=r.day||'\u2014';
+    const b=out.byDay[g]||(out.byDay[g]={n:0,sum:0,avg:0,day:g});
+    b.n++; b.sum+=v;
+    (f.why||[]).forEach(function(k){out.reasons[k]=(out.reasons[k]||0)+1;});
+    let pct=null;
+    try{const dc=doneCount(norm(r),r.day); if(dc.tot)pct=Math.round(dc.done/dc.tot*100);}catch(e){}
+    const bf=out.byFeel[v]||(out.byFeel[v]={n:0,pct:0,pn:0});
+    bf.n++; if(pct!==null){bf.pct+=pct;bf.pn++;}
+  });
+  if(!out.n)return out;
+  out.avg=Math.round(out.sum/out.n*10)/10;
+  Object.keys(out.byDay).forEach(function(k){const b=out.byDay[k];b.avg=Math.round(b.sum/b.n*10)/10;});
+  return out;
+}
+function feelReasonLabel(k){
+  for(let i=0;i<FEEL_REASONS.length;i++)if(FEEL_REASONS[i].k===k)return tr(FEEL_REASONS[i].it,FEEL_REASONS[i].en);
+  return k;
+}
+function feelReportHTML(){
+  const rep=feelReport(recentRecords(400));
+  if(!rep.n)return '';
+  let h='<div class="sect">'+tr('Come è andata','How it went')+'</div><div class="card">';
+  if(rep.n<3){
+    h+='<div class="note">'+tr('Hai segnato come è andata ','You\u2019ve rated ')+'<b>'+rep.n+'</b>'
+      +tr((rep.n===1?' volta':' volte')+'. Con tre o quattro sedute segnate inizio a mostrarti quali giornate ti svuotano.',
+          (rep.n===1?' session':' sessions')+'. After three or four I can start showing which days drain you.')+'</div>';
+    return h+'</div>';
+  }
+  h+='<div class="feel-avg">'+feelEmoji(Math.round(rep.avg))+' <b>'+String(rep.avg).replace('.',',')+'</b>'
+    +'<em>'+tr('media su ','average over ')+rep.n+tr(' sedute segnate',' rated sessions')+'</em></div>';
+  const giorni=Object.keys(rep.byDay).map(function(k){return rep.byDay[k];})
+    .filter(function(b){return b.n>=2;}).sort(function(a,b){return a.avg-b.avg;});
+  if(giorni.length>1){
+    h+='<div class="feel-why-kicker">'+tr('Per giornata','By session')+'</div><div class="feel-days">'
+      +giorni.map(function(b){
+        return '<div class="feel-day"><span>'+esc(b.day)+'</span><b>'+feelEmoji(Math.round(b.avg))+' '
+          +String(b.avg).replace('.',',')+'</b><small>'+b.n+'×</small></div>';}).join('')+'</div>';
+    const peggio=giorni[0];
+    if(peggio&&peggio.avg<3)h+='<div class="note" style="margin-top:9px">'
+      +esc(peggio.day)+tr(' è la giornata che ti pesa di più. Se resta così, vale la pena spostarla o accorciarla.',
+            ' is the session that costs you most. If it stays this way, it is worth moving or shortening it.')+'</div>';
+  }
+  const mot=Object.keys(rep.reasons).sort(function(a,b){return rep.reasons[b]-rep.reasons[a];}).slice(0,3);
+  if(mot.length){
+    h+='<div class="feel-why-kicker">'+tr('Cosa ha pesato più spesso','What weighed on it most often')+'</div><div class="feel-why">'
+      +mot.map(function(k){return '<span class="feel-chip on">'+esc(feelReasonLabel(k))+' · '+rep.reasons[k]+'</span>';}).join('')
+      +'</div>';
+  }
+  const basse=[1,2].reduce(function(a,v){const b=rep.byFeel[v];return b&&b.pn?[a[0]+b.pct,a[1]+b.pn]:a;},[0,0]);
+  const alte=[4,5].reduce(function(a,v){const b=rep.byFeel[v];return b&&b.pn?[a[0]+b.pct,a[1]+b.pn]:a;},[0,0]);
+  if(basse[1]&&alte[1]&&Math.round(basse[0]/basse[1])!==Math.round(alte[0]/alte[1])){
+    const pb=Math.round(basse[0]/basse[1]), pa=Math.round(alte[0]/alte[1]);
+    h+='<div class="note" style="margin-top:10px">'+tr('Nelle sedute pesanti chiudi in media il ','On the hard sessions you finish ')
+      +'<b>'+pb+'%</b>'+tr(' delle serie, in quelle buone il ',' of the sets on average, on the good ones ')+'<b>'+pa+'%</b>'
+      +tr('. Non è pigrizia: è un dato.','. That is not laziness, it is data.')+'</div>';
+  }
+  h+='<div class="note" style="margin-top:10px">'+tr('Conta solo le sedute in cui hai toccato una faccina. Niente stime.',
+      'Only sessions where you tapped a face. No estimates.')+'</div>';
+  return h+'</div>';
 }
 
 function asymmetryReport(records){
@@ -7024,6 +7159,10 @@ function bind(){
     render();};});
   document.querySelectorAll('[data-unswap]').forEach(function(b){b.onclick=function(){
     setExSwap(exDay(),+b.dataset.unswap,null); render();};});
+  document.querySelectorAll('[data-feel]').forEach(function(b){b.onclick=function(){
+    setFeel(+b.dataset.feel); render();};});
+  document.querySelectorAll('[data-feelwhy]').forEach(function(b){b.onclick=function(){
+    toggleFeelReason(b.dataset.feelwhy); render();};});
   document.querySelectorAll('[data-skipday]').forEach(function(b){b.onclick=function(){
     toggleDaySkipped(); render();};});
   const n=document.getElementById('note');if(n)n.oninput=function(){data.note=n.value;save();};
