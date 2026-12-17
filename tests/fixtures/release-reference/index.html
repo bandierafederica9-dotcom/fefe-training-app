@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Fede">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="./assets/css/app.css?v=8.5.0">
+<link rel="stylesheet" href="./assets/css/app.css?v=8.6.0">
 </head>
 <body>
 
@@ -1546,6 +1546,7 @@ const PLAN_NOTES=[
    due giornate di gambe attaccate, una giornata ripetuta, una sparita.
    Propone: non cambia niente da solo. */
 let __schedIssueOff=false;   // "lascia cosi'" vale per questa sessione: nessuna chiave salvata
+let __reorgOff=false;        // idem per la riorganizzazione, che si rifiuta a parte
 const SCHED_ORDER=[1,2,3,4,5,6,0];
 function schedOf(){const g=(typeof goals!=='undefined'&&goals&&goals.sched)||{};const o={};SCHED_ORDER.forEach(function(w){o[w]=g[String(w)]||'Riposo';});return o;}
 function schedIssue(sched){
@@ -3306,7 +3307,7 @@ function agendaHTML(){
       '<div class="tarrow">'+(skip?'⊘':(done?'✓':'›'))+'</div></div>';
   });
 
-  h+=schedIssueHTML()+'<details class="fold"><summary>'+tr('Sposta un singolo giorno','Move a single day')+'</summary>';
+  h+=weekReorgHTML()+schedIssueHTML()+'<details class="fold"><summary>'+tr('Sposta un singolo giorno','Move a single day')+'</summary>';
   [1,2,3,4,5,6,0].forEach(function(wd){
     h+='<div style="margin-bottom:10px"><label style="font-size:11px;color:var(--dim);font-weight:700;display:block;margin-bottom:5px">'+DN[wd]+'</label>'+
       '<select data-sched="'+wd+'">'+schedDayKeys().map(function(d){
@@ -3797,26 +3798,28 @@ function toggleDaySkipped(){
   save();
   return !!data.skipped;
 }
-/* L'unica scrittura di un record datato fuori da doSaveNow(): accende o spegne
-   SOLO il flag 'skipped', e solo su una giornata senza serie registrate. Non
-   tocca mai sets, done o note. Muovere `cur` per riusare load()/save() sembrava
-   piu' pulito, ma la scrittura finiva sulla data sbagliata: il salvataggio in
-   corso veniva rimandato e usciva dopo che la data era gia' tornata indietro. */
-function writeSkipFlag(dateKey,dayName,on){
-  const SKIPKEY='fede:'+dateKey;
+/* L'unica scrittura di un record datato fuori da doSaveNow(). Tocca SOLO due
+   campi, 'day' e 'skipped', e mai una giornata con serie registrate: sets,
+   done e note non vengono sfiorati. Muovere `cur` per riusare load()/save()
+   sembrava piu' pulito, ma la scrittura finiva sulla data sbagliata: il
+   salvataggio in corso veniva rimandato e usciva dopo il ritorno indietro. */
+function writeDayRecord(dateKey,patch){
+  const DAYRECKEY='fede:'+dateKey;
   let rec=null;
-  try{const raw=localStorage.getItem(SKIPKEY);rec=raw?JSON.parse(raw):null;}catch(e){return false;}
+  try{const raw=localStorage.getItem(DAYRECKEY);rec=raw?JSON.parse(raw):null;}catch(e){return false;}
   if(rec&&dayHasWork(rec))return false;
   rec=norm(rec||{});
-  if(dayName&&!Object.keys(rec.sets||{}).length)rec.day=canonicalWorkoutDay(dayName);
-  if(on)rec.skipped=true; else delete rec.skipped;
+  if(patch&&patch.day&&!Object.keys(rec.sets||{}).length)rec.day=canonicalWorkoutDay(patch.day);
+  if(patch&&Object.prototype.hasOwnProperty.call(patch,'skipped')){
+    if(patch.skipped)rec.skipped=true; else delete rec.skipped;
+  }
   rec._updatedAt=new Date().toISOString();
-  try{localStorage.setItem(SKIPKEY,JSON.stringify(rec));}catch(e){return false;}
+  try{localStorage.setItem(DAYRECKEY,JSON.stringify(rec));}catch(e){return false;}
   return true;
 }
 /* Lo stesso "saltata", ma dalla riga del Piano: e' li' che te ne accorgi, quindi
    e' li' che deve stare il tasto. Oggi passa da data/save() come sempre; un
-   giorno passato dal flag soltanto. */
+   giorno passato dal record soltanto. */
 function skipFromAgenda(dateKey,dayName,on){
   let ok=false;
   if(!dateKey)return Promise.resolve(false);
@@ -3826,8 +3829,107 @@ function skipFromAgenda(dateKey,dayName,on){
       if(on)data.skipped=true; else delete data.skipped;
       save();flushSave();ok=true;
     }
-  }else ok=writeSkipFlag(dateKey,dayName,on);
+  }else ok=writeDayRecord(dateKey,{day:dayName,skipped:on});
   return loadAgenda().then(function(){return ok;});
+}
+
+/* ---- Riorganizzare la settimana su com'e' andata davvero ----
+   Le sedute gia' fatte non tornano. I giorni passati non si toccano: quello
+   che non hai fatto lunedi' non si recupera lunedi'. Quello che resta si
+   distribuisce sui giorni che restano, senza mai inventare spazio che non c'e'.
+   Non cambia `goals.sched`: vale per questa settimana e basta. */
+function isGluteDay(d){try{return /glute/i.test((dayPlan(d)||{}).t||'');}catch(e){return false;}}
+// L'ordine in cui si rinuncia quando i giorni non bastano: prima il leggero,
+// per ultimi i due giorni di glutei, che sono il motivo per cui si allena.
+const REORG_DROP_ORDER=['Giorno 5','Giorno 3','Giorno 1','Giorno 4','Giorno 2'];
+function reorgDayDiff(a,b){
+  const da=new Date(a+'T12:00:00'), db=new Date(b+'T12:00:00');
+  return Math.round((db-da)/86400000);
+}
+function weekReorgPlan(ag){
+  ag=ag||agenda||[];
+  if(!ag.length||!goals||!goals.sched)return null;
+  const oggi=k(cur), fatte={}, allen=[], riposi=[];
+  ag.forEach(function(a){
+    const key=k(a.d), wd=a.d.getDay(), pian=goals.sched[wd]||'Riposo', rec=a.x;
+    if(dayHasWork(rec)){fatte[canonicalWorkoutDay((rec&&rec.day)||pian)]=1;return;}
+    if(key<oggi)return;                 // passato e vuoto: quel giorno e' andato
+    if(rec&&rec.skipped)return;         // l'hai detto tu che eri a riposo
+    (pian==='Riposo'?riposi:allen).push({key:key,wd:wd,pian:pian});
+  });
+  const previste=[];
+  [1,2,3,4,5,6,0].forEach(function(wd){
+    const d=goals.sched[wd];
+    if(d&&d!=='Riposo'&&!isLabDay(d)&&previste.indexOf(d)<0)previste.push(d);});
+  const restanti=previste.filter(function(d){return !fatte[d];});
+  if(!restanti.length)return null;
+  let slot=allen.slice();
+  // Un giorno di riposo si usa solo se senza di lui una seduta andrebbe persa,
+  // e non piu' di uno: recuperare non deve voler dire sette giorni di fila.
+  if(restanti.length>slot.length&&riposi.length)slot=slot.concat(riposi.slice(0,1));
+  slot.sort(function(a,b){return a.key<b.key?-1:1;});
+  const fuori=[], da=restanti.slice();
+  while(da.length>slot.length){
+    let idx=0, rank=REORG_DROP_ORDER.length;
+    da.forEach(function(d,i){
+      const r=REORG_DROP_ORDER.indexOf(d);
+      const rr=r<0?REORG_DROP_ORDER.length:r;
+      if(rr<rank){rank=rr;idx=i;}});
+    fuori.push(da.splice(idx,1)[0]);
+  }
+  const out=[];
+  slot.forEach(function(s){
+    if(!da.length)
+      {out.push({key:s.key,wd:s.wd,day:'Riposo',era:s.pian});return;}
+    let pick=0;
+    // Meglio non mettere due giornate di glutei una dietro l'altra. E' una
+    // preferenza, non una garanzia: se restano solo giornate di glutei da
+    // piazzare, attaccate ci finiscono -- perderne una sarebbe peggio.
+    const prev=out.length?out[out.length-1]:null;
+    if(prev&&prev.day!=='Riposo'&&isGluteDay(prev.day)&&reorgDayDiff(prev.key,s.key)===1){
+      for(let i=0;i<da.length;i++){if(!isGluteDay(da[i])){pick=i;break;}}
+    }
+    out.push({key:s.key,wd:s.wd,day:da.splice(pick,1)[0],era:s.pian});
+  });
+  const cambia=out.filter(function(o){return o.day!==o.era;});
+  if(!cambia.length&&!fuori.length)return null;
+  return {righe:out,cambia:cambia,fuori:fuori,usaRiposo:out.some(function(o){return o.era==='Riposo'&&o.day!=='Riposo';})};
+}
+function applyWeekReorg(){
+  const p=weekReorgPlan(); if(!p)return Promise.resolve(false);
+  let n=0;
+  p.righe.forEach(function(o){
+    if(o.day===o.era)return;
+    if(o.key===k(cur)){
+      if(data&&!dayHasWork(data)){data.day=canonicalWorkoutDay(o.day);save();flushSave();n++;}
+      return;
+    }
+    if(writeDayRecord(o.key,{day:o.day}))n++;
+  });
+  return loadAgenda().then(function(){return n>0;});
+}
+function weekReorgHTML(){
+  if(__reorgOff)return '';
+  const p=weekReorgPlan(); if(!p)return '';
+  const nome=function(w){return weekdayName(w);};
+  const righe=p.cambia.map(function(o){
+    return '<div class="reorg-row"><span>'+esc(nome(o.wd))+'</span><b>'
+      +(o.day==='Riposo'?'\ud83d\ude34 '+tr('Riposo','Rest'):esc(dayPlan(o.day).em+' '+o.day))+'</b>'
+      +'<small>'+(o.era===o.day?'':tr('era ','was ')+esc(o.era))+'</small></div>';}).join('');
+  let h='<div class="card sched-issue"><b>'+tr('Riorganizzo quello che resta','Rearrange what is left')+'</b>'
+    +'<div class="note" style="margin-top:6px">'
+    +tr('Tengo conto di quello che hai gi\u00e0 fatto e dei giorni in cui sei stata a riposo. I giorni passati restano come sono.',
+        'Counting what you have already done and the days you rested. Past days stay as they are.')+'</div>';
+  if(righe)h+='<div class="reorg-list">'+righe+'</div>';
+  if(p.usaRiposo)h+='<div class="note" style="margin-top:8px">'
+    +tr('Uso un solo giorno di riposo, perch\u00e9 altrimenti una seduta andrebbe persa.',
+        'I am using one rest day, because otherwise a session would be lost.')+'</div>';
+  if(p.fuori.length)h+='<div class="note" style="margin-top:8px">'
+    +tr('Non ci stanno tutte: resta fuori ','They do not all fit: left out ')+'<b>'+esc(p.fuori.join(', '))+'</b>'
+    +tr('. Meglio lasciarne una che stiparle.','. Better to leave one out than to cram them in.')+'</div>';
+  h+='<button class="btn" data-reorg="1" style="margin-top:10px">'+tr('Riorganizza la settimana','Rearrange the week')+' \u2192</button>'
+    +'<button class="btn ghost" data-reorgoff="1" style="margin-top:8px">'+tr('Lascia cos\u00ec','Leave it')+'</button></div>';
+  return h;
 }
 function exercisePurpose(name,day){
   const n=(name||'').toLowerCase();
@@ -7082,6 +7184,8 @@ function bind(){
     if(t&&t.closest&&t.closest('[data-skipdate]'))return;
     cur=new Date(b.dataset.date+'T12:00:00');load().then(function(){go('home');});};});
   // Il tasto 'saltata' vive dentro la riga: il click non deve aprire la giornata.
+  document.querySelectorAll('[data-reorg]').forEach(function(b){b.onclick=function(){
+    b.disabled=true;applyWeekReorg().then(function(){render();});};});
   document.querySelectorAll('[data-skipdate]').forEach(function(b){b.onclick=function(ev){
     if(ev&&ev.stopPropagation)ev.stopPropagation();
     skipFromAgenda(b.dataset.skipdate,b.dataset.skipdayname,b.dataset.skipon!=='1')
@@ -7240,6 +7344,8 @@ function bind(){
     saveGoals(); render();};});
   document.querySelectorAll('[data-schedoff]').forEach(function(b){b.onclick=function(){
     __schedIssueOff=true; render();};});
+  document.querySelectorAll('[data-reorgoff]').forEach(function(b){b.onclick=function(){
+    __reorgOff=true; render();};});
   document.querySelectorAll('[data-trendweek]').forEach(function(b){b.onclick=function(){
     const iso=b.dataset.trendweek;
     trendSel=(trendSel.kind==='week'&&trendSel.id===iso)?{kind:'',id:''}:{kind:'week',id:iso};

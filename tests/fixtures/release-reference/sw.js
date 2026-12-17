@@ -1,4 +1,4 @@
-const CACHE = "fede-tracker-v79";
+const CACHE = "fede-tracker-v80";
 const FILES = [
   "./assets/css/app.css",
   "./assets/exercises/upper-generic.svg",

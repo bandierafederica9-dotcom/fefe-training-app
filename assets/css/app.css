@@ -178,6 +178,11 @@ details.instr[open] summary::after{content:'⌃'}
 .agskip{flex-shrink:0;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;
   font-size:16px;line-height:1;cursor:pointer;padding:0;opacity:.5;font-family:inherit}
 .agskip.on{opacity:1;background:var(--rose-l);border-color:var(--rose-b)}
+.reorg-list{margin-top:9px;display:flex;flex-direction:column;gap:5px}
+.reorg-row{display:flex;align-items:baseline;gap:8px;font-size:12.5px}
+.reorg-row span{width:72px;flex-shrink:0;color:var(--dim);font-weight:700;font-size:11px;text-transform:uppercase}
+.reorg-row b{font-weight:800}
+.reorg-row small{color:var(--dim);font-size:11px;font-weight:600}
 
 /* ---- bottom nav ---- */
 .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:660px;background:#fff;

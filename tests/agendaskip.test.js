@@ -52,9 +52,9 @@ const agenda = (h, righe) => {
 
 /* ---- la scrittura e' una sola, stretta e dichiarata ---- */
 { const src = require('fs').readFileSync(REPO + '/index.html', 'utf8');
-  const f = src.slice(src.indexOf('function writeSkipFlag'), src.indexOf('function exercisePurpose'));
+  const f = src.slice(src.indexOf('function writeDayRecord'), src.indexOf('/* ---- Riorganizzare la settimana'));
   const writes = f.match(/localStorage\.(setItem|removeItem|clear)\([^)]*/g) || [];
-  T('scrive una sola volta, e solo su SKIPKEY', writes.length === 1 && /setItem\(SKIPKEY/.test(writes[0]), writes.join(' | '));
+  T('scrive una sola volta, e solo su DAYRECKEY', writes.length === 1 && /setItem\(DAYRECKEY/.test(writes[0]), writes.join(' | '));
   T('non tocca una giornata con serie', /if\(rec&&dayHasWork\(rec\)\)return false/.test(f));
   T('non scrive mai sets, done o note', !/rec\.(sets|done|note)\s*=/.test(f));
   T('oggi passa ancora da save\(\)/flushSave\(\)', /save\(\);flushSave\(\)/.test(f));
