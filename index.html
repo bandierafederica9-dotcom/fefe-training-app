@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Fede">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="./assets/css/app.css?v=8.4.0">
+<link rel="stylesheet" href="./assets/css/app.css?v=8.5.0">
 </head>
 <body>
 
@@ -3293,11 +3293,16 @@ function agendaHTML(){
     const isT=k(a.d)===k(cur);
     const done=dc.tot>0&&dc.done===dc.tot;
     const skip=daySkipped(a.x);
+    // Si puo' segnare saltata solo una giornata di allenamento, non futura e senza serie registrate.
+    const canSkip=day!=='Riposo'&&k(a.d)<=k(cur)&&!dayHasWork(a.x);
     h+='<div class="agrow'+(isT?' today':'')+(skip?' skipped':'')+'" data-date="'+k(a.d)+'">'+
       '<div class="d"><u>'+a.d.toLocaleDateString(APP_LOCALE(),{weekday:'short'}).slice(0,3)+'</u><b>'+a.d.getDate()+'</b></div>'+
       '<div class="info"><b>'+pl.em+' '+day+'</b>'+
       '<span>'+pl.t+(skip?'':(dc.tot?' · '+dc.done+'/'+dc.tot+' serie':''))+
       (skip?' · '+tr('saltata','skipped'):(saved?'':' · da fare'))+'</span></div>'+
+      (canSkip?'<button class="agskip'+(skip?' on':'')+'" data-skipdate="'+k(a.d)+'" data-skipdayname="'+esc(day)+'" data-skipon="'+(skip?'1':'0')+'" '
+        +'title="'+esc(skip?tr('Non l\u2019ho saltata','I didn\u2019t skip it'):tr('Segna come saltata','Mark as skipped'))+'" '
+        +'aria-pressed="'+(skip?'true':'false')+'" aria-label="'+esc(skip?tr('Non l\u2019ho saltata','I didn\u2019t skip it'):tr('Segna come saltata','Mark as skipped'))+'">\ud83d\ude34</button>':'')+
       '<div class="tarrow">'+(skip?'⊘':(done?'✓':'›'))+'</div></div>';
   });
 
@@ -3791,6 +3796,38 @@ function toggleDaySkipped(){
   if(!data.skipped)delete data.skipped;
   save();
   return !!data.skipped;
+}
+/* L'unica scrittura di un record datato fuori da doSaveNow(): accende o spegne
+   SOLO il flag 'skipped', e solo su una giornata senza serie registrate. Non
+   tocca mai sets, done o note. Muovere `cur` per riusare load()/save() sembrava
+   piu' pulito, ma la scrittura finiva sulla data sbagliata: il salvataggio in
+   corso veniva rimandato e usciva dopo che la data era gia' tornata indietro. */
+function writeSkipFlag(dateKey,dayName,on){
+  const SKIPKEY='fede:'+dateKey;
+  let rec=null;
+  try{const raw=localStorage.getItem(SKIPKEY);rec=raw?JSON.parse(raw):null;}catch(e){return false;}
+  if(rec&&dayHasWork(rec))return false;
+  rec=norm(rec||{});
+  if(dayName&&!Object.keys(rec.sets||{}).length)rec.day=canonicalWorkoutDay(dayName);
+  if(on)rec.skipped=true; else delete rec.skipped;
+  rec._updatedAt=new Date().toISOString();
+  try{localStorage.setItem(SKIPKEY,JSON.stringify(rec));}catch(e){return false;}
+  return true;
+}
+/* Lo stesso "saltata", ma dalla riga del Piano: e' li' che te ne accorgi, quindi
+   e' li' che deve stare il tasto. Oggi passa da data/save() come sempre; un
+   giorno passato dal flag soltanto. */
+function skipFromAgenda(dateKey,dayName,on){
+  let ok=false;
+  if(!dateKey)return Promise.resolve(false);
+  if(dateKey===k(cur)){
+    if(data&&!dayHasWork(data)){
+      if(dayName&&!Object.keys(data.sets||{}).length)data.day=canonicalWorkoutDay(dayName);
+      if(on)data.skipped=true; else delete data.skipped;
+      save();flushSave();ok=true;
+    }
+  }else ok=writeSkipFlag(dateKey,dayName,on);
+  return loadAgenda().then(function(){return ok;});
 }
 function exercisePurpose(name,day){
   const n=(name||'').toLowerCase();
@@ -7039,8 +7076,16 @@ function bind(){
   };});
   document.querySelectorAll('[data-caldate]').forEach(function(b){b.onclick=function(){
     cur=new Date(b.dataset.caldate+'T12:00:00');load().then(function(){go('home');});};});
-  document.querySelectorAll('[data-date]').forEach(function(b){b.onclick=function(){
+  document.querySelectorAll('[data-date]').forEach(function(b){b.onclick=function(ev){
+    // Il tasto 'saltata' sta dentro la riga: premerlo non deve aprire la giornata.
+    const t=ev&&ev.target;
+    if(t&&t.closest&&t.closest('[data-skipdate]'))return;
     cur=new Date(b.dataset.date+'T12:00:00');load().then(function(){go('home');});};});
+  // Il tasto 'saltata' vive dentro la riga: il click non deve aprire la giornata.
+  document.querySelectorAll('[data-skipdate]').forEach(function(b){b.onclick=function(ev){
+    if(ev&&ev.stopPropagation)ev.stopPropagation();
+    skipFromAgenda(b.dataset.skipdate,b.dataset.skipdayname,b.dataset.skipon!=='1')
+      .then(function(){render();});};});
   document.querySelectorAll('[data-daypick]').forEach(function(b){b.onclick=function(){
     data.day=b.dataset.daypick;save();loadAgenda().then(render);};});
   // La giornata attiva puo' essere la quinta della riga: portala in vista da
