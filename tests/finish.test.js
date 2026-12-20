@@ -165,7 +165,10 @@ const boot = (h, rec) => h.run(`profile=getProfile();cur=new Date("2026-01-20T12
     // DAYRECKEY = 'fede:<data>': writeDayRecord() scrive SOLO 'day' e 'skipped'
     // su una giornata senza serie registrate. Non tocca mai sets, done o note.
     const SKIP_WRITE_OK = /localStorage\.(setItem|removeItem)\(DAYRECKEY/;
-    const offending = (l) => /localStorage\.(removeItem|clear|setItem)|\.clear\(\)/.test(l) && !LAB_WRITE_OK.test(l) && !BUILD_WRITE_OK.test(l) && !COACH_WRITE_OK.test(l) && !SYNC_WRITE_OK.test(l) && !BACKUP_WRITE_OK.test(l) && !SKIP_WRITE_OK.test(l);
+    // PROGRESS_POPUP_KEY = 'fede:progresspopup': la firma dell'ultimo avviso
+    // "sali di peso" accettato. Nomi e carichi gia' registrati, nessun dato nuovo.
+    const POPUP_WRITE_OK = /localStorage\.(setItem|removeItem)\(PROGRESS_POPUP_KEY/;
+    const offending = (l) => /localStorage\.(removeItem|clear|setItem)|\.clear\(\)/.test(l) && !LAB_WRITE_OK.test(l) && !BUILD_WRITE_OK.test(l) && !COACH_WRITE_OK.test(l) && !SYNC_WRITE_OK.test(l) && !BACKUP_WRITE_OK.test(l) && !SKIP_WRITE_OK.test(l) && !POPUP_WRITE_OK.test(l);
     T('no storage write outside fede:lab:* / fede:exmeta:* in any added line', !added.some(offending), added.filter(offending).join(' | '));
     const fn = (src, name) => { const i = src.indexOf('function ' + name + '('); if (i < 0) return null; let d = 0, j = src.indexOf('{', i); for (let k = j; k < src.length; k++) { if (src[k] === '{') d++; else if (src[k] === '}') { d--; if (!d) return src.slice(i, k + 1); } } return null; };
     const guarded = ['doSave', 'doSaveNow', 'flushSave', 'save', 'getSetValue', 'getDoneValue', 'getSideSetValue', 'getSideDoneValue', 'setIsDone', 'setKey', 'sideSetKey', 'exerciseId', 'canonicalExerciseId', 'preparePlanExerciseIds', 'ensureUserPlan', 'setupDay5Variants', 'setDay5Variant', 'coachApplyPending', 'buildBackupObject', 'applyBackupImport', 'analyzeBackup', 'mergeDayRecord', 'parseBackupText', 'createSafetySnapshot', 'archiveStoredUserPlan', 'replaceUserPlanSafely', 'migrateLegacyHistory', 'syncRecordExerciseMap', 'load', 'applyServiceWorkerUpdate', 'onServiceWorkerControllerChange', 'showUpdateBanner'];

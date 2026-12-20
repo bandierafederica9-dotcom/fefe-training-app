@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Fede">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="./assets/css/app.css?v=8.6.0">
+<link rel="stylesheet" href="./assets/css/app.css?v=8.7.0">
 </head>
 <body>
 
@@ -3131,6 +3131,8 @@ function homeHTML(){
     '<button class="btn" data-go="workout" style="margin-top:12px">'+(p.ex&&p.ex.length?'Apri workout':'Cambia giornata')+'</button></div>';
   h+=backupReminderHTML();
   h+=progressionReminderHTML();
+  h+=progressNoLoadHTML();
+  h+=progressPopupHTML();
   // I pasti della giornata al posto dei quattro riquadri: le serie stanno gia'
   // nella card dell'allenamento e l'acqua ha la sua sezione qui sotto.
   h+=homeMealsHTML();
@@ -3679,6 +3681,7 @@ function workoutHTML(){
   h+='<button class="see-one" data-seeone="1">▶ Uno alla volta</button>';
   h+=addPanelHTML(data.day);
   h+=feelCardHTML();
+  h+=progressPopupHTML();
   h+='<div class="sect">Note della sessione</div><div class="card" style="padding:14px"><textarea id="note" style="min-height:70px" placeholder="Sensazioni, PR, energia...">'+esc(data.note)+'</textarea></div>';
   h+=walkCardHTML();
   // Segnare la giornata come saltata: possibile finche' non hai registrato niente.
@@ -5494,7 +5497,7 @@ function progressionSessionsFor(day,i,e){
         if(r>0&&r<=60)reps.push(r);
       });
     }
-    if(maxKg>0&&reps.length)out.push({date:dates[n],kg:maxKg,minR:Math.min.apply(null,reps),n:reps.length});
+    if(reps.length)out.push({date:dates[n],kg:maxKg,minR:Math.min.apply(null,reps),n:reps.length});
   }
   return out;
 }
@@ -5509,7 +5512,7 @@ function progressionCandidates(){
     pl.ex.forEach(function(e,i){
       if(isTimedExercise(e))return;
       const rr=repRangeForExercise(e[1]); if(!rr)return;
-      const ss=progressionSessionsFor(day,i,e);
+      const ss=progressionSessionsFor(day,i,e).filter(function(x){return x.kg>0;});
       if(ss.length<3)return;
       const kg=ss[ss.length-1].kg;
       if(!ss.slice(-3).every(function(x){return x.kg===kg;}))return;
@@ -5523,6 +5526,39 @@ function progressionCandidates(){
   /* Prima chi ha chiuso il range, poi chi e' fermo da piu' tempo. */
   out.sort(function(a,b){return (b.pronta?1:0)-(a.pronta?1:0)||b.fermo-a.fermo;});
   return out;
+}
+/* Gli esercizi su cui l'app non puo' dire niente, e il motivo. Non "non c'e'
+   niente da segnalare": "non lo so, perche' non hai scritto i kg". Entra solo
+   chi l'esercizio l'ha gia' fatto almeno due volte segnando le ripetizioni. */
+function progressNoLoadList(){
+  const out=[];
+  allDayKeys().forEach(function(day){
+    const pl=dayPlan(day); if(!pl||!pl.ex)return;
+    pl.ex.forEach(function(e,i){
+      if(isTimedExercise(e)||String(e[3])==='skill')return;
+      if(isCardioExercise(e)||exLoad(e)==='bodyweight')return;
+      if(!repRangeForExercise(e[1]))return;
+      const ss=progressionSessionsFor(day,i,e);
+      if(ss.length<2)return;
+      if(ss.some(function(x){return x.kg>0;}))return;
+      out.push({nome:e[0],giorno:day,sedute:ss.length});
+    });
+  });
+  out.sort(function(a,b){return b.sedute-a.sedute;});
+  return out;
+}
+function progressNoLoadHTML(){
+  const c=progressNoLoadList(); if(!c.length)return '';
+  const mostra=c.slice(0,4), altri=c.length-mostra.length;
+  return '<div class="card progress-memo noload"><b>'+tr('Qui non posso aiutarti','Here I can\u2019t help you')+'</b>'
+    +'<div class="note" style="margin-top:5px">'
+    +tr('Hai fatto questi esercizi ma non hai scritto i kg, quindi non so dirti quando salire.',
+        'You have done these but never wrote the weight, so I can\u2019t tell you when to go up.')+'</div>'
+    +'<ul>'+mostra.map(function(x){
+      return '<li><b>'+esc(x.nome)+'</b> <i>'+esc(x.giorno)+'</i><span>'
+        +tr('%n sedute senza carico','%n sessions with no weight').replace('%n',x.sedute)+'</span></li>';}).join('')+'</ul>'
+    +(altri>0?'<span class="pm-more">'+tr('e altri %d esercizi','and %d more exercises').replace('%d',altri)+'</span>':'')
+    +'</div>';
 }
 function progressionReminderHTML(){
   const c=progressionCandidates(); if(!c.length)return '';
@@ -5538,6 +5574,50 @@ function progressionReminderHTML(){
         +'</span></li>';}).join('')+'</ul>'
     +(altri>0?'<span class="pm-more">'+tr('e altri %d esercizi','and %d more exercises').replace('%d',altri)+'</span>':'')
     +'</div>';
+}
+/* ---- L'avviso che salta in faccia quando sei pronta a salire ----
+   La scheda "Sali di peso" in Home si puo' non vedere. Questo no. Non compare
+   a tempo ne' a numero di sedute: compare quando i TUOI numeri dicono che hai
+   chiuso il range, e torna solo se cambia qualcosa. Una volta detto "ok" non
+   ripete lo stesso avviso.
+   PROGRESS_POPUP_KEY = 'fede:progresspopup': la firma dell'ultimo avviso
+   accettato (nomi e carichi). Nessun dato di allenamento. */
+const PROGRESS_POPUP_KEY='fede:progresspopup';
+let __progressPopupOff=false;   // "piu' tardi": vale per questa sessione
+function progressPopupSeen(){try{return localStorage.getItem(PROGRESS_POPUP_KEY)||'';}catch(e){return '';}}
+function progressPopupMark(sig){try{localStorage.setItem(PROGRESS_POPUP_KEY,sig||'');}catch(e){}}
+function progressPopupSignature(c){
+  return (c||[]).map(function(x){return x.nome+'@'+x.kg;}).sort().join('|');
+}
+function progressPopupData(){
+  if(__progressPopupOff)return null;
+  let c=[]; try{c=progressionCandidates().filter(function(x){return x.pronta;});}catch(e){return null;}
+  if(!c.length)return null;
+  const sig=progressPopupSignature(c);
+  if(sig===progressPopupSeen())return null;
+  let sedute=0; try{sedute=sessionSummaries(recentRecords(400)).length;}catch(e){sedute=0;}
+  return {pronte:c,sig:sig,sedute:sedute};
+}
+function progressPopupHTML(){
+  const d=progressPopupData(); if(!d)return '';
+  const kgtxt=function(x){return String(x).replace(/\.0+$/,'').replace('.',',');};
+  const n=d.pronte.length;
+  return '<div class="pop-wrap" role="dialog" aria-modal="true" aria-labelledby="pop-t"><div class="pop">'
+    +'<div class="pop-em">\ud83c\udfcb\ufe0f</div>'
+    +'<b id="pop-t">'+(d.sedute?tr('Hai chiuso %n sedute','You have logged %n workouts').replace('%n',d.sedute)
+                                :tr('Sei pronta a salire','Ready to add weight'))+'</b>'
+    +'<div class="note">'+(n===1
+        ?tr('Su un esercizio hai chiuso tutte le serie in cima al range. La prossima volta prova cos\u00ec:',
+            'On one exercise you hit the top of the range on every set. Next time try this:')
+        :tr('Su %n esercizi hai chiuso tutte le serie in cima al range. La prossima volta prova cos\u00ec:',
+            'On %n exercises you hit the top of the range on every set. Next time try this:').replace('%n',n))+'</div>'
+    +'<ul class="pop-list">'+d.pronte.slice(0,4).map(function(x){
+      return '<li><b>'+esc(x.nome)+'</b><span>'+kgtxt(x.kg)+' \u2192 <b>'+kgtxt(x.next)+' kg</b></span></li>';}).join('')
+    +'</ul>'
+    +(n>4?'<div class="note">'+tr('e altri %d','and %d more').replace('%d',n-4)+'</div>':'')
+    +'<button class="btn" data-popok="'+esc(d.sig)+'">'+tr('Ok, ci provo','Got it')+'</button>'
+    +'<button class="btn ghost" data-poplater="1">'+tr('Pi\u00f9 tardi','Later')+'</button>'
+    +'</div></div>';
 }
 const BACKUP_AT_KEY='fede:lastBackupAt';
 function markBackupDone(){try{localStorage.setItem(BACKUP_AT_KEY,new Date().toISOString());}catch(e){}}
@@ -7184,6 +7264,10 @@ function bind(){
     if(t&&t.closest&&t.closest('[data-skipdate]'))return;
     cur=new Date(b.dataset.date+'T12:00:00');load().then(function(){go('home');});};});
   // Il tasto 'saltata' vive dentro la riga: il click non deve aprire la giornata.
+  document.querySelectorAll('[data-popok]').forEach(function(b){b.onclick=function(){
+    progressPopupMark(b.dataset.popok); render();};});
+  document.querySelectorAll('[data-poplater]').forEach(function(b){b.onclick=function(){
+    __progressPopupOff=true; render();};});
   document.querySelectorAll('[data-reorg]').forEach(function(b){b.onclick=function(){
     b.disabled=true;applyWeekReorg().then(function(){render();});};});
   document.querySelectorAll('[data-skipdate]').forEach(function(b){b.onclick=function(ev){

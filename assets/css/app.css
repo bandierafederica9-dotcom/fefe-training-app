@@ -184,6 +184,23 @@ details.instr[open] summary::after{content:'⌃'}
 .reorg-row b{font-weight:800}
 .reorg-row small{color:var(--dim);font-size:11px;font-weight:600}
 
+/* ---- avviso "sali di peso" ---- */
+.pop-wrap{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;
+  padding:22px;background:rgba(32,18,24,.42)}
+.pop{background:#fff;border-radius:20px;padding:20px 18px 16px;max-width:340px;width:100%;
+  box-shadow:0 24px 60px -24px rgba(30,20,30,.55);text-align:center}
+.pop-em{font-size:34px;line-height:1}
+.pop b{display:block;font-size:19px;font-weight:800;margin:6px 0 4px;letter-spacing:-.01em}
+.pop .note{font-size:12.5px;color:var(--dim);font-weight:600}
+.pop-list{list-style:none;margin:12px 0 4px;padding:0;display:flex;flex-direction:column;gap:6px}
+.pop-list li{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+  background:#faf6f7;border-radius:11px;padding:8px 11px;text-align:left}
+.pop-list li b{display:inline;font-size:13px;margin:0}
+.pop-list li span{font-size:13px;font-weight:700;color:var(--dim);white-space:nowrap}
+.pop-list li span b{color:var(--rose)}
+.pop .btn{margin-top:12px}
+.pop .btn.ghost{margin-top:7px}
+
 /* ---- bottom nav ---- */
 .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:660px;background:#fff;
   border-top:1px solid var(--line);display:flex;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:60}

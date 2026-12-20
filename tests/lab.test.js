@@ -188,7 +188,10 @@ const boot = (h, rec) => h.run(`profile=getProfile();cur=new Date("2026-01-20T12
     // DAYRECKEY = 'fede:<data>': writeDayRecord() scrive SOLO 'day' e 'skipped'
     // su una giornata senza serie registrate. Non tocca mai sets, done o note.
     const SKIP_WRITE_OK = /localStorage\.(setItem|removeItem)\(DAYRECKEY/;
-    const offending = (l) => /localStorage\.(removeItem|clear|setItem)|\.clear\(\)/.test(l) && !LAB_WRITE_OK.test(l) && !BUILD_WRITE_OK.test(l) && !COACH_WRITE_OK.test(l) && !SYNC_WRITE_OK.test(l) && !BACKUP_WRITE_OK.test(l) && !SKIP_WRITE_OK.test(l);
+    // PROGRESS_POPUP_KEY = 'fede:progresspopup': la firma dell'ultimo avviso
+    // "sali di peso" accettato. Nomi e carichi gia' registrati, nessun dato nuovo.
+    const POPUP_WRITE_OK = /localStorage\.(setItem|removeItem)\(PROGRESS_POPUP_KEY/;
+    const offending = (l) => /localStorage\.(removeItem|clear|setItem)|\.clear\(\)/.test(l) && !LAB_WRITE_OK.test(l) && !BUILD_WRITE_OK.test(l) && !COACH_WRITE_OK.test(l) && !SYNC_WRITE_OK.test(l) && !BACKUP_WRITE_OK.test(l) && !SKIP_WRITE_OK.test(l) && !POPUP_WRITE_OK.test(l);
     T('no storage write outside fede:lab:* / fede:exmeta:* added by the Lab phase', !added.some(offending), added.filter(offending).join(' | '));
     const hh = H(REPO); boot(hh); const before = J(hh.store);
     hh.run(`exCtx={day:${J(LAB)},back:"calisthenics"};exIdx=0;calisthenicsHTML();exerciseHTML();`);
